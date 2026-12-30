@@ -66,10 +66,6 @@ This is the one that went wrong. The charts on the screen turned into a burst of
 
 </details>
 
-## Thanks
-
-MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The QTIP-compressed version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
-
 ## Run it in ComfyUI
 
 In your `ComfyUI/custom_nodes` folder:
@@ -194,6 +190,10 @@ If you use this tool in your work, please cite it:
 ```
 
 Please also credit the work it builds on: [MAGI-2](https://huggingface.co/sand-ai/MAGI-2) by Sand.ai, [MAGI-2-ComfyUI](https://github.com/alisson-anjos/MAGI-2-ComfyUI) by Alissonerdx, and [REAP](https://arxiv.org/abs/2510.13999) for expert pruning in text models.
+
+## Thanks
+
+MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The QTIP-compressed version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
 
 ## Licence
 
