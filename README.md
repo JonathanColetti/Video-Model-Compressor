@@ -26,7 +26,21 @@ It finds the experts that a mixture-of-experts video model hardly uses, removes 
 
 The API makes other scenes from the same prompt, and we do not know which weights it runs. So it shows what the official service looks like, and it does not measure what we lost. We have not run the 964 GB original ourselves.
 
-**These two prompts were also among the 13 that picked which experts to keep**, so they show the smaller model at its best. Tests on prompts it has never seen are running.
+**These two prompts were also among the 13 that picked which experts to keep**, so they show the smaller model at its best.
+
+### 24 prompts it had never seen
+
+Drawn at random from [VBench](https://github.com/Vchitect/VBench). 32 other prompts picked the experts. This is every result, one try each. In each pair, the left has all experts and the right has 25% switched off.
+
+[![All 24 tests](assets/vbench_all_24.jpg)](assets/vbench_all_24.mp4)
+
+[Play all 24](assets/vbench_all_24.mp4)
+
+By eye, from five frames of each video, 23 of 24 hold up. Details often change, and that is normal. The clear loss is a meeting where the charts on the screen became a burst of colour:
+
+![Left: charts on the screen. Right: a burst of colour.](assets/vbench_worst.jpg)
+
+**This test used a newer choice of experts than the 88 GB file here.** The two remove 76% of the same experts. On these 24 prompts the newer one loses less router weight (7.8% against 8.8% on average). It is not an official VBench score, and nobody has checked the sound.
 
 **Experimental.** How much quality it costs is still being measured. Videos and the model page: [Hugging Face](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo).
 

@@ -1,6 +1,6 @@
 # MAGI-2, 91% smaller: 964 GB → 88 GB, on an 8 GB card
 
-*Draft, December 30, 2026. The tests are still running. Parts marked **open** are not settled.*
+*Draft, December 30, 2026. Parts marked **open** are not settled.*
 
 | | Before | Now | Change |
 |---|---:|---:|---:|
@@ -102,6 +102,8 @@ To find such videos without watching everything, we measure fine colour patterns
 ## Not cherry-picked
 
 It is easy to choose prompts that make you look good. So the main test uses 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench), a common benchmark for video models. The script that draws them is in the repo. It is a sample and not an official VBench score.
+
+32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became a burst of colour. [All 24 are here](../assets/vbench_all_24.mp4).
 
 ## What this does not show yet
 
