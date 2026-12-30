@@ -179,6 +179,22 @@ To run the tests you do not need a graphics card: `pip install -e ".[test]"`, th
 - Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version, with all its experts, has a milder form of this.
 - Sound: on 24 unseen prompts it stays close to the version before our cut (0.96 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). Speech is still being tested.
 
+## Cite
+
+If you use this tool in your work, please cite it:
+
+```bibtex
+@software{coletti2026videomodelcompressor,
+  author  = {Coletti, Jonathan},
+  title   = {{Video Model Compressor: Make MoE Video Models Work on Smaller Graphics Cards}},
+  year    = {2026},
+  version = {0.1.0},
+  url     = {https://github.com/JonathanColetti/Video-Model-Compressor}
+}
+```
+
+Please also credit the work it builds on: [MAGI-2](https://huggingface.co/sand-ai/MAGI-2) by Sand.ai, [MAGI-2-ComfyUI](https://github.com/alisson-anjos/MAGI-2-ComfyUI) by Alissonerdx, and [REAP](https://arxiv.org/abs/2510.13999) for expert pruning in text models.
+
 ## Licence
 
 The MAGI-2 files and everything made from them follow the [MAGI Model Community License](LICENSE): non-commercial use only without permission from Sand.ai. The smaller model is a modification based on the MAGI model: 25% of the experts are removed, the other weights are unchanged. It is unofficial, not made or approved by Sand.ai. Copyright © 2026 SANDAI PTE. LIMITED. All rights reserved.

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Video Model Compressor in your work, please cite it."
+type: software
+title: "Video Model Compressor: Make MoE Video Models Work on Smaller Graphics Cards"
+abstract: "Finds the experts a mixture-of-experts video model uses least, removes them without training, and shows which kinds of video suffer."
+authors:
+  - family-names: "Coletti"
+    given-names: "Jonathan"
+version: 0.1.0
+date-released: 2026-12-30
+url: "https://github.com/JonathanColetti/Video-Model-Compressor"
+repository-code: "https://github.com/JonathanColetti/Video-Model-Compressor"
+keywords:
+  - mixture of experts
+  - video generation
+  - expert pruning
+  - model compression
