@@ -1,4 +1,4 @@
-"""A pretend model for trying the tool and for the tests. It needs no card and draws a noisy test picture."""
+"""A pretend model for the tests. It needs no card and draws a noisy test picture."""
 from __future__ import annotations
 
 import subprocess

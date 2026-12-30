@@ -7,6 +7,7 @@ from pathlib import Path
 import torch
 
 from vmcompressor import experts, models, score
+from vmcompressor.parallel import Cards, OneCard
 
 PROMPT_SETS = Path(__file__).resolve().parent / "prompts"
 
@@ -66,11 +67,18 @@ class Project:
             self._model = self.model_class(**self.run["options"])
         return self._model
 
+    def _cards(self, gpus: int, jobs: int):
+        if gpus < 1:
+            raise ValueError("At least 1 graphics card is needed")
+        gpus = min(gpus, jobs)
+        return Cards(self.model_class, self.run["options"], gpus) if gpus > 1 else OneCard(self.model)
+
     # ---- the steps ---
 
-    def record(self) -> list[str]:
-        """Make every video with the full model and record the experts. Returns the names that failed."""
-        return self._make(self.folder / "full", self.run["prompts"], None, save_usage=True)
+    def record(self, gpus: int = 1) -> list[str]:
+        """Make every video with the full model and record the experts. Returns the names that failed.
+        ``gpus``: how many graphics cards work at the same time. Each needs its own memory, also `ram_cache_gb`."""
+        return self._make(self.folder / "full", self.run["prompts"], None, True, gpus)
 
     def cut(self, name: str, drop: float) -> torch.Tensor:
         """Remove the least used experts. ``drop=0.25`` removes a quarter of every head."""
@@ -80,7 +88,7 @@ class Project:
         self._save(name, keep, used, {})
         return keep
 
-    def search(self, name: str, drop: float, trials: int = 48, batch: int = 12, prompts: int = 4) -> torch.Tensor:
+    def search(self, name: str, drop: float, trials: int = 48, batch: int = 12, prompts: int = 4, gpus: int = 1) -> torch.Tensor:
         """Search for the cut of this size that changes the model's output least. Only `choose` prompts are used.
         The plain cut is trial 0, so a search cannot hide that it did not help. Every trial is saved."""
         from vmcompressor.search import search
@@ -92,8 +100,14 @@ class Project:
             if p["name"] in used:
                 by_type.setdefault(p["type"], []).append(p)
         turns = [group[i] for i in range(max(map(len, by_type.values()), default=0)) for group in by_type.values() if i < len(group)]
-        keep, rows = search(self.model, list(used.values()), drop, turns[:prompts], self.run["seed"], self.run["steps"], trials, batch,
-                            lambda rows: _write(self.folder / "cuts" / f"{name}_search.json", rows))
+        if not turns or prompts < 1:
+            raise ValueError("The search needs recorded `choose` prompts")
+        cards = self._cards(gpus, len(turns[:prompts]))
+        try:
+            keep, rows = search(self.model_class, cards, list(used.values()), drop, turns[:prompts], self.run["seed"], self.run["steps"], trials,
+                                batch, lambda rows: _write(self.folder / "cuts" / f"{name}_search.json", rows))
+        finally:
+            cards.close()
         self._save(name, keep, used, {"search": min(rows, key=lambda r: r["score"]), "plain_cut_score": rows[0]["score"]})
         return keep
 
@@ -113,13 +127,13 @@ class Project:
                   for kind, n, worst in rows]
         return self._report(name, "map", lines)
 
-    def preview(self, name: str, only: list[str] | None = None) -> list[str]:
+    def preview(self, name: str, only: list[str] | None = None, gpus: int = 1) -> list[str]:
         """Make the `test` videos (or ``only`` these) without the removed experts. Returns the names that failed."""
         unknown = set(only or []) - {p["name"] for p in self.run["prompts"]}
         if unknown:
             raise ValueError(f"Unknown prompts: {', '.join(sorted(unknown))}")
         prompts = [p for p in self.run["prompts"] if (p["name"] in only if only else p["use"] == "test")]
-        return self._make(self.folder / "previews" / name, prompts, self.load_cut(name), save_usage=False)
+        return self._make(self.folder / "previews" / name, prompts, self.load_cut(name), False, gpus)
 
     def score(self, name: str, clip: bool = False, sound: bool = False) -> str:
         """Benchmark the previews against the full model. ``clip`` and ``sound`` add numbers from other models."""
@@ -184,20 +198,26 @@ class Project:
         return {p["name"]: torch.load(path, weights_only=True).double() for p in self.run["prompts"]
                 if p["use"] == use and (path := self.folder / "usage" / f"{p['name']}.pt").is_file()}
 
-    def _make(self, folder: Path, prompts: list[dict], keep: torch.Tensor | None, save_usage: bool) -> list[str]:
+    def _make(self, folder: Path, prompts: list[dict], keep: torch.Tensor | None, save_usage: bool, gpus: int) -> list[str]:
         failed = []
         folder.mkdir(parents=True, exist_ok=True)
-        for i, p in enumerate(prompts, 1):
-            if (folder / f"{p['name']}.json").is_file():
-                continue  # finished earlier
-            print(f"[{i}/{len(prompts)}] {p['name']}", flush=True)
-            row, usage = self.model.generate(p["text"], self.run["seed"], self.run["steps"], folder / f"{p['name']}.mp4", keep)
-            if "failed" in row:
-                failed.append(p["name"])
-                print(f"  failed: {row['failed']}", flush=True)
-                continue
-            if save_usage:
-                (self.folder / "usage").mkdir(exist_ok=True)
-                torch.save(usage.float(), self.folder / "usage" / f"{p['name']}.pt")
-            _write(folder / f"{p['name']}.json", row)
+        todo = [p for p in prompts if not (folder / f"{p['name']}.json").is_file()]  # the others were finished earlier
+        if not todo:
+            return failed
+        print(f"{len(todo)} videos to make", flush=True)
+        jobs = [(p["text"], self.run["seed"], self.run["steps"], folder / f"{p['name']}.mp4", keep) for p in todo]
+        cards = self._cards(gpus, len(todo))
+        try:
+            for done, (i, (row, usage)) in enumerate(cards.run("generate", jobs), 1):
+                name = todo[i]["name"]
+                print(f"[{done}/{len(todo)}] {name}" + (f" failed: {row['failed']}" if "failed" in row else ""), flush=True)
+                if "failed" in row:
+                    failed.append(name)
+                    continue
+                if save_usage:
+                    (self.folder / "usage").mkdir(exist_ok=True)
+                    torch.save(usage.float(), self.folder / "usage" / f"{name}.pt")
+                _write(folder / f"{name}.json", row)
+        finally:
+            cards.close()
         return failed

@@ -11,6 +11,8 @@ import re
 import struct
 from pathlib import Path
 
+from vmcompressor.comfyui.base import LoadSmaller
+
 HEADS = 16
 FULL = 256  # experts per head that MAGI-2-ComfyUI expects
 BIAS = re.compile(r"block\.layers\.(\d+)\.mlp\.moe_mlp\.router\.expert_bias$")
@@ -70,41 +72,15 @@ def support(pipeline) -> None:
     transformer.__init__, pipeline.sample_latents = init, sample_latents
 
 
-def loader():
-    """The Load Model node of MAGI-2-ComfyUI."""
-    from nodes import NODE_CLASS_MAPPINGS as installed  # ComfyUI's own list of nodes
-
-    if "MAGI2LoadModel" not in installed:
-        raise RuntimeError("Install MAGI-2-ComfyUI first: https://github.com/alisson-anjos/MAGI-2-ComfyUI")
-    return installed["MAGI2LoadModel"]
-
-
-class VMCompressorLoadMagi2:
+class LoadSmallerMagi2(LoadSmaller):
     CATEGORY = "MAGI-2"
     RETURN_TYPES = ("MAGI2_MODEL",)
     RETURN_NAMES = ("model",)
-    FUNCTION = "load"
     DESCRIPTION = "Loads a MAGI-2 made smaller by Video Model Compressor. It also loads the full versions."
+    uses, settings = "MAGI2LoadModel", ("model", "ram_gb")
+    pack, url = "MAGI-2-ComfyUI", "https://github.com/alisson-anjos/MAGI-2-ComfyUI"
+    setup = "setup_magi2_lite.py"
 
-    @classmethod
-    def INPUT_TYPES(cls):
-        try:
-            required = loader().INPUT_TYPES()["required"]
-        except RuntimeError:  # say so when the node runs, and keep ComfyUI starting
-            return {"required": {"model": (["Install MAGI-2-ComfyUI first"],)}}
-        return {"required": {"model": required["model"], "ram_gb": required["ram_gb"]}}
-
-    @classmethod
-    def VALIDATE_INPUTS(cls, model):
-        if model in cls.INPUT_TYPES()["required"]["model"][0]:
-            return True
-        return f"{model} is not installed. Run setup_magi2_lite.py, then restart ComfyUI."
-
-    def load(self, model, ram_gb=0.0):
-        node = loader()
+    @staticmethod
+    def prepare(node) -> None:
         support(importlib.import_module(node.__module__.rsplit(".", 1)[0] + ".backend.pipeline"))
-        return node().load(model=model, ram_gb=ram_gb)
-
-
-NODE_CLASS_MAPPINGS = {"VMCompressorLoadMagi2": VMCompressorLoadMagi2}
-NODE_DISPLAY_NAME_MAPPINGS = {"VMCompressorLoadMagi2": "MAGI-2 · Load Smaller Model"}

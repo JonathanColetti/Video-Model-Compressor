@@ -77,14 +77,11 @@ def install_nodes(comfy: Path) -> None:
     print("Installing what the nodes need ...", flush=True)
     if subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "-r", str(pack / "requirements.txt")]).returncode:
         stop(f"pip failed, see above. Install {pack / 'requirements.txt'} with ComfyUI's Python, then run this again.")
-    ours = comfy / "custom_nodes" / "vmcompressor_magi2.py"
-    if HERE.parent != comfy / "custom_nodes":  # this repo is somewhere else: ComfyUI needs only the node and the workflow
-        shutil.copy2(HERE / "vmcompressor" / "comfyui.py", ours)
-        saved = comfy / "user" / "default" / "workflows"
-        saved.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(HERE / "example_workflows" / f"{WORKFLOW}.json", saved)
-    elif ours.is_file():
-        ours.unlink()  # from an earlier run, the same node twice
+    if HERE.parent != comfy / "custom_nodes":  # this repo is somewhere else: copy what ComfyUI needs
+        ours = comfy / "custom_nodes" / "Video-Model-Compressor"
+        for part in ("vmcompressor", "example_workflows"):
+            shutil.copytree(HERE / part, ours / part, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(HERE / "__init__.py", ours)
 
 
 def build_model(models: Path) -> None:
@@ -155,7 +152,7 @@ def main() -> None:
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     sys.path.insert(0, str(HERE))
     build_model(models)
-    where = "Workflow > Browse Templates > " + HERE.name if HERE.parent == comfy / "custom_nodes" else "the Workflows panel"
+    where = "Workflow > Browse Templates > " + (HERE.name if HERE.parent == comfy / "custom_nodes" else "Video-Model-Compressor")
     print(f"\nREADY. Two steps left:\n  1. Restart ComfyUI.\n  2. Open {WORKFLOW} in {where}, and press Run.")
 
 

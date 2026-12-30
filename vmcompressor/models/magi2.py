@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 
 from vmcompressor import export
-from vmcompressor.comfyui import FULL, HEADS, experts_per_layer, support
+from vmcompressor.comfyui.magi2 import FULL, HEADS, experts_per_layer, support
 from vmcompressor.models.base import Model
 
 EXPERT = re.compile(r"block\.layers\.(\d+)\.mlp\.moe_mlp\.(router\.weight|router\.expert_bias|W_(?:gate_up|down)\.(?:weight|weight_s_channel|weight_s_rel|comfy_quant))$")

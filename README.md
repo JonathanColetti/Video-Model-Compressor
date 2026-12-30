@@ -131,7 +131,7 @@ project.preview("lite25")             # the test videos without those experts
 project.export("lite25", "models/diffusion_models/lite25")   # write the smaller model
 ```
 
-Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `score`, `search`, `export`. No graphics card? Try `--model toy`.
+Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `score`, `search`, `export`.
 
 [Full guide: your own prompts, benchmarks, automatic search, adding a model](vmcompressor/README.md) · [How we did it, and what went wrong](blog/pruning-magi2.md)
 

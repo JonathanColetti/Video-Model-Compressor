@@ -72,7 +72,7 @@ def test_comfyui_fits_only_the_smaller_model(source, tmp_path, monkeypatch):
     import sys
     import types
 
-    from vmcompressor import comfyui
+    from vmcompressor.comfyui import magi2 as comfyui
 
     src, keep = source
     out = tmp_path / "out"
@@ -122,3 +122,26 @@ def test_export_in_pieces_gives_the_same_files(source, tmp_path, monkeypatch):
     assert not list(pieces.glob("*.safetensors"))  # every piece is deleted after use
     for f in (tmp_path / "whole").glob("*.safetensors"):
         assert f.read_bytes() == (tmp_path / "small" / f.name).read_bytes()
+
+
+def test_comfyui_node_uses_the_other_pack(monkeypatch):
+    import sys
+    import types
+
+    from vmcompressor.comfyui import NODE_CLASS_MAPPINGS
+
+    node, installed = NODE_CLASS_MAPPINGS["VMCompressorLoadMagi2"], {}
+    monkeypatch.setitem(sys.modules, "nodes", types.SimpleNamespace(NODE_CLASS_MAPPINGS=installed))
+    assert "Install MAGI-2-ComfyUI" in node.INPUT_TYPES()["required"]["model"][0][0]
+
+    class Theirs:
+        INPUT_TYPES = staticmethod(lambda: {"required": {"model": (["small"],), "ram_gb": ("FLOAT",), "other": ("INT",)}})
+
+        def load(self, model, ram_gb):
+            return model, ram_gb
+
+    installed["MAGI2LoadModel"] = Theirs
+    monkeypatch.setattr(node, "prepare", staticmethod(lambda n: None))
+    assert list(node.INPUT_TYPES()["required"]) == ["model", "ram_gb"]
+    assert node.VALIDATE_INPUTS("small") is True and "setup_magi2_lite.py" in node.VALIDATE_INPUTS("gone")
+    assert getattr(node(), node.FUNCTION)(model="small", ram_gb=1.0) == ("small", 1.0)

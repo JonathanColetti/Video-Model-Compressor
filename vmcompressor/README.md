@@ -36,7 +36,7 @@ vmcompressor score   work --name lite25
 vmcompressor export  work --name lite25 --out models/diffusion_models/lite25
 ```
 
-Stopped halfway? Run the same command again. No graphics card? Try `--model toy`.
+Stopped halfway? Run the same command again.
 
 ## The smaller model
 
@@ -67,6 +67,15 @@ project.search("best25", drop=0.25)
 ```
 
 It tries how the cut is spread over the layers and how much sound and text count, and keeps what changes the model's output least. The full model and every candidate get the same input, so a candidate costs a few steps and not a whole video. The plain cut is always trial 0 and every trial is saved. The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic); no code is taken from it.
+
+## Several graphics cards
+
+```bash
+vmcompressor record work --model magi2 ... --gpus 4
+vmcompressor search work --name best25 --drop 0.25 --gpus 4
+```
+
+`record`, `preview` and `search` give every card its own video or prompt. This makes them faster, and does not make one model fit on two cards. Each card has its own copy of the model, so `ram_cache_gb` counts once per card. More cards than `--prompts` do not help `search`.
 
 ## Your own prompts
 
@@ -114,7 +123,7 @@ No number replaces looking and listening. None of these finds a person who vanis
 
 ## Add a model
 
-Write one class and list it in `models/__init__.py`. `models/toy.py` is a complete example.
+Write one class and list it in `models/__init__.py`. `models/magi2.py` is a real one, and `tests/toy.py` is the shortest one that works. For a ComfyUI node, do the same in `comfyui/`: `base.py` has the shared part.
 
 ```python
 from vmcompressor.models.base import Model

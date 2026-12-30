@@ -9,8 +9,9 @@ import torch
 from vmcompressor import experts
 
 
-def search(model, weights: list[torch.Tensor], drop: float, prompts: list[dict], seed: int, steps: int, trials: int, batch: int,
+def search(model, cards, weights: list[torch.Tensor], drop: float, prompts: list[dict], seed: int, steps: int, trials: int, batch: int,
            save: Callable[[dict], None]) -> tuple[torch.Tensor, list[dict]]:
+    """``model``: the class, for what it is. ``cards``: from parallel.py, to run it."""
     import optuna
 
     if not weights or not prompts or trials < 1 or batch < 1:
@@ -33,7 +34,7 @@ def search(model, weights: list[torch.Tensor], drop: float, prompts: list[dict],
     while len(rows) < trials:
         asked = [study.ask() for _ in range(min(batch, trials - len(rows)))]
         keeps = [build({k: t.suggest_float(k, *limits) for k, limits in space.items()}) for t in asked]
-        drifts = [model.drift(p["text"], seed, steps, compared, keeps) for p in prompts]
+        drifts = [errors for _, errors in sorted(cards.run("drift", [(p["text"], seed, steps, compared, keeps) for p in prompts]))]
         for t, keep, errors in zip(asked, keeps, zip(*drifts)):
             value = (sum(errors) / len(errors) + max(errors)) / 2  # the typical and the worst prompt
             study.tell(t, value)

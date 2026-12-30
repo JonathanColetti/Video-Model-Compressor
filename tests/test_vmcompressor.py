@@ -115,3 +115,19 @@ def test_sound_is_read_from_the_video(tmp_path):
     subprocess.run([*picture, str(silent)], check=True)
     assert -25 < loudness(load(loud, 16000)) < -15  # a sine of ffmpeg has an amplitude of 1/8
     assert load(silent, 16000).size == 0
+
+
+def test_two_cards_give_the_same_as_one(tmp_path):
+    pytest.importorskip("optuna")
+    one, two = (Project.create(tmp_path / n, model="toy") for n in ("one", "two"))
+    results = []
+    for p, gpus in ((one, 1), (two, 2)):
+        for part in ("choose", "test"):  # 2 prompts of each are enough
+            p.run["prompts"] = [x for x in p.run["prompts"] if x["use"] != part] + [x for x in p.run["prompts"] if x["use"] == part][:2]
+        assert p.record(gpus) == []
+        p.cut("lite", 0.25)
+        assert p.preview("lite", gpus=gpus) == []
+        results.append((p.search("best", 0.25, trials=4, batch=2, prompts=2, gpus=gpus), p._usage("choose")))
+    assert (results[0][0] == results[1][0]).all()
+    assert all((results[0][1][k] == results[1][1][k]).all() for k in results[0][1]) and len(results[0][1]) == 2
+    assert len(list((two.folder / "previews" / "lite").glob("*.mp4"))) == 2

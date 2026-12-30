@@ -23,6 +23,7 @@ PARTS = [  # what it is, repo on Hugging Face, files, folder inside models
 def main() -> None:
     if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
         raise SystemExit(__doc__)
+    sys.modules["brotli"] = None  # an old brotli package breaks the download of small text files; without it all is well
     from huggingface_hub import snapshot_download
 
     models = Path(sys.argv[1]).expanduser().resolve()

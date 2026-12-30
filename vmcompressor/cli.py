@@ -49,6 +49,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--sound", action="store_true", help="add sound and speech checks (needs transformers, up to 2.2 GB download)")
     p = command("export", "write the smaller model")
     p.add_argument("--out", required=True, help="new folder for the model")
+    for name in ("record", "preview", "search"):
+        sub.choices[name].add_argument("--gpus", type=int, default=1, help="graphics cards that work at the same time, each with its own copy of the model")
     return ap
 
 
@@ -57,10 +59,10 @@ def run(a: argparse.Namespace) -> int:
         if any("=" not in item for item in a.set):
             raise ValueError("--set needs NAME=VALUE")
         project = Project.create(a.work, a.model, a.prompts, a.steps, a.seed, **dict(item.split("=", 1) for item in a.set))
-        return int(bool(project.record()))
+        return int(bool(project.record(a.gpus)))
     project = Project(a.work)
     if a.command == "preview":
-        return int(bool(project.preview(a.name, a.only)))
+        return int(bool(project.preview(a.name, a.only, a.gpus)))
     if a.command == "export":
         before, after = project.export(a.name, a.out)
         print(f"{a.out}: {before / 1e9:.1f} GB -> {after / 1e9:.1f} GB")
@@ -68,7 +70,7 @@ def run(a: argparse.Namespace) -> int:
     if a.command in ("map", "score"):
         print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip, a.sound))
         return 0
-    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts)
+    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.gpus)
     print(f"{a.name}: {1 - float(keep.double().mean()):.1%} of the experts removed")
     return 0
 
