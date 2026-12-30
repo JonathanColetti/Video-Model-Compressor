@@ -16,7 +16,9 @@ Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to
 
 ## How it works
 
-MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video, 8 per group do the work. Some are picked all the time, others almost never.
+MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video, 8 per group do the work. They are not used equally: the least used quarter does only about 8% of the picture work.
+
+![Record how much each expert is used, rank them, remove the least used 25%, check on new prompts, and export the smaller model](blog/images/architecture.svg)
 
 1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more. The tool records how much every expert is used.
 2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.

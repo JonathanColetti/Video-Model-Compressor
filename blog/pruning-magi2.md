@@ -45,7 +45,17 @@ Restart ComfyUI, open the template `magi2_lite25_t2v_8step` and press Run.
 
 ## The idea
 
-MAGI-2 is a mixture of experts. Each layer has 16 groups of 256 small experts, and every token uses only 8 per group. If some are hardly ever used, maybe nobody misses them.
+MAGI-2 is a mixture of experts. Each layer has 16 groups of 256 small experts, and every token uses only 8 per group. If some do very little, maybe nobody misses them.
+
+![In one real group, 192 of 256 experts stay. The 64 least used are removed.](images/expert_group.svg)
+
+This is one real group. No expert is completely idle: the 64 we removed here did 11% of the picture work. Over all 576 groups it is about 8%. So removing a quarter of the experts is not free, but it costs much less than a quarter.
+
+### How the tool works
+
+![Record how much each expert is used, rank them, remove the least used 25%, check on new prompts, and export the smaller model](images/architecture.svg)
+
+The prompts that check the result are never the ones that picked the experts. We learned that the hard way, see mistake 1.
 
 We counted how often each expert was used, and hid the least used quarter:
 
