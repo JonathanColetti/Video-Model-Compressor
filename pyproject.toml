@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "video-model-compressor"
 version = "0.1.0"
-description = "Training-free compression for AI video models: removes the experts a model uses least, and shows what breaks"
+description = "Make MoE video models work on smaller graphics cards: removes the experts a model uses least, and shows what breaks"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["torch", "numpy"]
