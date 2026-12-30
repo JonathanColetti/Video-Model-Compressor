@@ -57,6 +57,8 @@ That 8% is not cut out of the video. The router still picks 8 experts for every 
 
 ![Record how much each expert is used, rank them, remove the least used 25%, check on new prompts, and export the smaller model](images/architecture.svg)
 
+**QTIP is not part of this tool yet.** We are working on it, and it may become an optional step before the experts are removed. For now we start from Alissonerdx's compressed model.
+
 The prompts that check the result are never the ones that picked the experts. We learned that the hard way, see mistake 1.
 
 We counted how often each expert was used, and hid the least used quarter:
