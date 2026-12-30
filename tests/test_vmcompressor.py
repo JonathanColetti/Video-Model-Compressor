@@ -79,6 +79,13 @@ def test_prompt_sets(name):
     assert len(prompts) == 56 and {p["use"] for p in prompts} == {"choose", "test"}
 
 
+def test_every_speech_prompt_has_words_to_check():
+    from vmcompressor.sound import spoken
+
+    prompts = load_prompts("speech")
+    assert len(prompts) == 10 and all(len(spoken(p["text"]).split()) >= 7 for p in prompts)
+
+
 def test_settings_do_not_clash_with_create():
     import inspect
 

@@ -25,8 +25,8 @@ def _write(path: Path, data) -> None:
 
 
 def load_prompts(source: str | Path) -> list[dict]:
-    """``source``: "vbench", "stress" or the path of your own file."""
-    path = PROMPT_SETS / f"{source}.json" if str(source) in ("vbench", "stress") else Path(source)
+    """``source``: "vbench", "stress", "speech" or the path of your own file."""
+    path = PROMPT_SETS / f"{source}.json" if str(source) in ("vbench", "stress", "speech") else Path(source)
     prompts = _read(path)["prompts"]
     names = [p["name"] for p in prompts]
     if len(set(names)) != len(names) or any(p["use"] not in ("choose", "test") or "/" in p["name"] for p in prompts):

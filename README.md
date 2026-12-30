@@ -145,7 +145,7 @@ Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `s
 
 ## Roadmap
 
-Help is welcome. Pick one and open an issue, so nobody does the same work twice.
+**We are not taking larger contributions until v1 is finished.** Small fixes, such as typos and bugs, are welcome. So are issues and ideas. After v1 we will open the bigger items below to everyone.
 
 **Compression**
 - [ ] QTIP compression as an optional step (in progress). Today the tool starts from a model that is already compressed

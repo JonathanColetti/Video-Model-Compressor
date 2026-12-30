@@ -87,6 +87,7 @@ Project.create("work", model="magi2", prompts="my_prompts.json", ...)
 | --- | --- |
 | `vbench` (default) | 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench) (Apache 2.0), 7 from each of 8 categories. `prompts/make_vbench.py` repeats the draw |
 | `stress` | 56 hard cases that we wrote: speech, singing, hands, crowds, signs. Report them apart from VBench |
+| `speech` | The first 10 [Harvard sentences](https://www.cs.columbia.edu/~hgs/audio/harvard.html), the standard list for speech tests, said by 10 different people. For `score --sound` |
 
 This is a sample of VBench prompts, **not a VBench score**.
 
@@ -107,7 +108,7 @@ pip install -e ".[sound]"
 vmcompressor score work --name lite25 --sound
 ```
 
-`--sound` compares the sound before and after the cut (CLAP, 1.00 is the same) and its loudness. If the prompt asks someone to say something in quotes, Whisper writes down what it hears and the tool counts the wrong words. VBench prompts have no speech, so use `stress` or your own prompts for that.
+`--sound` compares the sound before and after the cut (CLAP, 1.00 is the same) and its loudness. If the prompt asks someone to say something in quotes, Whisper writes down what it hears and the tool counts the wrong words. VBench prompts have no speech, so use `--prompts speech` for that.
 
 No number replaces looking and listening. None of these finds a person who vanishes.
 
