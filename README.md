@@ -1,8 +1,8 @@
 # Video Model Compressor
 
-[![A neon street in the rain, three ways](assets/neon_street.webp)](assets/neon_street.mp4)
+[![964 GB to 88 GB, 91% smaller: a neon street in the rain](assets/neon_street.webp)](assets/neon_street.mp4)
 
-**Left:** MAGI-2 from a paid API (WaveSpeed), 1080p at 25 frames per second, made smaller here. **Middle:** the 113 GB version. **Right:** the 88 GB version. Middle and right: RTX 3070 with 8 GB, same seed, 640×352, 6 steps. Same prompt for all three, first result each. [Play the video](assets/neon_street.mp4)
+**Left:** MAGI-2 from a paid API (WaveSpeed), 1080p made smaller here. We do not know which weights it runs. **Right:** our 88 GB version on an RTX 3070 with 8 GB, 640×352, 6 steps. Same prompt, first result each. Most of the 91% comes from Alissonerdx's 113 GB compressed version, and removing 25% of the experts does the rest. [Play the video](assets/neon_street.mp4)
 
 Make big video models small enough for normal graphics cards, and see **what breaks** before you do.
 
