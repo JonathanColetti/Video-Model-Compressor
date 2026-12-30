@@ -1,8 +1,8 @@
 # Video Model Compressor
 
-[![A fox walks through snow, made with the smaller MAGI-2 on an 8 GB card](assets/fox_8gb.webp)](assets/fox_8gb.mp4)
+[![A neon street in the rain, full model against 25% of the experts off](assets/neon_street.webp)](assets/neon_street.mp4)
 
-*Made on an RTX 3070 with 8 GB, by a video model that is 964 GB in the original. Here it is 88 GB. **[Play it with sound](assets/fox_8gb.mp4)***
+*Left: the 113 GB version. Right: 25% of its experts switched off. Same prompt and seed, RTX 3070 with 8 GB, 640×352, 6 steps.* *[Play the video](assets/neon_street.mp4)*
 
 Make big video models small enough for normal graphics cards, and see **what breaks** before you do.
 
@@ -20,9 +20,9 @@ It finds the experts that a mixture-of-experts video model hardly uses, removes 
 | Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
-[![Left: the 113 GB version. Right: 25% of the experts removed.](assets/fisherman_full_vs_small.webp)](assets/fisherman_full_vs_small.mp4)
+[![A fisherman, full model against the smaller one](assets/fisherman.webp)](assets/fisherman.mp4)
 
-*Left: the 113 GB version. Right: 25% of the experts removed. Same prompt, same seed, same 8 GB card.*
+*Left: the 113 GB version. Right: the smaller 88 GB file. Same prompt and seed, same 8 GB card, 896×512, 6 steps.* *[Play the video](assets/fisherman.mp4)*
 
 **Experimental.** How much quality it costs is still being measured. Videos and the model page: [Hugging Face](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo).
 
