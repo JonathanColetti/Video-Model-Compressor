@@ -1,0 +1,129 @@
+# Video Model Compressor
+
+Find out which experts of a mixture-of-experts video model can go, and **what breaks without them**.
+
+> **Early version.** It writes a smaller MAGI-2: 113 GB → 88 GB with `drop=0.25`, 14% faster at 640×352 and 4% faster at 896×512 on an 8 GB RTX 3070. How much quality it costs is still being measured.
+
+## Install
+
+```bash
+pip install -e ".[search]"      # from the root of this repo; ffmpeg has to be installed
+```
+
+## Python
+
+```python
+from vmcompressor import Project
+
+project = Project.create("work", model="magi2", nodes_dir="MAGI-2-ComfyUI", models_dir="models")
+project.record()                      # make 56 videos, record which experts they use
+project.cut("lite25", drop=0.25)      # remove the least used quarter
+
+print(project.map("lite25"))          # the risk for each type of video
+project.preview("lite25")             # the test videos without those experts
+print(project.score("lite25"))        # benchmark: full model against the cut
+project.export("lite25", "models/diffusion_models/lite25")   # write the smaller model
+```
+
+## Command line
+
+```bash
+vmcompressor record  work --model magi2 --set nodes_dir=MAGI-2-ComfyUI --set models_dir=models
+vmcompressor cut     work --name lite25 --drop 0.25
+vmcompressor map     work --name lite25
+vmcompressor preview work --name lite25
+vmcompressor score   work --name lite25
+vmcompressor export  work --name lite25 --out models/diffusion_models/lite25
+```
+
+Stopped halfway? Run the same command again. No graphics card? Try `--model toy`.
+
+## The smaller model
+
+`export` copies the checkpoint and leaves out the removed experts. The other weights are copied byte for byte, nothing is quantized again, and the original is only read. For MAGI-2 it needs a QTIP checkpoint and room for the new one: about 88 GB for `drop=0.25` with QTIP-1.5-Mix. An export that was stopped goes on where it was.
+
+Use the result like the original:
+
+```python
+Project.create("work_lite", model="magi2", checkpoint="models/diffusion_models/lite25", nodes_dir="MAGI-2-ComfyUI", models_dir="models")
+```
+
+### In ComfyUI
+
+```bash
+python setup_magi2_lite.py
+```
+
+This installs everything for the ready-made 25% version, see the [main guide](../README.md). It adds the node **MAGI-2 · Load Smaller Model**, which also loads the full models and your own exports.
+
+### Is it the same?
+
+On the first 4 layers of the real model, the smaller file gives exactly the same output as hiding the same experts.
+
+## Search for a better cut
+
+```python
+project.search("best25", drop=0.25)
+```
+
+It tries how the cut is spread over the layers and how much sound and text count, and keeps what changes the model's output least. The full model and every candidate get the same input, so a candidate costs a few steps and not a whole video. The plain cut is always trial 0 and every trial is saved. The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic); no code is taken from it.
+
+## Your own prompts
+
+```python
+Project.create("work", model="magi2", prompts="my_prompts.json", ...)
+```
+
+```json
+{"prompts": [
+  {"name": "cat_1", "type": "animals", "use": "choose", "text": "A tabby cat jumps onto a sofa."},
+  {"name": "cat_2", "type": "animals", "use": "test",   "text": "A black cat sleeps in the sun."}
+]}
+```
+
+`choose` prompts pick the experts. `test` prompts only measure the damage, so it is never measured on a prompt that was used to pick.
+
+| Built in | What it is |
+| --- | --- |
+| `vbench` (default) | 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench) (Apache 2.0), 7 from each of 8 categories. `prompts/make_vbench.py` repeats the draw |
+| `stress` | 56 hard cases that we wrote: speech, singing, hands, crowds, signs. Report them apart from VBench |
+
+This is a sample of VBench prompts, **not a VBench score**.
+
+## Benchmarks
+
+| Number | In the tool |
+| --- | --- |
+| Time, card memory, disk reads | yes |
+| Lost router weight per type of video | yes, `map` |
+| Brightness, detail, motion, colour patterns | yes, `score` |
+| CLIP: matches the prompt, steady scene | `score --clip` |
+| VBench scores, speech errors, sound quality | not yet |
+| FVD | no: unreliable with a few dozen videos |
+
+No number replaces looking. None of these finds a person who vanishes.
+
+## Add a model
+
+Write one class and list it in `models/__init__.py`. `models/toy.py` is a complete example.
+
+```python
+from vmcompressor.models.base import Model
+
+class MyModel(Model):
+    kinds = ("video",)                 # kinds of token that are counted apart
+    active = 8                         # experts per token
+    options = {"model_dir": None}      # None: the user has to give it
+
+    def generate(self, prompt, seed, steps, path, keep):
+        """Make a video with only the experts in `keep`. Return (measurements, usage)."""
+
+    def drift(self, prompt, seed, steps, at, keeps):
+        """Only for `search`: how far the output moves for each cut."""
+```
+
+`usage` and `keep` have the shape `[layer, kind, head, expert]` and `[layer, head, expert]`.
+
+## Credit
+
+MAGI-2 is by Sand.ai. The compressed models, the low-memory code and the ComfyUI nodes that the `magi2` plug-in uses are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI). Pruning experts by use is a known idea for text models, see REAP by Cerebras.

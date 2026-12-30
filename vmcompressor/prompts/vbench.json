@@ -1,0 +1,398 @@
+{
+ "about": "A fixed random draw from the VBench category prompts, 4 to choose the experts and 3 to test per category. The number in the name is the line in VBench's list. 'text' is VBench's own longer version, 'short' the original.",
+ "source": "https://github.com/Vchitect/VBench, commit fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490, Apache License 2.0",
+ "prompts": [
+  {
+   "name": "animal_016",
+   "type": "animal",
+   "use": "choose",
+   "text": "In a sun-dappled forest clearing, a group of industrious ants swarms over a lifeless spider, their tiny bodies glistening in the dappled sunlight filtering through the canopy above. The scene captures the intricate details of the ants' coordinated efforts, their mandibles working tirelessly to dismantle the spider's delicate legs and abdomen. The forest floor, a tapestry of fallen leaves and twigs, provides a rich backdrop, with the occasional shaft of light illuminating the ants' glossy exoskeletons. As the ants carry away fragments of the spider, the camera zooms in to reveal the complex textures of their bodies and the spider's once-vibrant markings, now fading into the earth.",
+   "short": "ants eating dead spider"
+  },
+  {
+   "name": "animal_062",
+   "type": "animal",
+   "use": "choose",
+   "text": "A majestic alligator basks on the sun-dappled banks of a serene, winding river, its rough, textured skin glistening under the warm sunlight. The surrounding lush greenery, with tall reeds and vibrant wildflowers, creates a picturesque backdrop. Occasionally, the alligator's eyes, sharp and watchful, scan the tranquil water's surface, reflecting the clear blue sky. Nearby, a gentle breeze rustles the leaves of overhanging trees, casting playful shadows on the alligator's powerful form. As the scene unfolds, the alligator slowly slides into the water, creating ripples that disturb the otherwise mirror-like surface, embodying the untamed beauty of its natural habitat.",
+   "short": "alligator in the nature"
+  },
+  {
+   "name": "animal_009",
+   "type": "animal",
+   "use": "choose",
+   "text": "A vibrant forest scene unfolds as the camera gracefully moves through the lush canopy, revealing intricate bird nests nestled among the branches of a towering oak tree. Sunlight filters through the leaves, casting dappled patterns on the nests, which are woven with twigs, leaves, and feathers, showcasing the birds' craftsmanship. The camera gently sways, capturing the nests from various angles, highlighting their unique shapes and sizes. Birds flit in and out, adding life and movement to the serene setting. The gentle rustling of leaves and distant bird calls create a harmonious soundtrack, enhancing the tranquil atmosphere of this natural sanctuary.",
+   "short": "bird nests on a tree captured with moving camera"
+  },
+  {
+   "name": "animal_067",
+   "type": "animal",
+   "use": "choose",
+   "text": "A vibrant mallard duck stands by a serene pond, its iridescent green head glistening in the soft sunlight. It meticulously preens its feathers, using its beak to smooth and align each one with precision. The duck's orange webbed feet are partially submerged in the clear water, creating gentle ripples. Nearby, delicate reeds sway in the breeze, and the tranquil water reflects the duck's graceful movements. Occasionally, the duck pauses, glancing around with bright, alert eyes, before resuming its grooming ritual, surrounded by the peaceful sounds of nature.",
+   "short": "duck grooming its feathers"
+  },
+  {
+   "name": "animal_005",
+   "type": "animal",
+   "use": "test",
+   "text": "A vibrant dragonfly, its iridescent wings shimmering in the sunlight, perches delicately on a slender green reed. The camera captures the intricate details of its translucent wings, revealing a mosaic of delicate veins. Its large, multifaceted eyes, a kaleidoscope of colors, reflect the surrounding lush greenery. As it gently flutters its wings, the sunlight dances across its metallic blue and green body, highlighting the dragonfly's ethereal beauty. The background is a soft blur of verdant foliage, enhancing the dragonfly's vivid presence in this serene, natural setting.",
+   "short": "a close up video of a dragonfly"
+  },
+  {
+   "name": "animal_069",
+   "type": "animal",
+   "use": "test",
+   "text": "In a lush, verdant garden, a magnificent peacock stands proudly, its iridescent feathers shimmering in the sunlight. The camera captures a close-up of its vibrant blue and green plumage, each feather a masterpiece of nature's artistry. As the peacock begins to strut, its tail fans out in a breathtaking display, the intricate patterns resembling a living tapestry. The gentle rustle of its feathers accompanies its graceful movements, while the surrounding foliage provides a serene backdrop. The peacock pauses, its head held high, showcasing its regal elegance amidst the tranquil garden setting.",
+   "short": "a video of a peacock"
+  },
+  {
+   "name": "animal_034",
+   "type": "animal",
+   "use": "test",
+   "text": "A fluffy tabby cat with striking green eyes sits gracefully on a sunlit windowsill, its fur glistening in the warm afternoon light. The cat's ears twitch attentively as it surveys the bustling garden outside, where birds flit between branches and leaves rustle gently in the breeze. Its tail sways rhythmically, reflecting its curiosity and alertness. Occasionally, the cat's gaze shifts to follow a butterfly fluttering nearby, its eyes wide with wonder. The scene captures the essence of feline curiosity, with the soft glow of the sun casting playful shadows around the inquisitive creature.",
+   "short": "curious cat sitting and looking around"
+  },
+  {
+   "name": "architecture_082",
+   "type": "architecture",
+   "use": "choose",
+   "text": "A quaint seaside cottage, with weathered wooden walls and a thatched roof, sits nestled on a rocky shoreline, surrounded by windswept grasses and wildflowers. Above, a dramatic overcast sky looms, with thick, swirling gray clouds casting a moody shadow over the landscape. The restless sea, with its churning waves, crashes against the rocks, sending sprays of salty mist into the air. Seagulls circle overhead, their cries echoing in the breeze. The scene captures a moment of serene solitude, where the power of nature meets the quiet resilience of the coastal home.",
+   "short": "overcast over house on seashore"
+  },
+  {
+   "name": "architecture_005",
+   "type": "architecture",
+   "use": "choose",
+   "text": "A bustling crowd gathers in a grand plaza, surrounded by historic architecture, with the imposing government building as a backdrop. People of diverse backgrounds, dressed in colorful attire, engage in animated conversations, capturing the vibrant energy of the scene. Street performers entertain with lively music, while vendors sell snacks and souvenirs, adding to the lively atmosphere. The sun casts a warm glow over the plaza, highlighting the intricate details of the building's facade. Flags flutter in the gentle breeze, symbolizing unity and civic pride, as the crowd continues to swell, creating a dynamic tapestry of human interaction.",
+   "short": "a crowd of people in a plaza in front of a government building"
+  },
+  {
+   "name": "architecture_094",
+   "type": "architecture",
+   "use": "choose",
+   "text": "A majestic wooden observation tower rises above a lush, verdant forest, perched atop a gentle hill, offering panoramic views of the surrounding landscape. The structure, crafted from sturdy timber, stands tall amidst a sea of emerald green, with sunlight filtering through the dense canopy, casting dappled shadows on the forest floor. As the camera pans upward, the intricate latticework of the tower becomes visible, showcasing its architectural elegance. The scene transitions to a view from the top, revealing a breathtaking vista of rolling hills and distant mountains, with a gentle breeze rustling the leaves, creating a serene and tranquil atmosphere.",
+   "short": "observation tower on hill in forest"
+  },
+  {
+   "name": "architecture_078",
+   "type": "architecture",
+   "use": "choose",
+   "text": "A drone gracefully soars over a majestic mountain landscape, capturing a solitary lookout tower perched atop a rugged peak. The tower, constructed of weathered wood and stone, stands resilient against the backdrop of rolling hills and distant snow-capped mountains. As the drone circles, the sun casts a golden hue over the scene, highlighting the lush greenery and rocky outcrops surrounding the tower. The camera then zooms in, revealing intricate details of the tower's architecture, including its sturdy beams and panoramic windows. Finally, the drone ascends, offering a breathtaking view of the expansive valley below, bathed in the warm glow of the setting sun.",
+   "short": "drone footage of a lookout tower in mountain landscape"
+  },
+  {
+   "name": "architecture_087",
+   "type": "architecture",
+   "use": "test",
+   "text": "A sleek, modern vehicle glides down a bustling city street, offering a dynamic view of an architectural marvel. The building, with its futuristic design, features a twisting glass facade that reflects the vibrant city lights, creating a kaleidoscope of colors. As the vehicle moves, the structure's intricate details become apparent, showcasing a blend of steel and glass that spirals upwards, defying conventional design. The surrounding urban landscape blurs slightly, emphasizing the building's unique silhouette against the evening sky. Pedestrians and other vehicles pass by, adding to the lively atmosphere of this urban scene.",
+   "short": "a view of a unique building from a moving vehicle"
+  },
+  {
+   "name": "architecture_010",
+   "type": "architecture",
+   "use": "test",
+   "text": "A drone gracefully glides over the hauntingly silent, abandoned school building in Pripyat, Ukraine, capturing the eerie beauty of its decaying structure. The camera sweeps across the rooftop, revealing rusted metal and overgrown vegetation reclaiming the space. As the drone descends, shattered windows and peeling paint tell stories of a once-bustling institution now frozen in time. The courtyard, littered with remnants of playground equipment, is enveloped in an eerie stillness, with nature slowly encroaching. The drone's perspective shifts, showcasing the stark contrast between the desolate classrooms and the vibrant greenery surrounding the forgotten edifice.",
+   "short": "drone video of an abandoned school building in pripyat ukraine"
+  },
+  {
+   "name": "architecture_015",
+   "type": "architecture",
+   "use": "test",
+   "text": "A cozy coffee house buzzes with warmth as a group of friends gathers around a rustic wooden table, their laughter mingling with the aroma of freshly brewed coffee. The scene captures a diverse group, each with a steaming mug in hand, engaged in animated conversation. Sunlight filters through large windows, casting a golden glow on their faces and the eclectic decor. One friend, wearing a vibrant scarf, gestures enthusiastically, while another, in a cozy sweater, leans back, smiling contentedly. The background hum of chatter and clinking cups creates a lively, inviting atmosphere, embodying the essence of camaraderie and shared moments.",
+   "short": "friends hanging out at a coffee house"
+  },
+  {
+   "name": "food_021",
+   "type": "food",
+   "use": "choose",
+   "text": "A skilled bartender, wearing a crisp white shirt and black vest, stands behind a polished wooden bar, surrounded by an array of colorful bottles and fresh ingredients. He begins by expertly slicing a ripe lime, its citrus aroma filling the air, and then muddles fresh mint leaves in a gleaming silver shaker. The bartender adds crushed ice, pours a generous splash of golden rum, and a dash of sugar syrup, creating a symphony of flavors. With a flourish, he shakes the concoction vigorously, the ice clinking rhythmically. Finally, he strains the vibrant mixture into a chilled glass, garnishing it with a sprig of mint and a lime wheel, presenting a refreshing cocktail that glistens invitingly under the warm ambient lighting.",
+   "short": "preparing a cocktail drink"
+  },
+  {
+   "name": "food_052",
+   "type": "food",
+   "use": "choose",
+   "text": "A woman with curly hair, wearing a cozy cream sweater, sits comfortably in a softly lit room, savoring a bar of rich, dark chocolate. Her eyes close momentarily, capturing the blissful indulgence of each bite. The camera captures her fingers delicately breaking off a piece, revealing the smooth texture and glossy finish of the chocolate. As she enjoys the treat, her expression shifts to one of pure delight, the ambient light casting a warm glow on her face. The room's serene atmosphere, with muted colors and soft furnishings, enhances the intimate moment of indulgence and pleasure.",
+   "short": "a woman eating a bar of chocolate"
+  },
+  {
+   "name": "food_032",
+   "type": "food",
+   "use": "choose",
+   "text": "A close-up shot reveals a beautifully fried fish, its golden-brown crust glistening under soft lighting, resting on a pristine white plate. The fish's crispy skin, perfectly textured, contrasts with the tender, flaky flesh peeking through. Garnished with a sprig of fresh parsley and a slice of lemon, the dish exudes an inviting aroma. The plate is elegantly set on a rustic wooden table, with subtle shadows enhancing the fish's appetizing appearance. The scene captures the essence of a gourmet meal, inviting viewers to savor the culinary artistry and the promise of a delightful dining experience.",
+   "short": "close up shot of fried fish on the plate"
+  },
+  {
+   "name": "food_045",
+   "type": "food",
+   "use": "choose",
+   "text": "A vibrant kitchen scene unfolds as a hand gently squeezes a fresh lemon over a colorful salad, releasing a cascade of glistening juice droplets. The salad, a medley of crisp greens, ripe cherry tomatoes, thinly sliced cucumbers, and vibrant bell peppers, glistens under the lemon's tangy drizzle. The camera captures the lemon's bright yellow hue contrasting with the salad's vivid colors, while the juice's aromatic mist fills the air. As the lemon is squeezed, the camera zooms in to highlight the texture of the lemon's rind and the salad's fresh ingredients, creating a sensory-rich experience.",
+   "short": "squeezing lemon into salad"
+  },
+  {
+   "name": "food_095",
+   "type": "food",
+   "use": "test",
+   "text": "A young man with short, dark hair sits at a rustic wooden table in a cozy café, surrounded by warm ambient lighting. He wears a casual gray sweater and jeans, focusing intently on his smartphone as he angles it perfectly to capture the vibrant colors of his meal. The table is adorned with a beautifully plated dish of avocado toast topped with cherry tomatoes and microgreens, alongside a steaming cup of cappuccino with intricate latte art. His expression is one of satisfaction and anticipation, as he carefully frames the shot, ensuring the natural light streaming through the nearby window highlights the textures and colors of the food.",
+   "short": "man taking picture of his food"
+  },
+  {
+   "name": "food_003",
+   "type": "food",
+   "use": "test",
+   "text": "A dimly lit kitchen table is adorned with an array of Halloween-themed culinary creations, each meticulously crafted to evoke a sense of eerie delight. In the center, a platter of deviled eggs, transformed into ghastly eyeballs with olive slices and paprika, sits ominously. Nearby, a loaf of bread shaped like a skull, with hollowed eyes and mouth, adds a macabre touch. A bowl of spaghetti, dyed black, writhes like a nest of serpents, while ghost-shaped meringues hover on a silver tray. The scene is completed with a pumpkin carved into a menacing grin, casting flickering shadows across the haunting feast.",
+   "short": "halloween food art"
+  },
+  {
+   "name": "food_014",
+   "type": "food",
+   "use": "test",
+   "text": "A rustic wooden table is adorned with a freshly baked Neapolitan-style sourdough pizza, its crust perfectly charred and airy, topped with vibrant red tomato sauce, creamy mozzarella, fresh basil leaves, and a drizzle of golden olive oil. A hand reaches in, gently lifting a slice, revealing the stretchy, melted cheese and the aromatic steam rising from the warm, flavorful toppings. The camera captures the texture of the crispy, yet tender crust, and the rich, inviting colors of the ingredients. As the slice is pulled away, the cheese stretches tantalizingly, inviting viewers to savor the delicious, artisanal creation.",
+   "short": "grabbing sourdough neapolitan style pizza slices"
+  },
+  {
+   "name": "human_031",
+   "type": "human",
+   "use": "choose",
+   "text": "A focused individual in a modern gym setting performs a leg exercise, wearing a fitted black tank top and gray athletic shorts. The scene captures the intensity of their workout, with sweat glistening on their brow and muscles visibly engaged. They are positioned on a sleek leg press machine, pushing against the resistance with determination. The gym's ambient lighting highlights their form, while the background features rows of neatly arranged weights and exercise equipment. The person's expression is one of concentration and resolve, embodying the dedication and effort of their fitness journey.",
+   "short": "person doing a leg exercise"
+  },
+  {
+   "name": "human_065",
+   "type": "human",
+   "use": "choose",
+   "text": "A fierce woman stands confidently in her intricately detailed cosplay costume, embodying a warrior from a fantasy realm. Her armor, crafted from shimmering silver and deep blue materials, glistens under the ambient light, highlighting the ornate designs etched into the metal. Her long, flowing cape billows behind her as she strikes a powerful pose, her eyes focused and determined. The costume includes a helmet adorned with intricate patterns and a pair of gauntlets that suggest strength and agility. She holds a beautifully crafted sword, its blade reflecting the light, ready for battle. The background is a mystical landscape, with towering mountains and a sky painted in hues of twilight, enhancing the epic atmosphere of her warrior persona.",
+   "short": "a woman fighter in her cosplay costume"
+  },
+  {
+   "name": "human_052",
+   "type": "human",
+   "use": "choose",
+   "text": "A loving father and his young daughter sit together on a cozy living room couch, surrounded by soft, warm lighting and a backdrop of family photos. The father, wearing a casual plaid shirt and jeans, leans forward attentively, his eyes filled with warmth and understanding. The daughter, in a pink sweater and denim overalls, animatedly gestures with her hands, her face lighting up with excitement as she shares her thoughts. The room is filled with a sense of comfort and connection, with a gentle breeze rustling the curtains and a soft glow from a nearby lamp casting a serene ambiance over their heartfelt conversation.",
+   "short": "father and daughter talking together"
+  },
+  {
+   "name": "human_099",
+   "type": "human",
+   "use": "choose",
+   "text": "A seasoned cab driver, wearing a navy cap and plaid shirt, navigates through bustling city streets, his hands steady on the wheel. The passenger, a young woman with curly hair and a red scarf, sits in the backseat, leaning forward with interest. Sunlight filters through the window, casting a warm glow inside the cab. The driver gestures animatedly, sharing stories of the city’s hidden gems, while the passenger listens intently, occasionally nodding and smiling. The cityscape blurs past, with skyscrapers and pedestrians creating a dynamic backdrop to their engaging conversation.",
+   "short": "cab driver talking to passenger"
+  },
+  {
+   "name": "human_067",
+   "type": "human",
+   "use": "test",
+   "text": "In a cozy, modern living room, a young woman with curly hair and a casual sweater sits cross-legged on a plush rug, intently examining a sleek VR controller in her hands. Beside her, her friend, wearing a graphic tee and jeans, leans in with curiosity, their expressions a mix of excitement and wonder. The room is softly lit, with a large window casting natural light over a minimalist coffee table scattered with tech gadgets. As they explore the VR device, their animated conversation and shared laughter fill the space, highlighting their shared enthusiasm for technology and discovery.",
+   "short": "a young woman looking at vr controllers with her friend"
+  },
+  {
+   "name": "human_055",
+   "type": "human",
+   "use": "test",
+   "text": "In a cozy, warmly lit living room, a mother gently guides her young daughter in playing the violin, their bond evident in their synchronized movements. The mother, wearing a soft cream sweater, sits beside her daughter, who is dressed in a floral dress, her small hands carefully positioned on the violin's neck. Sunlight filters through the window, casting a golden glow on the wooden floor and the instruments. The mother’s encouraging smile and the daughter's focused expression create a heartwarming scene of learning and love. The room is filled with the soft, melodious sound of the violin, echoing the harmony between them.",
+   "short": "a mother teaching her daughter playing a violin"
+  },
+  {
+   "name": "human_017",
+   "type": "human",
+   "use": "test",
+   "text": "A silhouetted couple stands on a serene beach, their figures outlined against the vibrant hues of a setting sun. The sky is a breathtaking canvas of oranges, pinks, and purples, casting a warm glow over the tranquil ocean waves. The couple holds hands, their connection palpable as they gaze into the horizon, where the sun dips below the water's edge. Gentle waves lap at their feet, creating a soothing soundtrack to the moment. As the sun continues its descent, the couple turns to face each other, their silhouettes merging into one, embodying unity and love amidst the breathtaking natural beauty.",
+   "short": "silhouette of the couple during sunset"
+  },
+  {
+   "name": "lifestyle_029",
+   "type": "lifestyle",
+   "use": "choose",
+   "text": "In a dimly lit room, a stack of firewood crackles and pops, casting a warm, flickering glow that dances across the rustic stone fireplace. The flames leap and curl, their vibrant oranges and yellows illuminating the rough-hewn logs, while shadows play along the walls, creating an intimate, cozy atmosphere. The gentle sound of the fire's crackling fills the air, accompanied by the occasional hiss of sap. The room's darkness is punctuated by the fire's light, revealing glimpses of a plush armchair and a woven rug, inviting relaxation and warmth in the tranquil setting.",
+   "short": "firewood burning in dark room"
+  },
+  {
+   "name": "lifestyle_076",
+   "type": "lifestyle",
+   "use": "choose",
+   "text": "A cozy bedroom features a striking exposed brick wall, adding rustic charm to the space. The room is softly lit by a vintage floor lamp, casting a warm glow over a plush, cream-colored area rug. A wooden bed frame with crisp white linens and a navy blue throw blanket sits against the brick backdrop, creating a harmonious blend of textures. A small wooden nightstand holds a stack of books and a potted plant, adding a touch of nature. The large window, framed by sheer curtains, allows natural light to filter in, enhancing the room's inviting atmosphere.",
+   "short": "a bedroom with a brick wall"
+  },
+  {
+   "name": "lifestyle_082",
+   "type": "lifestyle",
+   "use": "choose",
+   "text": "A contemplative man stands in the corner of a dimly lit room, wearing a crisp white shirt and dark trousers, his posture relaxed yet alert. The room's wooden floors and soft, ambient lighting create a warm, inviting atmosphere. He glances around, taking in the surroundings with a thoughtful expression, his eyes moving from the vintage bookshelf filled with leather-bound volumes to the ornate, antique mirror reflecting the room's subtle elegance. His hands are casually tucked into his pockets, and the gentle hum of a distant clock adds to the serene ambiance, capturing a moment of quiet introspection.",
+   "short": "man standing on the corner of the room while looking around"
+  },
+  {
+   "name": "lifestyle_030",
+   "type": "lifestyle",
+   "use": "choose",
+   "text": "A young woman with curly hair sits comfortably on a plush, cream-colored sofa in a cozy living room, surrounded by soft, ambient lighting. She wears a casual, oversized sweater and faded jeans, exuding a relaxed vibe. Her fingers skillfully strum a small, mahogany ukulele, producing a gentle melody that fills the room. The walls are adorned with framed art and a tall bookshelf brimming with novels, adding warmth and character to the space. A large window reveals a glimpse of a serene garden outside, where sunlight filters through lush greenery, casting playful shadows inside. Her expression is one of contentment and focus, as she loses herself in the music, creating an intimate and soothing atmosphere.",
+   "short": "a young woman playing the ukulele at home"
+  },
+  {
+   "name": "lifestyle_045",
+   "type": "lifestyle",
+   "use": "test",
+   "text": "In a sleek, modern conference room with floor-to-ceiling windows, a diverse group of professionals sits around a polished wooden table. The room is bathed in natural light, highlighting the contemporary decor and minimalist design. Each person is engaged, some taking notes on laptops, others with notepads and pens. A large screen at one end of the room displays a vibrant presentation, capturing everyone's attention. The atmosphere is one of focus and collaboration, with occasional nods and thoughtful expressions. A glass carafe of water and glasses are neatly arranged in the center, adding a touch of elegance to the professional setting.",
+   "short": "people sitting in a conference room"
+  },
+  {
+   "name": "lifestyle_094",
+   "type": "lifestyle",
+   "use": "test",
+   "text": "In a cozy living room adorned with warm string lights and eclectic decor, a lively band performs passionately, filling the intimate space with vibrant energy. The lead singer, wearing a vintage graphic tee and jeans, captivates the small audience with soulful vocals, while the guitarist, in a plaid shirt and beanie, strums energetically beside him. The drummer, seated on a cajón, keeps a rhythmic beat, adding a unique acoustic flair. A keyboardist, in a floral dress, plays melodious tunes, her fingers dancing across the keys. The audience, seated on mismatched chairs and cushions, sways to the music, creating a warm, communal atmosphere.",
+   "short": "band performing at a home concert"
+  },
+  {
+   "name": "lifestyle_071",
+   "type": "lifestyle",
+   "use": "test",
+   "text": "Golden sunlight streams through a large window, casting intricate patterns on the wooden floor of a cozy room. The light dances across a plush armchair draped with a soft, knitted blanket, creating a warm and inviting atmosphere. Dust particles float lazily in the sunbeam, adding a magical touch to the serene setting. A small potted plant on the windowsill basks in the glow, its leaves vibrant and alive. The gentle play of light and shadow highlights the room's rustic charm, with a stack of books and a steaming cup of tea on a nearby table, inviting relaxation and contemplation.",
+   "short": "sunlight inside a room"
+  },
+  {
+   "name": "plant_038",
+   "type": "plant",
+   "use": "choose",
+   "text": "A pair of hands, with neatly trimmed nails, gently grasp the crown of a ripe pineapple, its vibrant green leaves contrasting against the golden, textured skin. The camera focuses closely on the intricate details of the fruit's surface, capturing the subtle sheen and the geometric pattern of its scales. With a careful twist, the hands expertly remove a single leaf, revealing the fibrous base and the fresh, juicy aroma that escapes into the air. The scene is set on a rustic wooden table, with soft, natural lighting highlighting the freshness and tropical allure of the pineapple.",
+   "short": "removing a pineapple leaf"
+  },
+  {
+   "name": "plant_055",
+   "type": "plant",
+   "use": "choose",
+   "text": "A pair of lively squirrels, with bushy tails and bright eyes, scurry along a sturdy oak branch, surrounded by a tapestry of vibrant autumn leaves in shades of orange, red, and gold. The sunlight filters through the canopy, casting dappled patterns on their fur as they playfully chase each other. One squirrel pauses, nibbling on an acorn, its tiny paws holding it delicately, while the other leaps to a higher branch, showcasing agility and grace. The gentle rustling of leaves and the distant chirping of birds create a serene, natural symphony, enhancing the enchanting woodland scene.",
+   "short": "squirrels on a tree branch"
+  },
+  {
+   "name": "plant_074",
+   "type": "plant",
+   "use": "choose",
+   "text": "A cluster of vibrant oranges hangs from a lush, green tree branch, their bright, sunlit skins glistening with morning dew. The leaves, a rich emerald hue, frame the fruit, creating a striking contrast against the clear blue sky. Sunlight filters through the canopy, casting dappled shadows on the oranges, highlighting their textured surfaces. A gentle breeze rustles the leaves, causing the oranges to sway slightly, as if dancing in the soft, warm air. The scene captures the essence of a serene orchard morning, with the promise of a bountiful harvest.",
+   "short": "oranges on a tree branch"
+  },
+  {
+   "name": "plant_072",
+   "type": "plant",
+   "use": "choose",
+   "text": "In a cozy, sunlit kitchen, a couple works harmoniously, preparing a vibrant meal. The woman, wearing a floral apron, chops fresh vegetables on a wooden cutting board, her movements precise and rhythmic. Beside her, the man, in a casual plaid shirt, stirs a simmering pot, releasing aromatic steam that fills the room. Their kitchen is adorned with potted herbs and colorful ceramics, creating a warm, inviting atmosphere. Transitioning to a small, lush garden, the couple kneels beside a thriving plant. With gentle hands, they prune its leaves, sharing smiles and laughter, their bond evident in their synchronized actions and shared joy in nurturing life.",
+   "short": "a couple preparing food and pruning a plant"
+  },
+  {
+   "name": "plant_086",
+   "type": "plant",
+   "use": "test",
+   "text": "A mesmerizing close-up captures the intricate details of autumn leaves, their vibrant hues of crimson, amber, and gold illuminated by the soft, dappled sunlight filtering through the canopy above. The camera focuses on the delicate veins and edges of each leaf, revealing the subtle transitions of color and texture. A gentle breeze rustles the leaves, creating a symphony of whispers and a dance of shadows on the forest floor. Dewdrops cling to the surface, glistening like tiny jewels in the morning light, enhancing the leaves' natural beauty and the serene ambiance of the autumnal scene.",
+   "short": "close up of leaves in autumn"
+  },
+  {
+   "name": "plant_061",
+   "type": "plant",
+   "use": "test",
+   "text": "A single, vibrant maple leaf rests delicately on a clear glass surface, its rich autumnal hues of red, orange, and gold contrasting against the transparent backdrop. The glass, slightly fogged, reflects the leaf's intricate veins and serrated edges, creating a mesmerizing pattern of light and shadow. As the camera zooms in, droplets of water cling to the glass, magnifying the leaf's texture and adding a sense of freshness. The scene is bathed in soft, natural light, highlighting the leaf's vivid colors and the glass's smooth, reflective quality, evoking a serene, contemplative atmosphere.",
+   "short": "a leaf on a glass"
+  },
+  {
+   "name": "plant_022",
+   "type": "plant",
+   "use": "test",
+   "text": "Sunlight filters through a canopy of lush green leaves, casting dappled patterns on the surface of a gently flowing river. The camera captures a close-up of slender tree branches, partially submerged, their bark textured and rich with earthy tones. The water, crystal clear, ripples around the branches, creating mesmerizing patterns of light and shadow. Occasionally, a leaf detaches, drifting serenely downstream, adding a touch of movement to the tranquil scene. The gentle sound of water flowing and birds chirping in the distance enhances the peaceful ambiance, inviting viewers to immerse themselves in nature's serene beauty.",
+   "short": "tree branches in a flowing river"
+  },
+  {
+   "name": "scenery_089",
+   "type": "scenery",
+   "use": "choose",
+   "text": "From a breathtaking aerial perspective, the iconic Empire State Building rises majestically amidst the bustling Manhattan skyline, its Art Deco spire piercing the sky. The cityscape unfolds below, with a tapestry of skyscrapers, streets, and the vibrant pulse of New York City life. The sun casts a golden hue, illuminating the building's limestone facade and intricate architectural details. Surrounding structures, like the Chrysler Building and One World Trade Center, add to the grandeur, while the Hudson River glimmers in the distance. The scene captures the essence of urban magnificence, blending history, innovation, and the ceaseless energy of the city that never sleeps.",
+   "short": "top view of the empire state building in manhattan"
+  },
+  {
+   "name": "scenery_091",
+   "type": "scenery",
+   "use": "choose",
+   "text": "A flock of fluffy sheep, their woolly coats shimmering under the golden sunlight, dash across a lush, expansive grass field. The vibrant green blades sway gently in the breeze, creating a mesmerizing ripple effect. In the background, rolling hills stretch towards the horizon, dotted with wildflowers in hues of purple and yellow. The sky above is a brilliant blue, with a few wispy clouds lazily drifting by. As the sheep run, their hooves create a rhythmic, soothing sound, harmonizing with the distant chirping of birds. The scene captures the essence of freedom and the simple beauty of pastoral life.",
+   "short": "sheep running in a grass field"
+  },
+  {
+   "name": "scenery_030",
+   "type": "scenery",
+   "use": "choose",
+   "text": "A mesmerizing time-lapse captures the ethereal beauty of a foggy mountain forest, where dense mist weaves through towering evergreens, creating a mystical atmosphere. The scene begins with the early morning light gently illuminating the forest, as the fog rolls in, enveloping the trees in a soft, white shroud. As time progresses, the fog ebbs and flows, revealing glimpses of the lush green canopy beneath. The sun occasionally pierces through the mist, casting ethereal beams of light that dance across the forest floor. The video concludes with the fog gradually dissipating, unveiling the majestic mountain peaks in the distance, bathed in the warm glow of the setting sun.",
+   "short": "time lapse video of foggy mountain forest"
+  },
+  {
+   "name": "scenery_090",
+   "type": "scenery",
+   "use": "choose",
+   "text": "From a breathtaking aerial perspective, Central Park unfolds like a lush, green oasis amidst the towering skyscrapers of New York City. The park's expansive lawns, winding pathways, and serene lakes create a striking contrast against the urban jungle surrounding it. The iconic Bethesda Terrace and Fountain are visible, bustling with visitors, while rowboats gently glide across the tranquil waters of the Lake. The vibrant colors of the trees, ranging from deep greens to autumnal oranges and yellows, paint a picturesque scene. The city skyline, with its iconic buildings, frames the park, highlighting the harmonious blend of nature and architecture.",
+   "short": "top view of the central park in new york city"
+  },
+  {
+   "name": "scenery_081",
+   "type": "scenery",
+   "use": "test",
+   "text": "A breathtaking scene unfolds as a vast, frozen river stretches across the landscape, its icy surface glistening under the soft, golden light of a winter sunrise. Snow-dusted trees line the riverbanks, their branches heavy with frost, creating a serene and tranquil atmosphere. The camera captures intricate patterns etched into the ice, resembling delicate lacework, while the distant sound of a gentle breeze rustles through the bare branches. Occasionally, a lone bird soars overhead, its silhouette stark against the pale sky, adding a touch of life to the otherwise still and silent winter wonderland.",
+   "short": "a footage of a frozen river"
+  },
+  {
+   "name": "scenery_045",
+   "type": "scenery",
+   "use": "test",
+   "text": "As the sun dips below the horizon, the sky transforms into a breathtaking canvas of vibrant colors. Wispy clouds stretch across the expanse, painted in hues of fiery orange, deep crimson, and soft lavender, creating a mesmerizing tapestry. The sun's golden rays pierce through the cloud formations, casting a warm glow that dances across the sky. Shadows play among the clouds, adding depth and dimension to the scene. The gentle breeze causes the clouds to shift and morph, creating ever-changing shapes that captivate the eye. As the light fades, the sky gradually deepens into a rich indigo, leaving behind a serene and tranquil atmosphere.",
+   "short": "clouds formation in the sky at sunset"
+  },
+  {
+   "name": "scenery_058",
+   "type": "scenery",
+   "use": "test",
+   "text": "A vast, winding river meanders through a dense, lush forest, its waters reflecting the vibrant greens of the towering trees and thick underbrush. Mist rises gently from the surface, creating an ethereal atmosphere as sunlight filters through the dense canopy, casting dappled patterns on the water. The air is filled with the sounds of chirping birds and rustling leaves, while the occasional splash hints at unseen wildlife. Moss-covered logs and tangled roots line the riverbanks, adding to the swamp's mysterious allure. The scene captures the untouched beauty and serene isolation of this hidden natural paradise.",
+   "short": "a big river swamp in a dense forest"
+  },
+  {
+   "name": "vehicles_068",
+   "type": "vehicles",
+   "use": "choose",
+   "text": "A picturesque scene unfolds on a charming bridge, where countless love padlocks, each unique in color and design, adorn the railings, symbolizing eternal affection. The camera pans slowly, capturing the intricate details of the locks, some engraved with initials and heartfelt messages. The sun casts a warm, golden glow over the scene, highlighting the shimmering metal and creating a romantic ambiance. In the background, a gentle river flows beneath the bridge, its soft ripples reflecting the vibrant hues of the locks. The atmosphere is serene, with the distant sound of birds chirping and leaves rustling in the breeze, enhancing the sense of timeless love.",
+   "short": "love padlocks on a bridge"
+  },
+  {
+   "name": "vehicles_043",
+   "type": "vehicles",
+   "use": "choose",
+   "text": "A sleek, silver airplane soars gracefully through a vast, azure sky, its wings cutting through wispy, cotton-like clouds. The sun glints off its polished surface, creating a dazzling spectacle against the endless blue expanse. As it glides effortlessly, the contrail forms a delicate, white ribbon trailing behind, adding to the scene's ethereal beauty. The aircraft's engines emit a soft, distant hum, blending harmoniously with the serene atmosphere. Below, the earth's curvature is faintly visible, enhancing the sense of altitude and freedom. The scene captures the essence of flight, evoking a feeling of wonder and exploration.",
+   "short": "an airplane in the sky"
+  },
+  {
+   "name": "vehicles_016",
+   "type": "vehicles",
+   "use": "choose",
+   "text": "A bustling London street at night, illuminated by the vibrant glow of streetlights and neon signs, showcases a lively scene. Double-decker buses, iconic black cabs, and a stream of cars create a symphony of motion, their headlights casting reflections on the rain-slicked pavement. Pedestrians, clad in coats and scarves, hurry along the sidewalks, their breath visible in the crisp night air. The historic architecture of the buildings, adorned with festive lights, adds a touch of charm to the urban landscape. Above, the night sky is a deep indigo, dotted with stars, completing the enchanting cityscape.",
+   "short": "traffic in london street at night"
+  },
+  {
+   "name": "vehicles_092",
+   "type": "vehicles",
+   "use": "choose",
+   "text": "A bustling city intersection features vibrant traffic lights counting down, their digital numbers glowing brightly against the evening sky. Cars line up, their headlights illuminating the street, while pedestrians gather at the crosswalk, eagerly watching the countdown. The scene captures the anticipation as the numbers tick down, reflecting off the wet pavement from a recent rain. Nearby, a cyclist waits patiently, adjusting their helmet, while a street vendor packs up their cart. As the countdown reaches zero, the lights change, and the city springs into motion, with vehicles accelerating and people crossing, creating a dynamic urban symphony.",
+   "short": "counting down at traffic lights"
+  },
+  {
+   "name": "vehicles_009",
+   "type": "vehicles",
+   "use": "test",
+   "text": "A winding road meanders through a dense forest, shrouded in a thick, ethereal fog that blankets the landscape in mystery. Towering trees with gnarled branches loom on either side, their silhouettes softened by the mist. The road, slick with moisture, glistens under the muted light, creating a reflective surface that mirrors the ghostly ambiance. Occasional patches of vibrant moss and fallen leaves add subtle color to the monochrome scene. The fog swirls gently, revealing glimpses of the forest's hidden depths, while the distant sound of rustling leaves and a faint bird call enhance the serene, otherworldly atmosphere.",
+   "short": "a road in the woods under fog"
+  },
+  {
+   "name": "vehicles_007",
+   "type": "vehicles",
+   "use": "test",
+   "text": "A modern highway stretches across a vast, lush agricultural landscape, cutting through fields of golden wheat and vibrant green crops under a clear blue sky. The road, with its smooth asphalt and neatly painted lines, winds gracefully through the countryside, bordered by rows of tall, swaying corn and patches of sunflowers. Occasional farmhouses and red barns dot the horizon, adding rustic charm to the scene. Vehicles of various sizes travel along the highway, their motion a stark contrast to the tranquil, pastoral surroundings. The sun casts a warm glow, highlighting the harmony between infrastructure and nature.",
+   "short": "a highway built across an agricultural area in the countryside"
+  },
+  {
+   "name": "vehicles_028",
+   "type": "vehicles",
+   "use": "test",
+   "text": "Inside a bustling subway car, a sleek digital monitor board displays vibrant, real-time transit information against a backdrop of commuters. The screen, framed in brushed metal, shows a detailed map of the subway lines, with colorful routes and blinking station indicators. Below, scrolling text provides updates on train schedules, delays, and service changes, while a digital clock in the corner keeps precise time. The ambient sounds of the subway, with the rhythmic clatter of wheels on tracks and the murmur of passengers, create a dynamic atmosphere. The monitor's glow casts a soft light, illuminating the diverse faces of passengers absorbed in their journeys.",
+   "short": "monitor board inside the subway"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+/models/
+outputs/
+*.safetensors
+*.pth
+*.pyt
+*.bin
+*.mp4
+*.wav
+*.tmp

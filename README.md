@@ -1,0 +1,84 @@
+# Video Model Compressor
+
+Make big video models small enough for normal graphics cards, and see **what breaks** before you do.
+
+It finds the experts that a mixture-of-experts video model hardly uses, removes them, and shows which kinds of video suffer.
+
+## First result: MAGI-2, 91% smaller, on an 8 GB card
+
+964 GB → 88 GB, against Sand.ai's original.
+
+![Left: the 113 GB version. Right: 25% of the experts removed. Same prompt and seed.](assets/fisherman_full_vs_small.jpg)
+
+*Left: the 113 GB version. Right: 25% of the experts removed. Same prompt and seed, RTX 3070 with 8 GB.*
+
+| RTX 3070, 8 GB, 5 seconds of video, 6 steps | Before (113 GB) | Smaller model | Change |
+| --- | ---: | ---: | ---: |
+| Model size | 113.1 GB | 87.6 GB | **−23%** |
+| Read from the SSD | 633 GB | 482 GB | **−24%** |
+| Time, 640×352 (two runs each) | 336 s | 290 s | **−14%** |
+| Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
+| Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
+
+**Experimental.** How much quality it costs is still being measured. Videos and the model page: [Hugging Face](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo).
+
+MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The 113 GB version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
+
+## Run it in ComfyUI
+
+In your `ComfyUI/custom_nodes` folder:
+
+```bash
+git clone https://github.com/JonathanColetti/Video-Model-Compressor
+python Video-Model-Compressor/setup_magi2_lite.py
+```
+
+On Windows you can double-click `setup_magi2_lite.bat` instead of the second line.
+
+Then restart ComfyUI, open `Workflow > Browse Templates > Video-Model-Compressor > magi2_lite25_t2v_8step` and press **Run**.
+
+You need an NVIDIA card with 8 GB, 32 GB of RAM and 115 GB free on a fast SSD. The script downloads about 135 GB once, and asks first. If it stops, run it again: it goes on where it was.
+
+| If | Then |
+| --- | --- |
+| ComfyUI is not found | Add `--comfy /path/to/ComfyUI` |
+| The disk is too small | Add `--models /path/on/another/disk` |
+| Nodes are red | Restart ComfyUI. Still red: run the command again and read its last lines |
+
+## Compress a model yourself
+
+```bash
+pip install -e ".[search]"
+```
+
+```python
+from vmcompressor import Project
+
+project = Project.create("work", model="magi2", nodes_dir="MAGI-2-ComfyUI", models_dir="models")
+project.record()                      # make 56 videos, record which experts they use
+project.cut("lite25", drop=0.25)      # choose the least used quarter
+print(project.map("lite25"))          # what is at risk, for each type of video
+project.preview("lite25")             # the test videos without those experts
+project.export("lite25", "models/diffusion_models/lite25")   # write the smaller model
+```
+
+Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `score`, `search`, `export`. No graphics card? Try `--model toy`.
+
+[Full guide: your own prompts, benchmarks, automatic search, adding a model](vmcompressor/README.md) · [How we did it, and what went wrong](blog/pruning-magi2.md)
+
+## Works with
+
+| Model | Status |
+| --- | --- |
+| MAGI-2 (QTIP versions) | works |
+| Other mixture-of-experts video models | one plug-in class each, see the guide |
+
+## Limits
+
+- It does not make a 4 GB card work. Card memory stays about the same.
+- Glass buildings with many small windows can turn into tiles or coloured shapes. The full 113 GB version has a milder form of this.
+- The sound has not been checked.
+
+## Licence
+
+The MAGI-2 files and everything made from them follow the [MAGI Model Community License](LICENSE): non-commercial use only without permission from Sand.ai. The smaller model is a modification based on the MAGI model: 25% of the experts are removed, the other weights are unchanged. It is unofficial, not made or approved by Sand.ai. Copyright © 2026 SANDAI PTE. LIMITED. All rights reserved.

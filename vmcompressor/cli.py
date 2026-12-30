@@ -1,0 +1,80 @@
+"""Find out which experts of a video model can go, and what breaks without them.
+
+  vmcompressor record  WORK --model magi2 --set nodes_dir=... --set models_dir=...
+  vmcompressor cut     WORK --name lite25 --drop 0.25
+  vmcompressor map     WORK --name lite25
+  vmcompressor preview WORK --name lite25
+  vmcompressor score   WORK --name lite25
+  vmcompressor export  WORK --name lite25 --out models/diffusion_models/lite25
+
+WORK is a folder. Commands that were stopped go on where they were."""
+from __future__ import annotations
+
+import argparse
+import sys
+
+from vmcompressor import models
+from vmcompressor.project import Project
+
+
+def parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="vmcompressor", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="command", required=True)
+
+    def command(name: str, text: str, named: bool = True) -> argparse.ArgumentParser:
+        p = sub.add_parser(name, help=text, description=text)
+        p.add_argument("work", help="folder of the project")
+        if named:
+            p.add_argument("--name", required=True, help="name of the cut")
+        return p
+
+    p = command("record", "make the videos with the full model and record its experts", named=False)
+    p.add_argument("--model", choices=list(models.MODELS), required=True)
+    p.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="setting of the model")
+    p.add_argument("--prompts", default="vbench", help="vbench (default), stress, or your own file")
+    p.add_argument("--steps", type=int, default=8)
+    p.add_argument("--seed", type=int, default=42)
+    p = command("cut", "remove the least used experts")
+    p.add_argument("--drop", type=float, required=True, help="0.25 removes a quarter")
+    p = command("search", "search for the cut with the least damage (needs optuna)")
+    p.add_argument("--drop", type=float, required=True, help="0.25 removes a quarter")
+    p.add_argument("--trials", type=int, default=48)
+    p.add_argument("--batch", type=int, default=12, help="trials per run of the model")
+    p.add_argument("--prompts", type=int, default=4, help="prompts that every trial is measured on")
+    command("map", "show the risk for each type of video")
+    p = command("preview", "make the test videos without the removed experts")
+    p.add_argument("--only", nargs="+", help="names of prompts")
+    p = command("score", "benchmark the previews against the full model")
+    p.add_argument("--clip", action="store_true", help="add CLIP numbers (needs transformers, 600 MB download)")
+    p = command("export", "write the smaller model")
+    p.add_argument("--out", required=True, help="new folder for the model")
+    return ap
+
+
+def run(a: argparse.Namespace) -> int:
+    if a.command == "record":
+        if any("=" not in item for item in a.set):
+            raise ValueError("--set needs NAME=VALUE")
+        project = Project.create(a.work, a.model, a.prompts, a.steps, a.seed, **dict(item.split("=", 1) for item in a.set))
+        return int(bool(project.record()))
+    project = Project(a.work)
+    if a.command == "preview":
+        return int(bool(project.preview(a.name, a.only)))
+    if a.command == "export":
+        before, after = project.export(a.name, a.out)
+        print(f"{a.out}: {before / 1e9:.1f} GB -> {after / 1e9:.1f} GB")
+        return 0
+    if a.command in ("map", "score"):
+        print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip))
+        return 0
+    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts)
+    print(f"{a.name}: {1 - float(keep.double().mean()):.1%} of the experts removed")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        return run(parser().parse_args(argv))
+    except (ValueError, FileNotFoundError, FileExistsError) as exc:
+        print(f"vmcompressor: {exc}", file=sys.stderr)
+        return 2

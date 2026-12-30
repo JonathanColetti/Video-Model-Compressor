@@ -1,0 +1,116 @@
+# MAGI-2, 91% smaller: 964 GB → 88 GB, on an 8 GB card
+
+*Draft, December 30, 2026. The tests are still running. Parts marked **open** are not settled.*
+
+| | Before | Now | Change |
+|---|---:|---:|---:|
+| Size, against Sand.ai's original | 964 GB | 87.6 GB | **−91%** |
+| Size, against the compressed version we started from | 113.1 GB | 87.6 GB | **−23%** |
+| Read from the SSD per video | 633 GB | 482 GB | **−24%** |
+| Time, 640×352 | 336 s | 290 s | **−14%** |
+| Time, 896×512 | 627 s | 600 s | **−4%** |
+| Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
+
+*Everything below the first row is against the 113 GB version. RTX 3070 with 8 GB, 5 seconds of video, 6 steps. 640×352 is the average of two runs, 896×512 is one run.*
+
+**Built on:** [MAGI-2](https://huggingface.co/sand-ai/MAGI-2) by Sand.ai, and the 113 GB version, turbo LoRA and low-memory code by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI). Most of the 91% is that compression. Our part is removing 25% of the experts.
+
+MAGI-2 is a 482-billion-parameter model that makes video with sound. Even strongly compressed it is 113 GB. Someone with an 8 GB card and 32 GB of RAM asked for a version that fits their PC.
+
+So we tried the blunt question: what if we just remove parts of it?
+
+## It already runs on 8 GB
+
+Before cutting anything, we ran the normal model on a rented RTX 3070 with 8 GB and 32 GB of RAM. This works because of [Alissonerdx's](https://github.com/alisson-anjos/MAGI-2-ComfyUI) low-memory code, not because of us.
+
+| 5 seconds of video, 6 steps | Time | Peak card memory | Picture |
+| --- | ---: | ---: | --- |
+| 640×352 | 6.7 min | 6.8 GB | good |
+| 896×512 | 10.4 min | 7.3 GB | good |
+| 1280×720 | 32 min | 7.1 GB | a ghost of the face |
+
+One prompt, one seed, a Linux server with nothing else on the card.
+
+Every video read 633 GB from the SSD, because the model does not fit in memory and is loaded again at every step. That is the number we want to bring down.
+
+## Try it
+
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/JonathanColetti/Video-Model-Compressor
+python Video-Model-Compressor/setup_magi2_lite.py
+```
+
+Restart ComfyUI, open the template `magi2_lite25_t2v_8step` and press Run.
+
+## The idea
+
+MAGI-2 is a mixture of experts. Each layer has 16 groups of 256 small experts, and every token uses only 8 per group. If some are hardly ever used, maybe nobody misses them.
+
+We counted how often each expert was used, and hid the least used quarter:
+
+```python
+project.record()                    # make videos, count the experts
+project.cut("lite25", drop=0.25)    # hide the least used quarter
+project.preview("lite25")           # make the videos again
+```
+
+Most videos still looked good. Galloping horses, a wet stone street, a neon crossing: other details, similar quality.
+
+## Mistake 1: we tested on the training clip
+
+Our first numbers said that a cut made for one kind of video loses only 2–3% of the routing. Exciting, and wrong: we had measured each cut on the same clip that we made it with.
+
+On new videos, a "people" cut lost 15.2%. A cut made from *animals and places* lost 15.1% on the same people video. So there is no simple "people only" version of the model hiding inside.
+
+**What we changed:** the tool now keeps two lists of prompts. One picks the experts, the other only measures. They never mix.
+
+## Mistake 2: three frames are not a video
+
+We called a neon street with 40% removed "clean" after looking at three frames. Watching it in motion showed a person who fades away in the middle of the street.
+
+**What we changed:** we aim for 25% and not 40%, and the tool says in its own guide that no number replaces looking.
+
+## The rainbow
+
+Then this happened: a man in an office, 25% of the experts removed, and rainbow stripes all over the windows behind him.
+
+![Left: with rainbow stripes. Right: the same prompt, seed, steps and removed experts on another graphics card.](images/rainbow_two_cards.jpg)
+
+What we found, in order:
+
+1. **It is not one missing expert.** The 40% cut removes everything that the 25% cut removes, and more. It was clean.
+2. **We used fewer steps than recommended.** The guide for this compressed model says 8 steps with the fast LoRA. We used 6.
+3. **The same cut can be clean.** We ran exactly the same prompt, seed, steps and removed experts on another graphics card. No rainbow.
+
+4. **The later layers may matter more.** We removed the same quarter, but only in one half of the model. Only in layers 2–19: clean. Only in layers 20–37: the windows turn into coloured shapes again, a bit different from the first time.
+
+![Left: experts removed only in layers 20–37. Right: only in layers 2–19.](images/rainbow_layers.jpg)
+
+The third one surprised us. So we repeated the run two more times on the second card. All three files are identical, down to the last byte. So it was not random on that card, and the difference came with the change of machine. Our best guess is that tiny rounding differences between cards are enough to tip a video that is already on the edge.
+
+Then we looked at the **full** model again, with nothing removed. In 2 of 6 new videos the buildings behind the window turn into a mosaic of flat tiles. One was made with 6 steps and one with 8.
+
+![The full model, nothing removed. Left: 6 steps. Right: 8 steps. The buildings turn into tiles.](images/mosaic_full_model.jpg)
+
+So removing experts may not be the root cause. Our best explanation now: a glass building with hundreds of small windows is a weak spot of this compressed model, and removing experts sometimes turns it into a rainbow.
+
+**Open:** we do not know if the weak spot comes from the compression, the fast LoRA or MAGI-2 itself. Removing fewer experts from the later layers may help, but we have not tested it. In 9 more videos with 25% removed over all layers, the rainbow did not come back.
+
+To find such videos without watching everything, we measure fine colour patterns. The broken video scored 0.73. The original scored 0.40, and the clean run on the other card 0.40. It has a blind spot: it missed both mosaics, because they have little colour. We found them by looking.
+
+## Not cherry-picked
+
+It is easy to choose prompts that make you look good. So the main test uses 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench), a common benchmark for video models. The script that draws them is in the repo. It is a sample and not an official VBench score.
+
+## What this does not show yet
+
+- **The small file is real, but young.** The whole model without a quarter of its experts is 87.6 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.
+- **It will not make a 4 GB card work.** Each token still uses 8 experts, so card memory stays about the same. The gain should be in the download, the SSD and the RAM.
+- **We have not checked the sound.**
+
+We have not timed the 964 GB original, so all speeds are against the 113 GB version.
+
+## Credit
+
+MAGI-2 is by Sand.ai. The compressed models, the fast LoRA and the low-memory code are by Alissonerdx. Pruning experts by use is known from text models, for example REAP by Cerebras. LLM Compressor already offers it for text models. What we add is video: which kinds of video suffer, and by how much. The automatic search in our tool is inspired by Heretic.

@@ -1,0 +1,341 @@
+{
+ "about": "Our own hard cases that VBench does not have: speech, singing, hands, crowds, signs, styles. Report them apart from VBench, because we wrote them.",
+ "prompts": [
+  {
+   "name": "faces_1",
+   "type": "faces",
+   "use": "choose",
+   "text": "Close-up of an elderly woman with deep wrinkles laughing, soft window light, shallow depth of field. Quiet laughter."
+  },
+  {
+   "name": "faces_2",
+   "type": "faces",
+   "use": "choose",
+   "text": "Close-up of a young man with dark skin and freckles looking into the camera, then blinking, overcast daylight. Light wind."
+  },
+  {
+   "name": "faces_3",
+   "type": "faces",
+   "use": "test",
+   "text": "Close-up of a middle-aged woman wearing round glasses reading a letter, her expression turning sad, lamp light. Paper rustling."
+  },
+  {
+   "name": "faces_4",
+   "type": "faces",
+   "use": "test",
+   "text": "Side profile of a bearded man in a red turban turning towards the camera, golden hour, 85 mm lens. Distant birds."
+  },
+  {
+   "name": "hands_1",
+   "type": "hands",
+   "use": "choose",
+   "text": "Close-up of two hands kneading bread dough on a floured wooden table, top light. Soft thuds."
+  },
+  {
+   "name": "hands_2",
+   "type": "hands",
+   "use": "choose",
+   "text": "Close-up of hands playing an acoustic guitar, fingers changing chords, warm light. Guitar melody."
+  },
+  {
+   "name": "hands_3",
+   "type": "hands",
+   "use": "test",
+   "text": "Close-up of a potter's wet hands shaping a clay bowl on a spinning wheel, side light. Wheel humming."
+  },
+  {
+   "name": "hands_4",
+   "type": "hands",
+   "use": "test",
+   "text": "Close-up of hands shuffling a deck of playing cards and dealing five of them, green table. Cards snapping."
+  },
+  {
+   "name": "talking_1",
+   "type": "talking",
+   "use": "choose",
+   "text": "A news presenter in a blue blazer looks at the camera and says: \"Good evening, here are tonight's headlines.\" Studio light. Clear voice."
+  },
+  {
+   "name": "talking_2",
+   "type": "talking",
+   "use": "choose",
+   "text": "An old fisherman on a pier says: \"The sea was rough this morning.\" Medium shot, grey sky. Voice and waves."
+  },
+  {
+   "name": "talking_3",
+   "type": "talking",
+   "use": "test",
+   "text": "Two women talk at a cafe table. One says: \"Did you hear that?\" The other answers: \"No, what was it?\" Medium shot. Cafe noise."
+  },
+  {
+   "name": "talking_4",
+   "type": "talking",
+   "use": "test",
+   "text": "A teacher at a chalkboard says: \"Seven times eight is fifty-six.\" and writes it down. Classroom, daylight. Clear voice."
+  },
+  {
+   "name": "crowds_1",
+   "type": "crowds",
+   "use": "choose",
+   "text": "Commuters with umbrellas cross a wide city intersection in both directions, high angle, rainy day. Footsteps and traffic."
+  },
+  {
+   "name": "crowds_2",
+   "type": "crowds",
+   "use": "choose",
+   "text": "A marathon start, hundreds of runners move towards the camera, telephoto shot, morning sun. Cheering."
+  },
+  {
+   "name": "crowds_3",
+   "type": "crowds",
+   "use": "test",
+   "text": "A busy night market, people pass in front of each other between food stalls, handheld shot. Crowd noise and sizzling."
+  },
+  {
+   "name": "crowds_4",
+   "type": "crowds",
+   "use": "test",
+   "text": "Fans in a stadium stand up and do a wave, wide shot, floodlights. Roaring crowd."
+  },
+  {
+   "name": "fast_motion_1",
+   "type": "fast_motion",
+   "use": "choose",
+   "text": "A gymnast runs, does a somersault over a vault and lands, side tracking shot, bright gym. Running steps and a thud."
+  },
+  {
+   "name": "fast_motion_2",
+   "type": "fast_motion",
+   "use": "choose",
+   "text": "Two boxers trade quick punches in a ring, close handheld camera, hard light. Gloves hitting."
+  },
+  {
+   "name": "fast_motion_3",
+   "type": "fast_motion",
+   "use": "test",
+   "text": "A basketball player dribbles past a defender and dunks, low angle, indoor court. Squeaking shoes."
+  },
+  {
+   "name": "fast_motion_4",
+   "type": "fast_motion",
+   "use": "test",
+   "text": "A breakdancer spins on the floor on cardboard, circle of people around, street, noon sun. Hip hop beat."
+  },
+  {
+   "name": "animals_1",
+   "type": "animals",
+   "use": "choose",
+   "text": "A golden retriever shakes water out of its fur on a beach, slow motion, backlight. Splashing."
+  },
+  {
+   "name": "animals_2",
+   "type": "animals",
+   "use": "choose",
+   "text": "A tabby cat jumps from a sofa to a window sill and looks outside, daylight. Soft landing."
+  },
+  {
+   "name": "animals_3",
+   "type": "animals",
+   "use": "test",
+   "text": "An elephant herd walks to a river through tall grass, wide shot, late afternoon. Deep rumbling."
+  },
+  {
+   "name": "animals_4",
+   "type": "animals",
+   "use": "test",
+   "text": "A hummingbird hovers at a red flower and drinks, macro shot, blurred green background. Fast wing hum."
+  },
+  {
+   "name": "vehicles_1",
+   "type": "vehicles",
+   "use": "choose",
+   "text": "A red sports car drives along a coastal road, tracking shot from the side, clear day. Engine roar."
+  },
+  {
+   "name": "vehicles_2",
+   "type": "vehicles",
+   "use": "choose",
+   "text": "A steam locomotive leaves a station in thick white steam, low angle, cold morning. Whistle and chugging."
+  },
+  {
+   "name": "vehicles_3",
+   "type": "vehicles",
+   "use": "test",
+   "text": "A cyclist rides down a narrow forest trail, camera following behind, dappled light. Tyres on gravel."
+  },
+  {
+   "name": "vehicles_4",
+   "type": "vehicles",
+   "use": "test",
+   "text": "A passenger plane lands on a wet runway at dusk, telephoto shot, runway lights. Tyres screeching, jet noise."
+  },
+  {
+   "name": "food_1",
+   "type": "food",
+   "use": "choose",
+   "text": "Melted chocolate is poured over a stack of pancakes, macro shot, dark background. Soft dripping."
+  },
+  {
+   "name": "food_2",
+   "type": "food",
+   "use": "choose",
+   "text": "A chef tosses vegetables in a flaming wok, close-up, restaurant kitchen. Loud sizzling."
+  },
+  {
+   "name": "food_3",
+   "type": "food",
+   "use": "test",
+   "text": "A knife slices a ripe tomato on a wooden board, close-up, window light. Crisp cutting sounds."
+  },
+  {
+   "name": "food_4",
+   "type": "food",
+   "use": "test",
+   "text": "Coffee is poured into a glass with ice and milk, swirling clouds, close-up, bright cafe. Ice clinking."
+  },
+  {
+   "name": "text_and_signs_1",
+   "type": "text_and_signs",
+   "use": "choose",
+   "text": "A neon sign that reads \"OPEN\" flickers in a diner window at night, close shot, rain on the glass. Electric buzz."
+  },
+  {
+   "name": "text_and_signs_2",
+   "type": "text_and_signs",
+   "use": "choose",
+   "text": "A wooden signpost with the word \"HARBOR\" in a foggy meadow, slow push in. Quiet wind."
+  },
+  {
+   "name": "text_and_signs_3",
+   "type": "text_and_signs",
+   "use": "test",
+   "text": "A hand writes \"HELLO\" on a foggy window with one finger, close-up, blue evening light. Squeaking glass."
+  },
+  {
+   "name": "text_and_signs_4",
+   "type": "text_and_signs",
+   "use": "test",
+   "text": "A white delivery van with the word \"FLOWERS\" on its side drives past brick houses, wide shot. Engine passing."
+  },
+  {
+   "name": "places_1",
+   "type": "places",
+   "use": "choose",
+   "text": "A snowy mountain range at sunrise, slow drone shot over a frozen lake. Wind."
+  },
+  {
+   "name": "places_2",
+   "type": "places",
+   "use": "choose",
+   "text": "A modern glass office tower seen from the street, clouds reflected in the windows, slow tilt up. City hum."
+  },
+  {
+   "name": "places_3",
+   "type": "places",
+   "use": "test",
+   "text": "A desert canyon with red rock layers, sun moving shadows, wide static shot. Dry wind."
+  },
+  {
+   "name": "places_4",
+   "type": "places",
+   "use": "test",
+   "text": "A library with tall shelves and a spiral staircase, dust in sunbeams, slow dolly forward. Silence, a creak."
+  },
+  {
+   "name": "water_smoke_fire_1",
+   "type": "water_smoke_fire",
+   "use": "choose",
+   "text": "Large waves crash against a lighthouse in a storm, wide shot, dark sky. Thundering water."
+  },
+  {
+   "name": "water_smoke_fire_2",
+   "type": "water_smoke_fire",
+   "use": "choose",
+   "text": "A campfire burns at night, sparks rise, close-up. Crackling wood."
+  },
+  {
+   "name": "water_smoke_fire_3",
+   "type": "water_smoke_fire",
+   "use": "test",
+   "text": "A waterfall drops into a turquoise pool, mist and a rainbow, wide shot. Rushing water."
+  },
+  {
+   "name": "water_smoke_fire_4",
+   "type": "water_smoke_fire",
+   "use": "test",
+   "text": "Blue ink drops into clear water and spreads slowly, macro shot, white background. No sound but a soft drip."
+  },
+  {
+   "name": "styles_1",
+   "type": "styles",
+   "use": "choose",
+   "text": "Anime style: a girl with short black hair rides a bicycle past a field of sunflowers, hand-drawn look, blue sky. Cicadas."
+  },
+  {
+   "name": "styles_2",
+   "type": "styles",
+   "use": "choose",
+   "text": "Stop-motion clay animation: a small orange monster waters a plant and waves. Playful music."
+  },
+  {
+   "name": "styles_3",
+   "type": "styles",
+   "use": "test",
+   "text": "3D animated film: a round robot with big eyes rolls through a toy shop, bright colours. Cheerful beeps."
+  },
+  {
+   "name": "styles_4",
+   "type": "styles",
+   "use": "test",
+   "text": "Black and white 1920s silent film: a man in a bowler hat slips on a banana peel, film grain. Piano music."
+  },
+  {
+   "name": "music_and_singing_1",
+   "type": "music_and_singing",
+   "use": "choose",
+   "text": "A woman in a green dress sings a slow jazz song into an old microphone, medium close-up, smoky club. Clear singing and piano."
+  },
+  {
+   "name": "music_and_singing_2",
+   "type": "music_and_singing",
+   "use": "choose",
+   "text": "A drummer plays a fast solo on a dark stage, side light, close shots of the cymbals. Loud drums."
+  },
+  {
+   "name": "music_and_singing_3",
+   "type": "music_and_singing",
+   "use": "test",
+   "text": "A street violinist plays in a subway tunnel while people walk by, medium shot. Violin with echo."
+  },
+  {
+   "name": "music_and_singing_4",
+   "type": "music_and_singing",
+   "use": "test",
+   "text": "A choir of adults in white robes sings in a stone church, slow dolly in, candle light. Choir harmony."
+  },
+  {
+   "name": "dark_and_bright_1",
+   "type": "dark_and_bright",
+   "use": "choose",
+   "text": "A person with a flashlight walks through a dark cave, the beam sweeps over wet rock. Echoing steps."
+  },
+  {
+   "name": "dark_and_bright_2",
+   "type": "dark_and_bright",
+   "use": "choose",
+   "text": "A white rabbit in fresh snow under a bright white sky, close-up, very little contrast. Silence."
+  },
+  {
+   "name": "dark_and_bright_3",
+   "type": "dark_and_bright",
+   "use": "test",
+   "text": "City skyline at night seen from a rooftop, thousands of small lit windows, slow pan. Distant traffic."
+  },
+  {
+   "name": "dark_and_bright_4",
+   "type": "dark_and_bright",
+   "use": "test",
+   "text": "A surfer walks out of the sea against the setting sun, silhouette, strong lens flare. Waves."
+  }
+ ]
+}
