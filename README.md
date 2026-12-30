@@ -16,7 +16,7 @@ Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to
 
 ## How it works
 
-Big video models like MAGI-2 are a *mixture of experts*: thousands of small networks, of which only a few work at a time. MAGI-2 has 147,456 of them, in groups of 256, and each step picks 8 per group. Some are picked all the time, others almost never.
+Big video models like MAGI-2 are a *mixture of experts*: thousands of small networks, of which only a few work at a time. MAGI-2 has 147,456 of them, in groups of 256. For each small piece of the video, 8 per group do the work. Some are picked all the time, others almost never.
 
 1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more. The tool records how much every expert is used.
 2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.
