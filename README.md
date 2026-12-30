@@ -16,7 +16,7 @@ Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to
 
 ## How it works
 
-MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video, 8 per group do the work. They are not used equally: the least used quarter does only about 8% of the picture work.
+MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video, 8 per group do the work. They are not used equally. We remove the quarter that is used least: 25% of the experts, but only about 8% of the work. That work is not lost, because the experts that stay take it over.
 
 ![Record how much each expert is used, rank them, remove the least used 25%, check on new prompts, and export the smaller model](blog/images/architecture.svg)
 
@@ -28,6 +28,10 @@ MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video,
 There is also an automatic search, inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. In our first short search, the simple cut above was still the best.
 
 Removing experts by how much they are used is a known idea for text models, for example [REAP](https://arxiv.org/abs/2510.13999). This tool brings it to video with sound, and shows what breaks.
+
+This is one real group. The brighter an expert, the more it is used:
+
+![192 of 256 experts stay. The 64 least used are removed.](blog/images/expert_group.svg)
 
 ## How much you save
 

@@ -49,7 +49,9 @@ MAGI-2 is a mixture of experts. Each layer has 16 groups of 256 small experts, a
 
 ![In one real group, 192 of 256 experts stay. The 64 least used are removed.](images/expert_group.svg)
 
-This is one real group. No expert is completely idle: the 64 we removed here did 11% of the picture work. Over all 576 groups it is about 8%. So removing a quarter of the experts is not free, but it costs much less than a quarter.
+This is one real group, and the model has 576 of them. If all experts were equally busy, a quarter of them would do 25% of the work. The quarter we remove does only about **8%**: each of them does about a quarter of what an expert that stays does.
+
+That 8% is not cut out of the video. The router still picks 8 experts for every small piece, it just takes the next best ones that are left. So nothing goes missing, but some pieces get their second choice. That is why details change, and why a few videos get worse.
 
 ### How the tool works
 
