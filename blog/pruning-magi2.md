@@ -113,6 +113,25 @@ So removing experts may not be the root cause. Our best explanation now: a glass
 
 To find such videos without watching everything, we measure fine colour patterns. The broken video scored 0.73. The original scored 0.40, and the clean run on the other card 0.40. It has a blind spot: it missed both mosaics, because they have little colour. We found them by looking.
 
+## Cuts for one kind of video
+
+If you only make videos of people, can we remove the experts for everything else? We expected a big win. There is almost none.
+
+We removed 25% in different ways and measured, on new prompts, how much of the router's picture weight falls on removed experts. Lower is better. This is an average over the 8 VBench categories, with 3 new prompts each.
+
+| Experts chosen with | Picture weight lost |
+| --- | --- |
+| All kinds of video | 7.8% |
+| Only 4 prompts of that kind | 8.1% |
+| All kinds, with that kind counted 7 times | 7.4% |
+| All kinds except that one | 8.2% |
+
+Even a cut that never saw a category does almost as well on it. So in MAGI-2 the experts do not seem to split up by subject such as people, food or cars. With 50% removed the picture is the same: 26.3% against 25.3%.
+
+What the experts do split by is picture, sound and prompt. But that does not buy much either: if we ignore the sound when choosing, the loss for the picture goes from 7.8% to 7.0%, and for the sound from 1% to 21%.
+
+These are router numbers, not finished videos, and 4 prompts to choose with is few. For now we recommend one general cut.
+
 ## Not cherry-picked
 
 It is easy to choose prompts that make you look good. So the main test uses 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench), a common benchmark for video models. The script that draws them is in the repo. It is a sample and not an official VBench score.

@@ -156,8 +156,8 @@ Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `s
 
 **Better cuts**
 - [ ] A longer automatic search
-- [ ] Cuts for one kind of video, for example only people or only landscapes
-- [ ] Find the cause of the rainbow and tile patterns
+- [x] Cuts for one kind of video, for example only people: [we measured it, and it barely helps](blog/pruning-magi2.md#cuts-for-one-kind-of-video)
+- [ ] Find the cause of the rainbow and tile patterns. Next test: the same videos with the 4-bit version, and without the turbo LoRA
 
 **Tests**
 - [ ] Full VBench scores
