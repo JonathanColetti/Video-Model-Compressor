@@ -7,7 +7,6 @@ Under the Apache License 2.0, see LICENSE. It includes prompts from VBench, also
 These files are not under the Apache License:
 
 MAGI Model Community License, see licenses/MAGI-2-LICENSE and licenses/MAGI-2-NOTICE
-  scripts/download_turbo.py            parts are from MAGI-2-ComfyUI by Alissonerdx
   example_workflows/                   workflows for MAGI-2-ComfyUI by Alissonerdx
   vmcompressor/recipes/magi2_lite25.pt which experts of MAGI-2 stay
   assets/ and blog/images/*.jpg        videos and pictures made with MAGI-2
