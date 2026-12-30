@@ -26,6 +26,8 @@ It finds the experts that a mixture-of-experts video model hardly uses, removes 
 
 The API makes other scenes from the same prompt, and we do not know which weights it runs. So it shows what the official service looks like, and it does not measure what we lost. We have not run the 964 GB original ourselves.
 
+**These two prompts were also among the 13 that picked which experts to keep**, so they show the smaller model at its best. Tests on prompts it has never seen are running.
+
 **Experimental.** How much quality it costs is still being measured. Videos and the model page: [Hugging Face](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo).
 
 MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The 113 GB version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
