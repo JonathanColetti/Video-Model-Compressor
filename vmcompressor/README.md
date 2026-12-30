@@ -2,7 +2,7 @@
 
 Find out which experts of a mixture-of-experts video model can go, and **what breaks without them**.
 
-> **Early version.** It writes a smaller MAGI-2: 113 GB → 88 GB with `drop=0.25`, 14% faster at 640×352 and 4% faster at 896×512 on an 8 GB RTX 3070. How much quality it costs is still being measured.
+> **Early version.** It writes a smaller MAGI-2: 113 GB (QTIP compressed) → 88 GB with `drop=0.25`, 14% faster at 640×352 and 4% faster at 896×512 on an 8 GB RTX 3070. How much quality it costs is still being measured.
 
 ## Install
 

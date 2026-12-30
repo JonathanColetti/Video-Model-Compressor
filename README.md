@@ -17,7 +17,7 @@ Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to
 Models like MAGI-2 are made of thousands of small parts called experts. Many are hardly ever used. This tool:
 
 1. **Finds** the experts a model hardly uses
-2. **Removes** them
+2. **Removes** the ones that hurt quality the least
 3. **Shows you what breaks**, so there are no surprises
 
 ## How much you save
@@ -27,7 +27,7 @@ Models like MAGI-2 are made of thousands of small parts called experts. Many are
 | Size | 964 GB | **88 GB (91% smaller)** |
 | What it needs | 8 cards with about 240 GB each, says Sand.ai | **one 8 GB card** |
 
-Most of that saving is [Alissonerdx's 113 GB version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). We then removed the 25% of experts it uses least.
+Most of that saving comes from QTIP, a compression method that stores each number of the model in about 2 bits instead of 16. [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI) is 113 GB. We then removed the 25% of experts it uses least.
 
 ## Does it still look good?
 
@@ -53,7 +53,7 @@ This is the one that went wrong. The charts on the screen turned into a burst of
 
 ## Thanks
 
-MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The 113 GB version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
+MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The QTIP-compressed version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
 
 ## Run it in ComfyUI
 
@@ -76,11 +76,11 @@ You need an NVIDIA card with 8 GB, 32 GB of RAM and 115 GB free on a fast SSD. T
 | The disk is too small | Add `--models /path/on/another/disk` |
 | Nodes are red | Restart ComfyUI. Still red: run the command again and read its last lines |
 
-## Compared with the 113 GB version
+## Compared with QTIP compression alone
 
-Most of the 91% comes from [Alissonerdx's 113 GB version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). This is what removing 25% of the experts adds on top.
+This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI).
 
-| RTX 3070, 8 GB, 5 seconds of video, 6 steps | Before (113 GB) | Smaller model | Change |
+| RTX 3070, 8 GB, 5 seconds of video, 6 steps | QTIP compressed | QTIP + our cut | Change |
 | --- | ---: | ---: | ---: |
 | Model size | 113.1 GB | 87.6 GB | **−23%** |
 | Read from the SSD | 633 GB | 482 GB | **−24%** |
@@ -88,15 +88,15 @@ Most of the 91% comes from [Alissonerdx's 113 GB version](https://huggingface.co
 | Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
-[![A fisherman: paid API, 113 GB and 88 GB](assets/fisherman.webp)](assets/fisherman.mp4)
+[![A fisherman: paid API, QTIP compressed, and ours](assets/fisherman.webp)](assets/fisherman.mp4)
 
-Left: MAGI-2 from a paid API. Middle: 113 GB. Right: our 88 GB.
+Left: MAGI-2 from a paid API. Middle: QTIP compressed. Right: ours.
 
 <details>
 <summary>How these videos were made</summary>
 
 - **Paid API:** WaveSpeed, 1080p, made smaller here. We do not know which weights it runs, and it makes a different scene from the same prompt. So it shows what the official service looks like, not what we lost.
-- **113 GB and 88 GB:** RTX 3070 with 8 GB, same prompt and seed, 6 steps. The street is 640×352 and the fisherman is 896×512.
+- **QTIP compressed and ours:** RTX 3070 with 8 GB, same prompt and seed, 6 steps. The street is 640×352 and the fisherman is 896×512.
 - We used the first result every time.
 - Both prompts were among the 13 that picked which experts to keep, so they show the small model at its best. The 24 tests below are the fair ones.
 - We have not run the 964 GB original ourselves.
@@ -134,7 +134,7 @@ Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `s
 ## Limits
 
 - It does not make a 4 GB card work. Card memory stays about the same.
-- Glass buildings with many small windows can turn into tiles or coloured shapes. The full 113 GB version has a milder form of this.
+- Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version, with all its experts, has a milder form of this.
 - The sound has not been checked.
 
 ## Licence

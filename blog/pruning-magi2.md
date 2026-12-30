@@ -5,23 +5,23 @@
 | | Before | Now | Change |
 |---|---:|---:|---:|
 | Size, against Sand.ai's original | 964 GB | 87.6 GB | **−91%** |
-| Size, against the compressed version we started from | 113.1 GB | 87.6 GB | **−23%** |
+| Size, against the QTIP-compressed version we started from | 113.1 GB | 87.6 GB | **−23%** |
 | Read from the SSD per video | 633 GB | 482 GB | **−24%** |
 | Time, 640×352 | 336 s | 290 s | **−14%** |
 | Time, 896×512 | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
-*Everything below the first row is against the 113 GB version. RTX 3070 with 8 GB, 5 seconds of video, 6 steps. 640×352 is the average of two runs, 896×512 is one run.*
+*Everything below the first row is against the QTIP-compressed version. RTX 3070 with 8 GB, 5 seconds of video, 6 steps. 640×352 is the average of two runs, 896×512 is one run.*
 
-**Built on:** [MAGI-2](https://huggingface.co/sand-ai/MAGI-2) by Sand.ai, and the 113 GB version, turbo LoRA and low-memory code by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI). Most of the 91% is that compression. Our part is removing 25% of the experts.
+**Built on:** [MAGI-2](https://huggingface.co/sand-ai/MAGI-2) by Sand.ai, and the QTIP-compressed version, turbo LoRA and low-memory code by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI). Most of the 91% is that compression. Our part is removing 25% of the experts.
 
-MAGI-2 is a 482-billion-parameter model that makes video with sound. Even strongly compressed it is 113 GB. Someone with an 8 GB card and 32 GB of RAM asked for a version that fits their PC.
+MAGI-2 is a 482-billion-parameter model that makes video with sound. Even strongly compressed with QTIP it is 113 GB. Someone with an 8 GB card and 32 GB of RAM asked for a version that fits their PC.
 
 So we tried the blunt question: what if we just remove parts of it?
 
 ## It already runs on 8 GB
 
-Before cutting anything, we ran the 113 GB version, with all its experts, on a rented RTX 3070 with 8 GB and 32 GB of RAM. This works because of [Alissonerdx's](https://github.com/alisson-anjos/MAGI-2-ComfyUI) low-memory code, not because of us.
+Before cutting anything, we ran the QTIP-compressed version, with all its experts, on a rented RTX 3070 with 8 GB and 32 GB of RAM. This works because of [Alissonerdx's](https://github.com/alisson-anjos/MAGI-2-ComfyUI) low-memory code, not because of us.
 
 | 5 seconds of video, 6 steps | Time | Peak card memory | Picture |
 | --- | ---: | ---: | --- |
@@ -89,9 +89,9 @@ What we found, in order:
 
 The third one surprised us. So we repeated the run two more times on the second card. All three files are identical, down to the last byte. So it was not random on that card, and the difference came with the change of machine. Our best guess is that tiny rounding differences between cards are enough to tip a video that is already on the edge.
 
-Then we looked at the 113 GB version again, with nothing removed. In 2 of 6 new videos the buildings behind the window turn into a mosaic of flat tiles. One was made with 6 steps and one with 8.
+Then we looked at the QTIP-compressed version again, with nothing removed. In 2 of 6 new videos the buildings behind the window turn into a mosaic of flat tiles. One was made with 6 steps and one with 8.
 
-![The 113 GB version, nothing removed. Left: 6 steps. Right: 8 steps. The buildings turn into tiles.](images/mosaic_full_model.jpg)
+![The QTIP-compressed version, nothing removed. Left: 6 steps. Right: 8 steps. The buildings turn into tiles.](images/mosaic_full_model.jpg)
 
 So removing experts may not be the root cause. Our best explanation now: a glass building with hundreds of small windows is a weak spot of this compressed model, and removing experts sometimes turns it into a rainbow.
 
@@ -111,7 +111,7 @@ It is easy to choose prompts that make you look good. So the main test uses 56 p
 - **It will not make a 4 GB card work.** Each token still uses 8 experts, so card memory stays about the same. The gain should be in the download, the SSD and the RAM.
 - **We have not checked the sound.**
 
-We have not timed the 964 GB original, so all speeds are against the 113 GB version.
+We have not timed the 964 GB original, so all speeds are against the QTIP-compressed version.
 
 ## Credit
 
