@@ -5,7 +5,7 @@ Pulls verified quantized base weights, DMD2 Turbo LoRA(s), Qwen3.5-27B W4A8 text
 tokenizer JSONs, TurboVAED, EAR_VAE, Wan2.2_VAE, and preview decoder directly from their
 official upstream Hugging Face repositories into standard ComfyUI folders.
 
-Not MIT: parts are from MAGI-2-ComfyUI by Alissonerdx, see ../NOTICE.
+Not Apache 2.0: parts are from MAGI-2-ComfyUI by Alissonerdx, see ../NOTICE.
 
 Uses ``local_dir`` downloads (real files, no HF cache symlink traps) and respects
 ``extra_model_paths.yaml`` when ``--dir`` points to another NVMe SSD.

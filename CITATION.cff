@@ -6,7 +6,7 @@ abstract: "Finds the experts a mixture-of-experts video model uses least, remove
 authors:
   - family-names: "Coletti"
     given-names: "Jonathan"
-license: MIT
+license: Apache-2.0
 version: 0.1.0
 date-released: 2026-12-30
 url: "https://github.com/JonathanColetti/Video-Model-Compressor"

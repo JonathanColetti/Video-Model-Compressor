@@ -1,4 +1,10 @@
-Video Model Compressor is under the MIT License, see LICENSE. These files are not:
+Video Model Compressor
+Copyright 2026 Jonathan Coletti
+
+Under the Apache License 2.0, see LICENSE. It includes prompts from VBench, also Apache License 2.0:
+  vmcompressor/prompts/vbench.json     https://github.com/Vchitect/VBench
+
+These files are not under the Apache License:
 
 MAGI Model Community License, see licenses/MAGI-2-LICENSE and licenses/MAGI-2-NOTICE
   scripts/download_turbo.py            parts are from MAGI-2-ComfyUI by Alissonerdx
@@ -6,6 +12,3 @@ MAGI Model Community License, see licenses/MAGI-2-LICENSE and licenses/MAGI-2-NO
   vmcompressor/recipes/magi2_lite25.pt which experts of MAGI-2 stay
   assets/ and blog/images/*.jpg        videos and pictures made with MAGI-2
   Copyright (c) 2026 SANDAI PTE. LIMITED. All rights reserved.
-
-Apache License 2.0
-  vmcompressor/prompts/vbench.json     prompts from VBench, https://github.com/Vchitect/VBench

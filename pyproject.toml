@@ -7,7 +7,7 @@ name = "video-model-compressor"
 version = "0.1.0"
 description = "Make MoE video models work on smaller graphics cards: removes the experts a model uses least, and shows what breaks"
 readme = "README.md"
-license = "MIT AND LicenseRef-MAGI AND Apache-2.0"
+license = "Apache-2.0 AND LicenseRef-MAGI"
 license-files = ["LICENSE", "NOTICE", "licenses/*"]
 requires-python = ">=3.10"
 dependencies = ["torch", "numpy"]
