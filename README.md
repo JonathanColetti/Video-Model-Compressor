@@ -1,16 +1,22 @@
 # Video Model Compressor
 
+**Run huge AI video models on a normal graphics card.**
+
 [![964 GB to 88 GB, 91% smaller: a neon street in the rain](assets/neon_street.webp)](assets/neon_street.mp4)
 
-**Left:** MAGI-2 from a paid API (WaveSpeed), 1080p made smaller here. We do not know which weights it runs. **Right:** our 88 GB version on an RTX 3070 with 8 GB, 640×352, 6 steps. Same prompt, first result each. Most of the 91% comes from Alissonerdx's 113 GB compressed version, and removing 25% of the experts does the rest. [Play the video](assets/neon_street.mp4)
+MAGI-2 makes video with sound, but the original is 964 GB. This version is **88 GB and runs on an 8 GB card**. A 5 second video takes about 5 minutes.
 
-Make big video models small enough for normal graphics cards, and see **what breaks** before you do.
+[Try it in ComfyUI](#run-it-in-comfyui) · [See all 24 tests](#does-it-still-look-good) · [Watch the video](assets/neon_street.mp4)
 
-It finds the experts that a mixture-of-experts video model hardly uses, removes them, and shows which kinds of video suffer.
+## How it works
 
-## First result: MAGI-2, 91% smaller, on an 8 GB card
+Models like MAGI-2 are made of thousands of small parts called experts. Many are hardly ever used. This tool:
 
-964 GB → 88 GB, against Sand.ai's original.
+1. **Finds** the experts a model hardly uses
+2. **Removes** them
+3. **Shows you what breaks**, so there are no surprises
+
+## How much you save
 
 | RTX 3070, 8 GB, 5 seconds of video, 6 steps | Before (113 GB) | Smaller model | Change |
 | --- | ---: | ---: | ---: |
@@ -20,29 +26,44 @@ It finds the experts that a mixture-of-experts video model hardly uses, removes 
 | Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
-[![A fisherman, three ways](assets/fisherman.webp)](assets/fisherman.mp4)
+[![A fisherman: paid API, 113 GB and 88 GB](assets/fisherman.webp)](assets/fisherman.mp4)
 
-**Left:** MAGI-2 from a paid API (WaveSpeed), 1080p at 25 frames per second, made smaller here. **Middle:** the 113 GB version. **Right:** the 88 GB version. Middle and right: RTX 3070 with 8 GB, same seed, 896×512, 6 steps. Same prompt for all three. [Play the video](assets/fisherman.mp4)
+Left: MAGI-2 from a paid API. Middle: 113 GB. Right: our 88 GB.
 
-The API makes other scenes from the same prompt, and we do not know which weights it runs. So it shows what the official service looks like, and it does not measure what we lost. We have not run the 964 GB original ourselves.
+<details>
+<summary>How these videos were made</summary>
 
-**These two prompts were also among the 13 that picked which experts to keep**, so they show the smaller model at its best.
+- **Paid API:** WaveSpeed, 1080p, made smaller here. We do not know which weights it runs, and it makes a different scene from the same prompt. So it shows what the official service looks like, not what we lost.
+- **113 GB and 88 GB:** RTX 3070 with 8 GB, same prompt and seed, 6 steps. The street is 640×352 and the fisherman is 896×512.
+- We used the first result every time.
+- Both prompts were among the 13 that picked which experts to keep, so they show the small model at its best. The 24 tests below are the fair ones.
+- We have not run the 964 GB original ourselves.
 
-### 24 prompts it had never seen
+</details>
 
-Drawn at random from [VBench](https://github.com/Vchitect/VBench). 32 other prompts picked the experts. This is every result, one try each. In each pair, the left has all experts and the right has 25% switched off.
+## Does it still look good?
+
+We tried 24 random prompts it had never seen. **23 of 24 still look good to us.** Here is every one, good and bad. Left is before, right is with 25% of the experts off.
 
 [![All 24 tests](assets/vbench_all_24.jpg)](assets/vbench_all_24.mp4)
 
 [Play all 24](assets/vbench_all_24.mp4)
 
-By eye, from five frames of each video, 23 of 24 hold up. Details often change, and that is normal. The clear loss is a meeting where the charts on the screen became a burst of colour:
+This is the one that went wrong. The charts on the screen turned into a burst of colour:
 
 ![Left: charts on the screen. Right: a burst of colour.](assets/vbench_worst.jpg)
 
-**This test used a newer choice of experts than the 88 GB file here.** The two remove 76% of the same experts. On these 24 prompts the newer one loses less router weight (7.8% against 8.8% on average). It is not an official VBench score, and nobody has checked the sound.
+<details>
+<summary>How we tested</summary>
 
-**Experimental.** How much quality it costs is still being measured. Videos and the model page: [Hugging Face](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo).
+- The prompts are a random draw from [VBench](https://github.com/Vchitect/VBench), one try each. 32 other prompts picked the experts. It is not an official VBench score.
+- We judged by eye, from five frames of each video. Small details often change.
+- The sound stays close too. CLAP, a model that compares sounds, gives 0.96 on average between before and after. Two different prompts get 0.58, and 1.00 is the same sound.
+- This test used a newer choice of experts than the 88 GB file here. 76% of the removed experts are the same.
+
+</details>
+
+## Thanks
 
 MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The 113 GB version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
 
