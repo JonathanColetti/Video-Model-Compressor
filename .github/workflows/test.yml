@@ -17,5 +17,5 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -e ".[test]"
-          python -m py_compile __init__.py setup_magi2_lite.py download_turbo.py
+          python -m py_compile __init__.py setup_magi2_lite.py scripts/download_turbo.py
           python -m pytest -q tests

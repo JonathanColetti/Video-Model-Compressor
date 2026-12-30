@@ -148,7 +148,7 @@ def main() -> None:
     print("\n[1/3] Nodes", flush=True)
     install_nodes(comfy)
     print("\n[2/3] Text encoder, decoders and turbo LoRA", flush=True)
-    subprocess.run([sys.executable, str(HERE / "download_turbo.py"), "--quant", "none", *(["--dir", str(models)])], check=True)
+    subprocess.run([sys.executable, str(HERE / "scripts" / "download_turbo.py"), "--quant", "none", *(["--dir", str(models)])], check=True)
     if a.models:
         tell_comfy(comfy, models)
     print("\n[3/3] The smaller model", flush=True)

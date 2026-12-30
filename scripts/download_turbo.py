@@ -36,7 +36,7 @@ FOLDERS = ("diffusion_models", "text_encoders", "vae", "vae_approx", "loras")
 
 
 def _default_models_root() -> Path:
-    here = Path(__file__).resolve().parent
+    here = Path(__file__).resolve().parents[1]  # the repo
     if here.parent.name == "custom_nodes":
         return here.parent.parent / "models"
     return Path.cwd() / "models"
@@ -219,7 +219,7 @@ def _build_plan(
 
 
 def _maybe_update_extra_paths(folder: Path) -> None:
-    here = Path(__file__).resolve().parent
+    here = Path(__file__).resolve().parents[1]  # the repo
     if here.parent.name != "custom_nodes":
         path_str = folder.as_posix()
         entries = "\n".join(f"    {name}: {name}" for name in FOLDERS)
