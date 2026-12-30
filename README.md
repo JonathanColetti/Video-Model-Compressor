@@ -1,6 +1,8 @@
 # Video Model Compressor
 
-**Run huge AI video models on a normal graphics card.**
+### Training-free compression for AI video models
+
+**Video Model Compressor makes a video model smaller by removing the experts it uses least.** It watches the model make real videos, measures which experts do the work, and leaves out the rest. No training, and the weights that stay are not changed.
 
 [![964 GB to 88 GB, 91% smaller: a neon street in the rain](assets/neon_street.webp)](assets/neon_street.mp4)
 
@@ -14,11 +16,16 @@ Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to
 
 ## How it works
 
-Models like MAGI-2 are made of thousands of small parts called experts. Many are hardly ever used. This tool:
+Big video models like MAGI-2 are a *mixture of experts*: thousands of small networks, of which only a few work at a time. MAGI-2 has 147,456 of them, in groups of 256, and each step picks 8 per group. Some are picked all the time, others almost never.
 
-1. **Finds** the experts a model hardly uses
-2. **Removes** the ones that hurt quality the least
-3. **Shows you what breaks**, so there are no surprises
+1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more. The tool records how much every expert is used.
+2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.
+3. **Remove.** The lowest 25% of every group goes. That is 36,864 experts.
+4. **Check.** It makes videos from new prompts, before and after, and lists which kinds of video are most at risk.
+
+There is also an automatic search, inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. In our first short search, the simple cut above was still the best.
+
+Removing experts by how much they are used is a known idea for text models, for example [REAP](https://arxiv.org/abs/2510.13999). This tool brings it to video with sound, and shows what breaks.
 
 ## How much you save
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "video-model-compressor"
 version = "0.1.0"
-description = "Find out which experts of a mixture-of-experts video model can go, and what breaks without them"
+description = "Training-free compression for AI video models: removes the experts a model uses least, and shows what breaks"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["torch", "numpy"]
