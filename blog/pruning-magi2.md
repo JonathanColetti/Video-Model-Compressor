@@ -109,7 +109,7 @@ It is easy to choose prompts that make you look good. So the main test uses 56 p
 
 - **The small file is real, but young.** The whole model without a quarter of its experts is 87.6 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.
 - **It will not make a 4 GB card work.** Each token still uses 8 experts, so card memory stays about the same. The gain should be in the download, the SSD and the RAM.
-- **We have not checked the sound.**
+- **Speech is not tested yet.** Other sound is: on 24 unseen prompts, CLAP gives 0.96 similarity between before and after our cut. 1.00 is the same sound, and unrelated prompts get 0.58.
 
 We have not timed the 964 GB original, so all speeds are against the QTIP-compressed version.
 

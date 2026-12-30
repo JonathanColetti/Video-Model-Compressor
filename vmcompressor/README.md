@@ -98,7 +98,7 @@ This is a sample of VBench prompts, **not a VBench score**.
 | Lost router weight per type of video | yes, `map` |
 | Brightness, detail, motion, colour patterns | yes, `score` |
 | CLIP: matches the prompt, steady scene | `score --clip` |
-| VBench scores, speech errors, sound quality | not yet |
+| VBench scores, speech errors, sound quality | not in the tool yet |
 | FVD | no: unreliable with a few dozen videos |
 
 No number replaces looking. None of these finds a person who vanishes.
