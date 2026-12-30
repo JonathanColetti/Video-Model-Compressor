@@ -18,28 +18,10 @@ Models like MAGI-2 are made of thousands of small parts called experts. Many are
 
 ## How much you save
 
-| RTX 3070, 8 GB, 5 seconds of video, 6 steps | Before (113 GB) | Smaller model | Change |
-| --- | ---: | ---: | ---: |
-| Model size | 113.1 GB | 87.6 GB | **−23%** |
-| Read from the SSD | 633 GB | 482 GB | **−24%** |
-| Time, 640×352 (two runs each) | 336 s | 290 s | **−14%** |
-| Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
-| Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
-
-[![A fisherman: paid API, 113 GB and 88 GB](assets/fisherman.webp)](assets/fisherman.mp4)
-
-Left: MAGI-2 from a paid API. Middle: 113 GB. Right: our 88 GB.
-
-<details>
-<summary>How these videos were made</summary>
-
-- **Paid API:** WaveSpeed, 1080p, made smaller here. We do not know which weights it runs, and it makes a different scene from the same prompt. So it shows what the official service looks like, not what we lost.
-- **113 GB and 88 GB:** RTX 3070 with 8 GB, same prompt and seed, 6 steps. The street is 640×352 and the fisherman is 896×512.
-- We used the first result every time.
-- Both prompts were among the 13 that picked which experts to keep, so they show the small model at its best. The 24 tests below are the fair ones.
-- We have not run the 964 GB original ourselves.
-
-</details>
+| | Original MAGI-2 | This version |
+| --- | ---: | ---: |
+| Size | 964 GB | **88 GB (91% smaller)** |
+| What it needs | 8 cards with about 240 GB each, says Sand.ai | **one 8 GB card** |
 
 ## Does it still look good?
 
@@ -87,6 +69,33 @@ You need an NVIDIA card with 8 GB, 32 GB of RAM and 115 GB free on a fast SSD. T
 | ComfyUI is not found | Add `--comfy /path/to/ComfyUI` |
 | The disk is too small | Add `--models /path/on/another/disk` |
 | Nodes are red | Restart ComfyUI. Still red: run the command again and read its last lines |
+
+## Compared with the 113 GB version
+
+Most of the 91% comes from [Alissonerdx's 113 GB version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). This is what removing 25% of the experts adds on top.
+
+| RTX 3070, 8 GB, 5 seconds of video, 6 steps | Before (113 GB) | Smaller model | Change |
+| --- | ---: | ---: | ---: |
+| Model size | 113.1 GB | 87.6 GB | **−23%** |
+| Read from the SSD | 633 GB | 482 GB | **−24%** |
+| Time, 640×352 (two runs each) | 336 s | 290 s | **−14%** |
+| Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
+| Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
+
+[![A fisherman: paid API, 113 GB and 88 GB](assets/fisherman.webp)](assets/fisherman.mp4)
+
+Left: MAGI-2 from a paid API. Middle: 113 GB. Right: our 88 GB.
+
+<details>
+<summary>How these videos were made</summary>
+
+- **Paid API:** WaveSpeed, 1080p, made smaller here. We do not know which weights it runs, and it makes a different scene from the same prompt. So it shows what the official service looks like, not what we lost.
+- **113 GB and 88 GB:** RTX 3070 with 8 GB, same prompt and seed, 6 steps. The street is 640×352 and the fisherman is 896×512.
+- We used the first result every time.
+- Both prompts were among the 13 that picked which experts to keep, so they show the small model at its best. The 24 tests below are the fair ones.
+- We have not run the 964 GB original ourselves.
+
+</details>
 
 ## Compress a model yourself
 
