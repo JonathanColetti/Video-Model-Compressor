@@ -163,7 +163,7 @@ Help is welcome. Pick one and open an issue, so nobody does the same work twice.
 **Models**
 - [ ] A second MoE video model. [One class is enough to start](vmcompressor/README.md#add-a-model)
 
-To run the tests you do not need a graphics card: `pip install -e ".[search]" pytest`, then `pytest`.
+To run the tests you do not need a graphics card: `pip install -e ".[test]"`, then `pytest tests`.
 
 ## Limits
 
