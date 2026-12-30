@@ -161,7 +161,8 @@ Help is welcome. Pick one and open an issue, so nobody does the same work twice.
 
 **Tests**
 - [ ] Full VBench scores
-- [ ] Speech errors and sound quality inside the tool
+- [x] Sound and speech checks inside the tool: `vmcompressor score --sound`
+- [ ] Speech checks for languages without spaces between words, such as Chinese
 - [ ] The Windows installer on a real PC
 
 **Models**

@@ -15,6 +15,7 @@ dependencies = ["torch", "numpy"]
 [project.optional-dependencies]
 search = ["optuna"]
 clip = ["transformers", "pillow"]
+sound = ["transformers"]
 test = ["pytest", "optuna"]
 
 [project.scripts]

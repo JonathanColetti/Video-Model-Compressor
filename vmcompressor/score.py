@@ -65,8 +65,8 @@ def flags(a: dict, b: dict) -> list[str]:
     return out
 
 
-def table(pairs: list[tuple[Path, Path]], extra: dict[str, dict] | None = None) -> str:
-    """``extra``: {changed video name: {column: text}}, for example from clip.py."""
+def table(pairs: list[tuple[Path, Path]], extra: dict[str, dict] | None = None, notes: dict[str, list[str]] | None = None) -> str:
+    """``extra``: {changed video name: {column: text}}, for example from clip.py. ``notes``: {changed video name: more to look at}."""
     columns = list(dict.fromkeys(c for v in (extra or {}).values() for c in v))
     lines = ["| Video | Time | Card memory, GB | Read from disk, GB | Brightness | Detail | Motion | Colour patterns | " + "".join(c + " | " for c in columns) + "Look at |",
              "|" + " --- |" * (9 + len(columns))]
@@ -79,6 +79,6 @@ def table(pairs: list[tuple[Path, Path]], extra: dict[str, dict] | None = None) 
         cells = [changed.stem, two(lambda m: m.get("total_seconds"), "{:.0f} s"), two(lambda m: m.get("peak_card_gb"), "{:.1f}"),
                  two(lambda m: m.get("video", {}).get("read_from_disk_gb"), "{:.0f}")]
         cells += [f"{a[k]:{f}} → {b[k]:{f}}" for k, f in (("brightness", ".0f"), ("detail", ".1f"), ("motion", ".1f"), ("colour_pattern", ".2f"))]
-        cells += [(extra or {}).get(changed.name, {}).get(c, "?") for c in columns] + [", ".join(flags(a, b)) or "-"]
+        cells += [(extra or {}).get(changed.name, {}).get(c, "?") for c in columns] + [", ".join(flags(a, b) + (notes or {}).get(changed.name, [])) or "-"]
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)

@@ -46,6 +46,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--only", nargs="+", help="names of prompts")
     p = command("score", "benchmark the previews against the full model")
     p.add_argument("--clip", action="store_true", help="add CLIP numbers (needs transformers, 600 MB download)")
+    p.add_argument("--sound", action="store_true", help="add sound and speech checks (needs transformers, up to 2.2 GB download)")
     p = command("export", "write the smaller model")
     p.add_argument("--out", required=True, help="new folder for the model")
     return ap
@@ -65,7 +66,7 @@ def run(a: argparse.Namespace) -> int:
         print(f"{a.out}: {before / 1e9:.1f} GB -> {after / 1e9:.1f} GB")
         return 0
     if a.command in ("map", "score"):
-        print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip))
+        print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip, a.sound))
         return 0
     keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts)
     print(f"{a.name}: {1 - float(keep.double().mean()):.1%} of the experts removed")

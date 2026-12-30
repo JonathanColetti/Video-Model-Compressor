@@ -121,21 +121,30 @@ class Project:
         prompts = [p for p in self.run["prompts"] if (p["name"] in only if only else p["use"] == "test")]
         return self._make(self.folder / "previews" / name, prompts, self.load_cut(name), save_usage=False)
 
-    def score(self, name: str, clip: bool = False) -> str:
-        """Benchmark the previews against the full model."""
+    def score(self, name: str, clip: bool = False, sound: bool = False) -> str:
+        """Benchmark the previews against the full model. ``clip`` and ``sound`` add numbers from other models."""
         full, cut = self.folder / "full", self.folder / "previews" / name
         done = [p for p in self.run["prompts"] if (full / f"{p['name']}.json").is_file() and (cut / f"{p['name']}.json").is_file()]
         if not done:
             raise FileNotFoundError(f"No previews in {cut}: make them first")
-        extra: dict[str, dict] = {}
+        extra: dict[str, dict] = {f"{p['name']}.mp4": {} for p in done}
+        notes: dict[str, list[str]] = {}
         if clip:
             from vmcompressor.clip import Clip
 
             measure = Clip()
             for p in done:
                 a, b = (measure(folder / f"{p['name']}.mp4", p.get("short", p["text"])) for folder in (full, cut))
-                extra[f"{p['name']}.mp4"] = {"Matches prompt (CLIP)": f"{a[0]:.1f} → {b[0]:.1f}", "Steady scene (CLIP)": f"{a[1]:.1f} → {b[1]:.1f}"}
-        return self._report(name, "scores", [score.table([(full / f"{p['name']}.mp4", cut / f"{p['name']}.mp4") for p in done], extra)])
+                extra[f"{p['name']}.mp4"] |= {"Matches prompt (CLIP)": f"{a[0]:.1f} → {b[0]:.1f}", "Steady scene (CLIP)": f"{a[1]:.1f} → {b[1]:.1f}"}
+        if sound:
+            from vmcompressor.sound import Sound
+
+            hear = Sound()
+            for p in done:
+                file = f"{p['name']}.mp4"
+                columns, notes[file] = hear(full / file, cut / file, p["text"])
+                extra[file] |= columns
+        return self._report(name, "scores", [score.table([(full / f"{p['name']}.mp4", cut / f"{p['name']}.mp4") for p in done], extra, notes)])
 
     def export(self, name: str, out: str | Path) -> tuple[int, int]:
         """Write a smaller checkpoint to the folder ``out``. Returns the size before and after, in bytes."""

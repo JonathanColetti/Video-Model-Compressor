@@ -87,3 +87,24 @@ def test_settings_do_not_clash_with_create():
     taken = set(inspect.signature(Project.create).parameters)
     for name in models.MODELS:
         assert not taken & set(models.get(name).options)
+
+
+def test_sound_finds_the_spoken_words_and_counts_the_wrong_ones():
+    from vmcompressor.sound import spoken, wrong_words
+
+    assert spoken('A teacher says: "Good morning." A sign reads "OPEN". A boy answers: "Hello!"') == "Good morning. Hello!"
+    assert spoken('A shop with a sign "OPEN" at night.') == ""
+    assert wrong_words("the sea was rough".split(), "the sea is rough today".split()) == 2
+
+
+def test_sound_is_read_from_the_video(tmp_path):
+    import subprocess
+
+    from vmcompressor.sound import load, loudness
+
+    loud, silent = tmp_path / "loud.mp4", tmp_path / "silent.mp4"
+    picture = ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=s=64x64:d=1"]
+    subprocess.run([*picture, "-f", "lavfi", "-i", "sine=d=1", str(loud)], check=True)
+    subprocess.run([*picture, str(silent)], check=True)
+    assert -25 < loudness(load(loud, 16000)) < -15  # a sine of ffmpeg has an amplitude of 1/8
+    assert load(silent, 16000).size == 0

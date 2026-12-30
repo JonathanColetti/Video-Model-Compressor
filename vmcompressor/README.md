@@ -98,10 +98,18 @@ This is a sample of VBench prompts, **not a VBench score**.
 | Lost router weight per type of video | yes, `map` |
 | Brightness, detail, motion, colour patterns | yes, `score` |
 | CLIP: matches the prompt, steady scene | `score --clip` |
-| VBench scores, speech errors, sound quality | not in the tool yet |
+| Sound: same as before, loudness, wrong words | `score --sound` |
+| VBench scores | not in the tool yet |
 | FVD | no: unreliable with a few dozen videos |
 
-No number replaces looking. None of these finds a person who vanishes.
+```bash
+pip install -e ".[sound]"
+vmcompressor score work --name lite25 --sound
+```
+
+`--sound` compares the sound before and after the cut (CLAP, 1.00 is the same) and its loudness. If the prompt asks someone to say something in quotes, Whisper writes down what it hears and the tool counts the wrong words. VBench prompts have no speech, so use `stress` or your own prompts for that.
+
+No number replaces looking and listening. None of these finds a person who vanishes.
 
 ## Add a model
 
