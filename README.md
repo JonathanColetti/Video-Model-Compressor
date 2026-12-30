@@ -4,7 +4,11 @@
 
 [![964 GB to 88 GB, 91% smaller: a neon street in the rain](assets/neon_street.webp)](assets/neon_street.mp4)
 
-MAGI-2 makes video with sound, but the original is 964 GB. This version is **88 GB and runs on an 8 GB card**. A 5 second video takes about 5 minutes.
+*Same prompt on both sides. The paid service does not say if it runs the full 964 GB model.*
+
+MAGI-2 is an AI model that turns text into video with sound. The original is far too big for a home PC, so we made it **91% smaller**.
+
+Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to see, and you get a 5 second video in about 5 to 7 minutes.
 
 [Try it in ComfyUI](#run-it-in-comfyui) · [See all 24 tests](#does-it-still-look-good) · [Watch the video](assets/neon_street.mp4)
 
@@ -22,6 +26,8 @@ Models like MAGI-2 are made of thousands of small parts called experts. Many are
 | --- | ---: | ---: |
 | Size | 964 GB | **88 GB (91% smaller)** |
 | What it needs | 8 cards with about 240 GB each, says Sand.ai | **one 8 GB card** |
+
+Most of that saving is [Alissonerdx's 113 GB version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). We then removed the 25% of experts it uses least.
 
 ## Does it still look good?
 
