@@ -13,3 +13,4 @@ outputs/
 *.mp4
 *.wav
 *.tmp
+!assets/*.mp4

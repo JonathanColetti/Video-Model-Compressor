@@ -110,8 +110,11 @@ def build_model(models: Path) -> None:
     def fetch(name: str) -> Path:
         return Path(hf_hub_download(REPO, f"{FOLDER}/{name}", local_dir=pieces))
 
-    for name in ("model.safetensors.index.json", "LICENSE", "NOTICE"):
-        source = fetch(name).parent
+    source = pieces / FOLDER
+    source.mkdir(parents=True, exist_ok=True)
+    for name in ("model.safetensors.index.json", "LICENSE", "NOTICE"):  # not with huggingface_hub: an old brotli package breaks it for text files
+        with urllib.request.urlopen(f"https://huggingface.co/{REPO}/resolve/main/{FOLDER}/{name}", timeout=60) as r:
+            (source / name).write_bytes(r.read())
     Magi2.export({"checkpoint": str(source), "models_dir": ""}, keep, out, note, fetch)
     shutil.rmtree(pieces)
 
