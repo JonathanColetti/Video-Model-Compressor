@@ -21,7 +21,7 @@ So we tried the blunt question: what if we just remove parts of it?
 
 ## It already runs on 8 GB
 
-Before cutting anything, we ran the normal model on a rented RTX 3070 with 8 GB and 32 GB of RAM. This works because of [Alissonerdx's](https://github.com/alisson-anjos/MAGI-2-ComfyUI) low-memory code, not because of us.
+Before cutting anything, we ran the 113 GB version, with all its experts, on a rented RTX 3070 with 8 GB and 32 GB of RAM. This works because of [Alissonerdx's](https://github.com/alisson-anjos/MAGI-2-ComfyUI) low-memory code, not because of us.
 
 | 5 seconds of video, 6 steps | Time | Peak card memory | Picture |
 | --- | ---: | ---: | --- |
@@ -89,9 +89,9 @@ What we found, in order:
 
 The third one surprised us. So we repeated the run two more times on the second card. All three files are identical, down to the last byte. So it was not random on that card, and the difference came with the change of machine. Our best guess is that tiny rounding differences between cards are enough to tip a video that is already on the edge.
 
-Then we looked at the **full** model again, with nothing removed. In 2 of 6 new videos the buildings behind the window turn into a mosaic of flat tiles. One was made with 6 steps and one with 8.
+Then we looked at the 113 GB version again, with nothing removed. In 2 of 6 new videos the buildings behind the window turn into a mosaic of flat tiles. One was made with 6 steps and one with 8.
 
-![The full model, nothing removed. Left: 6 steps. Right: 8 steps. The buildings turn into tiles.](images/mosaic_full_model.jpg)
+![The 113 GB version, nothing removed. Left: 6 steps. Right: 8 steps. The buildings turn into tiles.](images/mosaic_full_model.jpg)
 
 So removing experts may not be the root cause. Our best explanation now: a glass building with hundreds of small windows is a weak spot of this compressed model, and removing experts sometimes turns it into a rainbow.
 

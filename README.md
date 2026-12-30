@@ -1,8 +1,8 @@
 # Video Model Compressor
 
-[![A neon street in the rain, full model against 25% of the experts off](assets/neon_street.webp)](assets/neon_street.mp4)
+[![A neon street in the rain, three ways](assets/neon_street.webp)](assets/neon_street.mp4)
 
-*Left: the 113 GB version. Right: 25% of its experts switched off. Same prompt and seed, RTX 3070 with 8 GB, 640×352, 6 steps.* *[Play the video](assets/neon_street.mp4)*
+**Left:** MAGI-2 from a paid API (WaveSpeed), 1080p at 25 frames per second, made smaller here. **Middle:** the 113 GB version. **Right:** the same, with 25% of its experts switched off. Middle and right: RTX 3070 with 8 GB, same seed, 640×352, 6 steps. Same prompt for all three, first result each. [Play the video](assets/neon_street.mp4)
 
 Make big video models small enough for normal graphics cards, and see **what breaks** before you do.
 
@@ -20,9 +20,11 @@ It finds the experts that a mixture-of-experts video model hardly uses, removes 
 | Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
-[![A fisherman, full model against the smaller one](assets/fisherman.webp)](assets/fisherman.mp4)
+[![A fisherman, three ways](assets/fisherman.webp)](assets/fisherman.mp4)
 
-*Left: the 113 GB version. Right: the smaller 88 GB file. Same prompt and seed, same 8 GB card, 896×512, 6 steps.* *[Play the video](assets/fisherman.mp4)*
+**Left:** MAGI-2 from a paid API (WaveSpeed), 1080p at 25 frames per second, made smaller here. **Middle:** the 113 GB version. **Right:** the 88 GB version. Middle and right: RTX 3070 with 8 GB, same seed, 896×512, 6 steps. Same prompt for all three. [Play the video](assets/fisherman.mp4)
+
+The API makes other scenes from the same prompt, and we do not know which weights it runs. So it shows what the official service looks like, and it does not measure what we lost. We have not run the 964 GB original ourselves.
 
 **Experimental.** How much quality it costs is still being measured. Videos and the model page: [Hugging Face](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo).
 
