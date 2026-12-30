@@ -197,4 +197,10 @@ Please also credit the work it builds on: [MAGI-2](https://huggingface.co/sand-a
 
 ## Licence
 
-The MAGI-2 files and everything made from them follow the [MAGI Model Community License](LICENSE): non-commercial use only without permission from Sand.ai. The smaller model is a modification based on the MAGI model: 25% of the experts are removed, the other weights are unchanged. It is unofficial, not made or approved by Sand.ai. Copyright © 2026 SANDAI PTE. LIMITED. All rights reserved.
+**The tool is [MIT](LICENSE).** Use it for anything, also commercially.
+
+**Models keep their own licence.** What you make with the tool follows the licence of the model you put in. MAGI-2 and the smaller version of it follow the [MAGI Model Community License](licenses/MAGI-2-LICENSE): non-commercial use only without permission from Sand.ai.
+
+A few files here come from other projects or were made with MAGI-2, and are not MIT. [NOTICE](NOTICE) lists them.
+
+The smaller MAGI-2 is an unofficial modification based on the MAGI model: 25% of the experts are removed, the other weights are unchanged. It is not made or approved by Sand.ai. Copyright © 2026 SANDAI PTE. LIMITED. All rights reserved.
