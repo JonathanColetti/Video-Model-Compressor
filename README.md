@@ -34,7 +34,7 @@ Removing experts by how much they are used is a known idea for text models, for 
 | Size | 964 GB | **88 GB (91% smaller)** |
 | What it needs | 8 cards with about 240 GB each, says Sand.ai | **one 8 GB card** |
 
-Most of that saving comes from QTIP, a compression method that stores each number of the model in about 2 bits instead of 16. [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI) is 113 GB. We then removed the 25% of experts it uses least.
+Most of that saving comes from QTIP, a compression method that stores each number of the model in about 2 bits instead of 16. [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI) is 113 GB. We then removed the 25% of experts it uses least. That makes the file smaller and the video a bit faster. It does not lower the card memory: fitting on 8 GB comes from Alissonerdx's low-memory code.
 
 ## Does it still look good?
 
@@ -135,8 +135,35 @@ Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `s
 
 | Model | Status |
 | --- | --- |
-| MAGI-2 (QTIP versions) | works |
+| MAGI-2, QTIP 1.5-bit mix | works |
+| MAGI-2, QTIP 2-bit | should work, not tested |
 | Other mixture-of-experts video models | one plug-in class each, see the guide |
+
+## Roadmap
+
+Help is welcome. Pick one and open an issue, so nobody does the same work twice.
+
+**Compression**
+- [ ] QTIP compression inside the tool. Today it starts from a model that is already compressed
+- [ ] A choice of bits: 1.5, 2, 3 and 4
+- [ ] Mixed bits: more for the experts that work most, fewer for the rest
+- [ ] Test the cut on the QTIP 2-bit version of MAGI-2
+- [ ] Support other formats, such as W4A8 (4-bit)
+
+**Better cuts**
+- [ ] A longer automatic search
+- [ ] Cuts for one kind of video, for example only people or only landscapes
+- [ ] Find the cause of the rainbow and tile patterns
+
+**Tests**
+- [ ] Full VBench scores
+- [ ] Speech errors and sound quality inside the tool
+- [ ] The Windows installer on a real PC
+
+**Models**
+- [ ] A second MoE video model. [One class is enough to start](vmcompressor/README.md#add-a-model)
+
+To run the tests you do not need a graphics card: `pip install -e ".[search]" pytest`, then `pytest`.
 
 ## Limits
 
