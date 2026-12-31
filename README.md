@@ -10,9 +10,17 @@ MoE (mixture of experts) models are built from thousands of small networks calle
 
 MAGI-2 is an AI model that turns text into video with sound. The original is far too big for a home PC, so we made it **91% smaller**.
 
-Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to see, and you get a 5 second video in about 5 to 8 minutes, at 640×352.
+It runs on a gaming PC with an **8 GB graphics card, 32 GB of RAM and 115 GB free on a fast SSD**. Most of the model stays on the SSD and is read while it works, so a fast SSD matters. Type what you want to see, and you get a 5 second video at 640×352 in about 5 to 9 minutes.
 
 [Try it in ComfyUI](#run-it-in-comfyui) · [See the results](#results) · [Watch the video](assets/fisherman.mp4)
+
+## Choose what it protects
+
+**You pick the prompts, and the tool protects the experts they need.** Start from the built-in mix and add the kinds of video you care about.
+
+An example: our first MAGI-2 cut made speech worse. We added spoken sentences to the search, and wrong words fell from 59 to 29 out of 321, at the same size. With all experts it is 21. That cut is tested but not published yet.
+
+Keep the general mix and add yours to it. A cut chosen with only one kind of video [did not do better](blog/pruning-magi2.md#cuts-for-one-kind-of-video). How to do it: [your own prompts](vmcompressor/README.md#your-own-prompts).
 
 ## How it works
 
@@ -182,7 +190,6 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 
 **Better cuts**
 - [x] A longer automatic search: 60 tries, [27% less change than the simple cut](#results)
-- [x] Cuts for one kind of video, for example only people: [we measured it, and it barely helps](blog/pruning-magi2.md#cuts-for-one-kind-of-video)
 - [ ] Find the cause of the rainbow and tile patterns. [First lead](blog/pruning-magi2.md#the-rainbow): the tiles need strong compression and the turbo LoRA together. Next: more seeds
 - [x] Search with a free curve over the layers, more prompts and three algorithms (TPE, CMA-ES, random)
 - [ ] Run it on MAGI-2 with hundreds of tries, and compare the algorithms
@@ -191,7 +198,6 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 
 **Tests**
 - [x] Speech on 24 random sentences instead of 10
-- [ ] Full VBench scores
 - [x] Sound and speech checks inside the tool: `vmcompressor score --sound`
 - [ ] Speech checks for languages without spaces between words, such as Chinese
 - [ ] The Windows installer on a real PC
@@ -201,6 +207,16 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 - [ ] More models. [One class is enough to start](vmcompressor/README.md#add-a-model)
 
 To run the tests you do not need a graphics card: `pip install -e ".[test]"`, then `pytest tests`.
+
+## Common questions
+
+| Question | Answer |
+| --- | --- |
+| I have more than 8 GB. Do I change something? | No. The loader sees your card and uses the extra memory. You can also choose a larger size in **Empty Latent** |
+| Can it make longer or smoother videos? | Yes. In **Empty Latent**, set the seconds (up to 30) or 25 fps. Both take longer. We made 10 second clips at 25 fps on 48 GB cards, and have not tested that on 8 GB yet |
+| Does it wear out the SSD? | Making a video mostly reads from the SSD, and reading hardly wears it. The download is written once |
+| An animal or person looks wrong | Try another seed. Fast turns are the hardest |
+| AMD card? | Not tested. The nodes are made for NVIDIA |
 
 ## Limits
 
