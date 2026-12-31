@@ -205,6 +205,14 @@ It is easy to choose prompts that make you look good. So the main test uses 56 p
 
 32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became blocks of colour. The searched cuts did not fix that one. [All 24 are here](../assets/vbench_all_24.mp4).
 
+## Ten seconds, with movement
+
+People on Reddit said that our demos barely move, and they were right. So we made 84 clips of 10 seconds with each version, 48 of them with movement, and scored them with VBench's own code.
+
+The scores hardly change. Picture quality goes from 65.1% to 64.9%, and a steady subject from 89.0% to 89.6%. Clips that really move go from 42 of 48 to 40.
+
+Our eyes were stricter. In about 7 of the 84, our cut makes a mistake that the 113 GB version does not, such as a second motorbike or an extra man in a handshake. A score that averages over a whole video does not notice that. [The table and one of the bad ones are here](../README.md#10-second-scenes-with-movement).
+
 ## What this does not show yet
 
 - **The small file is real, but young.** The whole model without a quarter of its experts is 87 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.

@@ -153,12 +153,21 @@ class Project:
         prompts = [p for p in self.run["prompts"] if (p["name"] in only if only else p["use"] == "test")]
         return self._make(self.folder / "previews" / name, prompts, self.load_cut(name), False, gpus)
 
-    def score(self, name: str, clip: bool = False, sound: bool = False) -> str:
-        """Benchmark the previews against the full model. ``clip`` and ``sound`` add numbers from other models."""
+    def score(self, name: str, clip: bool = False, sound: bool = False, vbench: bool = False) -> str:
+        """Benchmark the previews against the full model. ``clip`` and ``sound`` add numbers from other models.
+        ``vbench`` gives VBench's own scores instead, for the prompts "benchmark" or "vbench_full"."""
         full, cut = self.folder / "full", self.folder / "previews" / name
         done = [p for p in self.run["prompts"] if (full / f"{p['name']}.json").is_file() and (cut / f"{p['name']}.json").is_file()]
         if not done:
             raise FileNotFoundError(f"No previews in {cut}: make them first")
+        if vbench:
+            from vmcompressor import vbench_score
+
+            done = [p for p in done if "dimensions" in p]
+            if not done:
+                raise ValueError("VBench scores need `record --prompts benchmark` (84 prompts) or `--prompts vbench_full` (946)")
+            before, after = (vbench_score.measure(done, folder, self.folder / "vbench" / label) for folder, label in ((full, "full"), (cut, name)))
+            return self._report(name, "vbench", [vbench_score.table(done, before, after)])
         extra: dict[str, dict] = {f"{p['name']}.mp4": {} for p in done}
         notes: dict[str, list[str]] = {}
         if clip:

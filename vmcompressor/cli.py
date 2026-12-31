@@ -33,7 +33,7 @@ def parser() -> argparse.ArgumentParser:
     p = command("record", "make the videos with the full model and record its experts", named=False)
     p.add_argument("--model", choices=list(models.MODELS), required=True)
     p.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="setting of the model")
-    p.add_argument("--prompts", default="standard", help="standard (default: vbench, cars, motion and some speech), vbench, cars, motion, stress, speech, benchmark (84 VBench prompts), "
+    p.add_argument("--prompts", default="standard", help="standard (default: vbench, cars, motion and some speech), vbench, cars, motion, stress, speech, benchmark (84 VBench prompts for score --vbench), "
                    "vbench_full (all 946), or your own file")
     p.add_argument("--steps", type=int, default=8)
     p.add_argument("--seed", type=int, default=42)
@@ -53,6 +53,7 @@ def parser() -> argparse.ArgumentParser:
     p = command("score", "benchmark the previews against the full model")
     p.add_argument("--clip", action="store_true", help="add CLIP numbers (needs transformers, 600 MB download)")
     p.add_argument("--sound", action="store_true", help="add sound and speech checks (needs transformers, up to 2.2 GB download)")
+    p.add_argument("--vbench", action="store_true", help="VBench's own scores (needs VBench and prompts from `--prompts benchmark` or `vbench_full`)")
     p = command("export", "write the smaller model")
     p.add_argument("--out", required=True, help="new folder for the model")
     p.add_argument("--bits", type=int, default=0, choices=(0, 2, 3, 4), help="also store the experts in this many bits (0: as they are)")
@@ -75,7 +76,7 @@ def run(a: argparse.Namespace) -> int:
         print(f"{a.out}: {before / 1e9:.1f} GB -> {after / 1e9:.1f} GB")
         return 0
     if a.command in ("map", "score"):
-        print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip, a.sound))
+        print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip, a.sound, a.vbench))
         return 0
     keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.final_prompts, a.algorithm, a.gpus,
                                                                                         [json.loads(Path(f).read_text(encoding="utf-8"))["search"]["settings"] for f in a.start])

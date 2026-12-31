@@ -100,6 +100,39 @@ This is the one that went wrong. The charts on the screen turned into blocks of 
 
 </details>
 
+### 10-second scenes with movement
+
+[![A dog catches a frisbee: 113 GB on the left, 87 GB on the right](assets/action.webp)](assets/action.mp4)
+
+*A dog runs along the beach and catches a frisbee. Same prompt and seed, 10 seconds. Left: 113 GB, made on a 48 GB card. Right: our 87 GB, made on an 8 GB RTX 3070 in 16 minutes. We picked this one because it came out well: one of the bad ones is below.*
+
+We made 84 more clips of 10 seconds with each version, 48 of them with movement, and scored them with [VBench](https://github.com/Vchitect/VBench)'s own code:
+
+| VBench measure | Clips | 113 GB | **Ours, 87 GB** |
+| --- | ---: | ---: | ---: |
+| Picture quality | 84 | 65.1% | **64.9%** |
+| Looks good | 84 | 64.1% | **64.4%** |
+| Subject stays the same | 48 | 89.0% | **89.6%** |
+| Smooth motion | 48 | 98.2% | **98.5%** |
+| Shows the right action | 24 | 100% | **100%** |
+| Clips that really move | 48 | 42 | **40** |
+
+**These scores miss some mistakes.** We also looked at frames from all 84 pairs. In about 7, our cut makes a mistake that the 113 GB version does not: a second motorbike, an extra man in a handshake, a trumpet with two bells. The 113 GB version makes mistakes too, just fewer. Fast action is where you are most likely to see it. Another seed often helps.
+
+![Top, 113 GB: one motorbike. Bottom, ours: two motorbikes that become one.](assets/action_worst.jpg)
+
+*One of the bad ones. Top: 113 GB. Bottom: ours starts with two motorbikes.*
+
+<details>
+<summary>How we scored, and how it compares with H3</summary>
+
+- One video per prompt, seed 1, 640×352, 8 steps. VBench asks for five videos per prompt, so this is **not an official VBench score**. It only compares these two versions.
+- The prompts are a fixed random draw from VBench: `--prompts benchmark`. None of them picked the experts.
+- Five more VBench measures had 4 clips each, too few to say anything. The other five need extra software, and we did not run them.
+- We also made 12 of the action prompts with H3, a paid online service. H3 has the sharper picture (73.5% against 65.4%) and smoother motion (99.2% against 98.6%). Ours scores higher on looks (67.4% against 62.3%) and more of its clips really move (9 of 12 against 5). H3 made larger videos with more frames per second, and 12 prompts are few, so this is not a ranking.
+
+</details>
+
 ## Run it in ComfyUI
 
 In your `ComfyUI/custom_nodes` folder:

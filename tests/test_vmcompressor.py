@@ -141,6 +141,21 @@ def test_benchmark_is_a_part_of_vbench():
     assert sum(p["type"] in ("motion", "action") for p in short.values()) == 48
 
 
+def test_vbench_table(tmp_path, monkeypatch):
+    from vmcompressor import vbench_score
+
+    videos = tmp_path / "in"
+    videos.mkdir()
+    prompts = load_prompts("benchmark")[:2]
+    for p in prompts:
+        (videos / f"{p['name']}.mp4").write_bytes(b"x")
+    vbench_score.lay_out(prompts, videos, tmp_path / "out")
+    assert sorted(f.name for f in (tmp_path / "out" / "videos").iterdir()) == sorted(f"{p['short']}-0.mp4" for p in prompts)
+    monkeypatch.setattr(vbench_score.importlib.util, "find_spec", lambda name: None)
+    assert "object_class" not in vbench_score.dimensions(load_prompts("benchmark")) and "motion_smoothness" in vbench_score.dimensions(prompts)
+    assert "| 2 | 90.0% | 88.5% | -1.5 |" in vbench_score.table(prompts, {"motion_smoothness": 0.9}, {"motion_smoothness": 0.885})
+
+
 def test_every_speech_prompt_has_words_to_check():
     from vmcompressor.sound import spoken
 

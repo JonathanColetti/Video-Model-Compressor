@@ -123,7 +123,7 @@ This is a sample of VBench prompts, **not a VBench score**.
 | Brightness, detail, motion, colour patterns | yes, `score` |
 | CLIP: matches the prompt, steady scene | `score --clip` |
 | Sound: same as before, loudness, wrong words | `score --sound` |
-| VBench scores | not in the tool yet |
+| VBench's own scores, before and after the cut | `score --vbench`, see below |
 | FVD | no: unreliable with a few dozen videos |
 
 ```bash
@@ -132,6 +132,21 @@ vmcompressor score work --name lite25 --sound
 ```
 
 `--sound` compares the sound before and after the cut (CLAP, 1.00 is the same) and its loudness. If the prompt asks someone to say something in quotes, Whisper writes down what it hears and the tool counts the wrong words. VBench prompts have no speech, so use `--prompts speech` for that.
+
+### VBench scores
+
+`--vbench` runs [VBench](https://github.com/Vchitect/VBench)'s own code on your videos, before and after the cut. It makes one video per prompt, not VBench's five. That is enough to compare the two, but it is **not an official VBench score**.
+
+```bash
+vmcompressor record bench --model magi2 --set nodes_dir=MAGI-2-ComfyUI --set models_dir=models --prompts benchmark
+vmcompressor preview bench --name lite25
+vmcompressor score bench --name lite25 --vbench
+```
+
+- Use the same `--set` values as in your other project. Copy your cut from its `cuts` folder into `bench/cuts` first.
+- `benchmark` is 84 prompts. `vbench_full` is all 946 and takes days on one card.
+- VBench needs old packages, so give the last command its own environment: Python 3.10, `torch==2.7.1`, `numpy<2`, `transformers==4.44.2`, `timm==1.0.12`, `setuptools<70`, and VBench's folder on the Python path.
+- Five of its measures (objects, colours, positions, places) also need `detectron2` or `fairscale`. They are skipped without them. We have not run those five.
 
 Use `map` to see which kinds of video are at risk, not to choose between two cuts. Our best MAGI-2 cut looks worse in `map`, but changes the output less on all 24 test prompts.
 
