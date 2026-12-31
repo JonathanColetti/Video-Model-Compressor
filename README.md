@@ -20,9 +20,9 @@ MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video,
 
 ![Record how much each expert is used, rank them, remove 25%, check on new prompts, and export the smaller model](blog/images/architecture.svg)
 
-1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more. The tool records how much every expert is used.
+1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more, plus a few of ours with street cars. The tool records how much every expert is used.
 2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.
-3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer.
+3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer. It checks every try on each type of video.
 4. **Check.** It makes videos from new prompts, before and after, and lists which kinds of video are most at risk.
 
 The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. For MAGI-2 it takes many experts from the early layers and few from the later ones:
@@ -166,6 +166,7 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 | --- | --- |
 | MAGI-2, QTIP 1.5-bit mix | works |
 | MAGI-2, QTIP 2-bit | should work, not tested |
+| [LingBot-Video MoE DMD](https://huggingface.co/robbyant/lingbot-video-moe-dmd-30b-a3b), 30B | in testing: it makes videos with 25% of the experts removed. No finished small version yet |
 | Other mixture-of-experts video models | one plug-in class each, see the guide |
 
 ## Roadmap
@@ -195,7 +196,8 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 - [ ] The Windows installer on a real PC
 
 **Models**
-- [ ] A second MoE video model. [One class is enough to start](vmcompressor/README.md#add-a-model)
+- [ ] LingBot-Video as the second MoE model (in testing)
+- [ ] More models. [One class is enough to start](vmcompressor/README.md#add-a-model)
 
 To run the tests you do not need a graphics card: `pip install -e ".[test]"`, then `pytest tests`.
 
@@ -225,11 +227,13 @@ Please also credit the work it builds on: [MAGI-2](https://huggingface.co/sand-a
 
 MAGI-2 is by [Sand.ai](https://huggingface.co/sand-ai/MAGI-2). The QTIP-compressed version, the turbo LoRA and the ComfyUI nodes are by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI): most of the 91% is that compression. Removing 25% of the experts is our part.
 
+[LingBot-Video](https://github.com/Robbyant/lingbot-video), the second model the tool supports, is by Robbyant.
+
 ## Licence
 
 **The tool is [Apache 2.0](LICENSE).** Use it for anything, also commercially.
 
-**Models keep their own licence.** What you make with the tool follows the licence of the model you put in. MAGI-2 and the smaller version of it follow the [MAGI Model Community License](licenses/MAGI-2-LICENSE): non-commercial use only without permission from Sand.ai.
+**Models keep their own licence.** What you make with the tool follows the licence of the model you put in. MAGI-2 and the smaller version of it follow the [MAGI Model Community License](licenses/MAGI-2-LICENSE): non-commercial use only without permission from Sand.ai. LingBot-Video is Apache 2.0.
 
 A few files here come from MAGI-2 projects or were made with MAGI-2, and follow its licence too. [NOTICE](NOTICE) lists them.
 

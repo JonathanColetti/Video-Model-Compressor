@@ -33,7 +33,7 @@ def test_too_large_cut_is_refused(project):
 
 
 def test_map_uses_only_test_prompts(project):
-    assert "chosen with 32 prompts and measured on 24 others" in project.map("lite")
+    assert "chosen with 36 prompts and measured on 27 others" in project.map("lite")
 
 
 def test_preview_and_score(project):
@@ -113,6 +113,24 @@ def test_cli_messages(tmp_path, capsys):
 def test_prompt_sets(name):
     prompts = load_prompts(name)
     assert len(prompts) == 56 and {p["use"] for p in prompts} == {"choose", "test"}
+
+
+def test_search_measures_every_type_of_video(project, capsys):
+    pytest.importorskip("optuna")
+    import json
+    project.search("all", drop=0.25, trials=2, batch=2)
+    result = json.loads((project.folder / "cuts" / "all_search.json").read_text())
+    types = {p["name"]: p["type"] for p in project.run["prompts"]}
+    for part in ("prompts", "final_prompts"):
+        assert sorted(types[n] for n in result[part]) == sorted(set(types.values()))
+    assert "Careful" not in capsys.readouterr().out
+    project.search("few", drop=0.25, trials=2, batch=2, prompts=8, final_prompts=0)
+    assert "no trial is measured on cars" in capsys.readouterr().out
+
+
+def test_standard_prompts_have_cars():
+    cars = [p for p in load_prompts("standard") if p["type"] == "cars"]
+    assert len(load_prompts("standard")) == 63 and sum(p["use"] == "choose" for p in cars) >= 2
 
 
 def test_every_speech_prompt_has_words_to_check():

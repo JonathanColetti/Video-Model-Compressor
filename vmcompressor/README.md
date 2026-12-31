@@ -16,7 +16,7 @@ pip install -e ".[search]"      # from the root of this repo; ffmpeg has to be i
 from vmcompressor import Project
 
 project = Project.create("work", model="magi2", nodes_dir="MAGI-2-ComfyUI", models_dir="models")
-project.record()                      # make 56 videos, record which experts they use
+project.record()                      # make 63 videos, record which experts they use
 project.cut("lite25", drop=0.25)      # remove the least used quarter
 
 print(project.map("lite25"))          # the risk for each type of video
@@ -71,8 +71,8 @@ It tries how the cut is spread over the layers (a free curve through 6 points) a
 | Option | Default | What it does |
 | --- | --- | --- |
 | `trials` | 100 | How many cuts to try. If it stops, run the same command again and it goes on. A higher number adds trials |
-| `prompts` | 8 | Prompts that every trial is measured on, from every type of video in turn |
-| `final_prompts` | 8 | Other prompts. The 7 best trials and the plain cut are measured again on these, and that decides. With many trials, some win by luck |
+| `prompts` | one of every type | Prompts that every trial is measured on. With fewer, the search cannot see damage to the types it leaves out, and it says which |
+| `final_prompts` | one of every type | Other prompts. The 7 best trials and the plain cut are measured again on these, and that decides. With many trials, some win by luck |
 | `algorithm` | `tpe` | `tpe` learns from every trial, `cmaes` moves a whole group of trials (for hundreds of trials), `random` is the baseline to beat |
 
 Twice the prompts take twice the time, unless you have more cards.
@@ -99,11 +99,13 @@ Project.create("work", model="magi2", prompts="my_prompts.json", ...)
 ]}
 ```
 
-`choose` prompts pick the experts. `test` prompts only measure the damage, so it is never measured on a prompt that was used to pick.
+`choose` prompts pick the experts. **Add the kinds of video you care about, each with its own `type`:** the tool removes what your prompts do not use, and the search measures one prompt of every type. `test` prompts only measure the damage, so it is never measured on a prompt that was used to pick.
 
 | Built in | What it is |
 | --- | --- |
-| `vbench` (default) | 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench) (Apache 2.0), 7 from each of 8 categories. `prompts/make_vbench.py` repeats the draw |
+| `standard` (default) | `vbench` and `cars` together: 63 prompts, 9 types of video |
+| `vbench` | 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench) (Apache 2.0), 7 from each of 8 categories. `prompts/make_vbench.py` repeats the draw |
+| `cars` | 7 prompts with street cars that we wrote, 4 to choose and 3 to test. The random draw from VBench has few cars, and a cut chosen without any broke them |
 | `stress` | 56 hard cases that we wrote: speech, singing, hands, crowds, signs. Report them apart from VBench |
 | `speech` | 48 random sentences, 40 of them to test, from the 720 [Harvard sentences](https://www.cs.columbia.edu/~hgs/audio/harvard.html), the standard list for speech tests. Said by 10 different people. For `score --sound` |
 

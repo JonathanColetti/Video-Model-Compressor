@@ -26,8 +26,10 @@ def _write(path: Path, data) -> None:
 
 
 def load_prompts(source: str | Path) -> list[dict]:
-    """``source``: "vbench", "stress", "speech" or the path of your own file."""
-    path = PROMPT_SETS / f"{source}.json" if str(source) in ("vbench", "stress", "speech") else Path(source)
+    """``source``: "standard" (vbench and cars), "vbench", "cars", "stress", "speech" or the path of your own file."""
+    if str(source) == "standard":
+        return load_prompts("vbench") + load_prompts("cars")
+    path = PROMPT_SETS / f"{source}.json" if str(source) in ("vbench", "cars", "stress", "speech") else Path(source)
     prompts = _read(path)["prompts"]
     names = [p["name"] for p in prompts]
     if len(set(names)) != len(names) or any(p["use"] not in ("choose", "test") or "/" in p["name"] for p in prompts):
@@ -51,7 +53,7 @@ class Project:
         self._model = None
 
     @classmethod
-    def create(cls, folder: str | Path, model: str, prompts: str | Path = "vbench", steps: int = 8, seed: int = 42, **options) -> "Project":
+    def create(cls, folder: str | Path, model: str, prompts: str | Path = "standard", steps: int = 8, seed: int = 42, **options) -> "Project":
         """Start a project, or open it again if everything is the same. ``options`` belong to the model, see models/."""
         run = {"model": model, "options": models.get(model).check(options), "seed": seed, "steps": steps, "prompts": load_prompts(prompts)}
         path = Path(folder) / "run.json"
@@ -88,9 +90,9 @@ class Project:
         self._save(name, keep, used, {})
         return keep
 
-    def search(self, name: str, drop: float, trials: int = 100, batch: int = 12, prompts: int = 8, final_prompts: int = 8, algorithm: str = "tpe", gpus: int = 1) -> torch.Tensor:
+    def search(self, name: str, drop: float, trials: int = 100, batch: int = 12, prompts: int | None = None, final_prompts: int | None = None, algorithm: str = "tpe", gpus: int = 1) -> torch.Tensor:
         """Search for the cut of this size that changes the model's output least. Only `choose` prompts are used, from every
-        type of video in turn. The best trials are measured again on ``final_prompts`` others, and that decides.
+        type of video in turn (None: one of every type). The best trials are measured again on ``final_prompts`` others, and that decides.
         The plain cut is trial 0, so a search cannot hide that it did not help. If it stops, the same call goes on."""
         from vmcompressor.search import search
 
@@ -101,8 +103,13 @@ class Project:
             if p["name"] in used:
                 by_type.setdefault(p["type"], []).append(p)
         turns = [group[i] for i in range(max(map(len, by_type.values()), default=0)) for group in by_type.values() if i < len(group)]
+        prompts = len(by_type) if prompts is None else prompts
+        final_prompts = len(by_type) if final_prompts is None else final_prompts
         if not turns or prompts < 1 or final_prompts < 0:
             raise ValueError("The search needs recorded `choose` prompts")
+        unseen = [kind for kind in by_type if kind not in {p["type"] for p in turns[:prompts]}]
+        if unseen:
+            print(f"Careful: no trial is measured on {', '.join(unseen)}, so the search cannot see damage there. Use at least {len(by_type)} prompts.", flush=True)
         path = self._cut_path(name, "_search.json")
         cards = self._cards(gpus, len(turns[:prompts]))
         try:

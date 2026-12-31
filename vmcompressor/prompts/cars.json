@@ -1,0 +1,47 @@
+{
+ "about": "Street cars, written by us. The random draw from VBench has few, and a cut that nobody checked on cars broke them.",
+ "prompts": [
+  {
+   "name": "cars_choose_1",
+   "type": "cars",
+   "use": "choose",
+   "text": "A red sports car drives along a coastal road in the afternoon sun, seen from the side, its windows and polished doors reflecting the sea."
+  },
+  {
+   "name": "cars_choose_2",
+   "type": "cars",
+   "use": "choose",
+   "text": "Yellow taxis and delivery vans wait in heavy city traffic in the rain, their headlights shining on the wet road, seen from the pavement."
+  },
+  {
+   "name": "cars_choose_3",
+   "type": "cars",
+   "use": "choose",
+   "text": "A white family car parks in front of a brick house in a quiet suburb, a woman opens the driver's door and steps out, morning light."
+  },
+  {
+   "name": "cars_choose_4",
+   "type": "cars",
+   "use": "choose",
+   "text": "A dusty pickup truck and an old blue sedan drive one after the other down a desert highway, the camera follows them from behind."
+  },
+  {
+   "name": "cars_test_1",
+   "type": "cars",
+   "use": "test",
+   "text": "A silver sedan drives slowly through a sunny city street lined with shops, the camera moves alongside it and shows its windows, doors and wheels."
+  },
+  {
+   "name": "cars_test_2",
+   "type": "cars",
+   "use": "test",
+   "text": "A black car turns at a busy crossing in the evening while people wait on the pavement, street lights reflect on its windscreen."
+  },
+  {
+   "name": "cars_test_3",
+   "type": "cars",
+   "use": "test",
+   "text": "A green vintage convertible is parked beside a cafe, the camera moves slowly around it, showing its headlights, mirrors and seats."
+  }
+ ]
+}
