@@ -48,6 +48,10 @@ Most of that saving comes from QTIP, a compression method that stores each numbe
 
 ## Results
 
+[![A hand lifts a slice of pizza: 113 GB on the left, 87 GB on the right](assets/pizza.webp)](assets/pizza.mp4)
+
+*Same prompt and seed. Left: MAGI-2 with QTIP compression, 113 GB. Right: the same with our cut on top, 87 GB.*
+
 We tested on 24 random prompts it had never seen. **23 of 24 still look good to us.**
 
 | Compared with the 113 GB version | Simple cut | **Our new cut** |
