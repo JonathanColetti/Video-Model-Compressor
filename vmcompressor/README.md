@@ -103,11 +103,14 @@ Project.create("work", model="magi2", prompts="my_prompts.json", ...)
 
 | Built in | What it is |
 | --- | --- |
-| `standard` (default) | `vbench` and `cars` together: 63 prompts, 9 types of video |
+| `standard` (default) | `vbench`, `cars`, `motion` and 12 spoken sentences together: 86 prompts, calm and moving scenes |
 | `vbench` | 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench) (Apache 2.0), 7 from each of 8 categories. `prompts/make_vbench.py` repeats the draw |
 | `cars` | 7 prompts with street cars that we wrote, 4 to choose and 3 to test. The random draw from VBench has few cars, and a cut chosen without any broke them |
+| `motion` | 11 prompts with fast movement that we wrote, 8 to choose and 3 to test: sport, animals, dance, crowds, a fast camera. VBench's categories are mostly calm scenes |
+| `benchmark` | 84 of the 946 VBench prompts, a fixed random draw. 48 have movement, the others cover VBench's other types. Only to test |
+| `vbench_full` | All 946 VBench prompts. Only to test, and it takes days on one card |
 | `stress` | 56 hard cases that we wrote: speech, singing, hands, crowds, signs. Report them apart from VBench |
-| `speech` | 48 random sentences, 40 of them to test, from the 720 [Harvard sentences](https://www.cs.columbia.edu/~hgs/audio/harvard.html), the standard list for speech tests. Said by 10 different people. For `score --sound` |
+| `speech` | 72 random sentences, 40 of them to test, from the 720 [Harvard sentences](https://www.cs.columbia.edu/~hgs/audio/harvard.html), the standard list for speech tests. Said by 10 different people. For `score --sound` |
 
 This is a sample of VBench prompts, **not a VBench score**.
 

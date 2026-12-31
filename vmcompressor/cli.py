@@ -33,7 +33,8 @@ def parser() -> argparse.ArgumentParser:
     p = command("record", "make the videos with the full model and record its experts", named=False)
     p.add_argument("--model", choices=list(models.MODELS), required=True)
     p.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="setting of the model")
-    p.add_argument("--prompts", default="standard", help="standard (default: vbench, cars and some speech), vbench, cars, stress, speech, or your own file")
+    p.add_argument("--prompts", default="standard", help="standard (default: vbench, cars, motion and some speech), vbench, cars, motion, stress, speech, benchmark (84 VBench prompts), "
+                   "vbench_full (all 946), or your own file")
     p.add_argument("--steps", type=int, default=8)
     p.add_argument("--seed", type=int, default=42)
     p = command("cut", "remove the least used experts")

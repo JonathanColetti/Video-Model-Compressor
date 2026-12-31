@@ -10,6 +10,7 @@ from vmcompressor import experts, models, score
 from vmcompressor.parallel import Cards, OneCard
 
 PROMPT_SETS = Path(__file__).resolve().parent / "prompts"
+BUILT_IN = ("vbench", "cars", "motion", "stress", "speech", "benchmark", "vbench_full")
 SPOKEN = 4  # spoken sentences for every prompt of another type in a search: one sentence alone says little
 
 
@@ -27,12 +28,12 @@ def _write(path: Path, data) -> None:
 
 
 def load_prompts(source: str | Path) -> list[dict]:
-    """``source``: "standard" (vbench, cars and some of the speech), "vbench", "cars", "stress", "speech" or the path of your own file."""
+    """``source``: "standard" (vbench, cars, motion and some of the speech), one of ``BUILT_IN`` or the path of your own file."""
     if str(source) == "standard":
         speech = load_prompts("speech")
         some = [p for use, n in (("choose", 8), ("test", 4)) for p in [p for p in speech if p["use"] == use][:n]]
-        return load_prompts("vbench") + load_prompts("cars") + some
-    path = PROMPT_SETS / f"{source}.json" if str(source) in ("vbench", "cars", "stress", "speech") else Path(source)
+        return load_prompts("vbench") + load_prompts("cars") + load_prompts("motion") + some
+    path = PROMPT_SETS / f"{source}.json" if str(source) in BUILT_IN else Path(source)
     prompts = _read(path)["prompts"]
     names = [p["name"] for p in prompts]
     if len(set(names)) != len(names) or any(p["use"] not in ("choose", "test") or "/" in p["name"] for p in prompts):

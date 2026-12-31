@@ -33,7 +33,7 @@ def test_too_large_cut_is_refused(project):
 
 
 def test_map_uses_only_test_prompts(project):
-    assert "chosen with 44 prompts and measured on 31 others" in project.map("lite")
+    assert "chosen with 52 prompts and measured on 34 others" in project.map("lite")
 
 
 def test_preview_and_score(project):
@@ -125,12 +125,20 @@ def test_search_measures_every_type_of_video(project, capsys):
         assert sorted(types[n] for n in result[part]) == sorted([*set(types.values()), *["speech"] * 3])
     assert "Careful" not in capsys.readouterr().out
     project.search("few", drop=0.25, trials=2, batch=2, prompts=8, final_prompts=0)
-    assert "no trial is measured on cars, speech" in capsys.readouterr().out
+    assert "no trial is measured on cars, motion, speech" in capsys.readouterr().out
 
 
-def test_standard_prompts_have_cars():
-    cars = [p for p in load_prompts("standard") if p["type"] == "cars"]
-    assert len(load_prompts("standard")) == 75 and sum(p["use"] == "choose" for p in cars) >= 2
+def test_standard_prompts_mix_calm_and_moving_scenes():
+    prompts = load_prompts("standard")
+    assert len(prompts) == 86
+    for kind in ("cars", "motion", "scenery", "human", "speech"):
+        assert {p["use"] for p in prompts if p["type"] == kind} == {"choose", "test"}
+
+
+def test_benchmark_is_a_part_of_vbench():
+    full, short = ({p["name"]: p for p in load_prompts(s)} for s in ("vbench_full", "benchmark"))
+    assert len(full) == 946 and len(short) == 84 and all(full[n]["text"] == p["text"] for n, p in short.items())
+    assert sum(p["type"] in ("motion", "action") for p in short.values()) == 48
 
 
 def test_every_speech_prompt_has_words_to_check():
