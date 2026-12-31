@@ -10,7 +10,7 @@ MoE (mixture of experts) models are built from thousands of small networks calle
 
 MAGI-2 is an AI model that turns text into video with sound. The original is far too big for a home PC, so we made it **91% smaller**.
 
-Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to see, and you get a 5 second video in about 5 to 7 minutes.
+Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to see, and you get a 5 second video in about 5 to 8 minutes, at 640×352.
 
 [Try it in ComfyUI](#run-it-in-comfyui) · [See the results](#results) · [Watch the video](assets/fisherman.mp4)
 
@@ -101,11 +101,11 @@ git clone https://github.com/JonathanColetti/Video-Model-Compressor
 python Video-Model-Compressor/setup_magi2_lite.py
 ```
 
-On Windows you can double-click `setup_magi2_lite.bat` instead of the second line.
+On Windows you can double-click `setup_magi2_lite.bat` instead of the second line. We tested the install on Linux, but not on Windows yet: if something goes wrong, please open an [issue](https://github.com/JonathanColetti/Video-Model-Compressor/issues).
 
 Then restart ComfyUI, open `Workflow > Browse Templates > Video-Model-Compressor > magi2_lite25_t2v_8step` and press **Run**.
 
-You need an NVIDIA card with 8 GB, 32 GB of RAM and 115 GB free on a fast SSD. The script downloads about 135 GB once, and asks first. If it stops, run it again: it goes on where it was.
+You need an NVIDIA card with 8 GB, 32 GB of RAM and 115 GB free on a fast SSD. The script downloads about 109 GB once, and asks first. If it stops, run it again: it goes on where it was. The model itself is on [Hugging Face](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo), for non-commercial use only.
 
 | If | Then |
 | --- | --- |

@@ -1,4 +1,4 @@
-"""Download what the smaller MAGI-2 needs besides the model itself: text encoder, decoders and turbo LoRA (about 22 GB).
+"""Download the smaller MAGI-2 (87 GB) and what it needs: text encoder, decoders and turbo LoRA (about 22 GB).
 
     python scripts/download_turbo.py path/to/ComfyUI/models
 
@@ -7,7 +7,9 @@
 import sys
 from pathlib import Path
 
+OURS = "JonathanColetti/MAGI-2-ComfyUI-Turbo"
 ALISSONERDX = "Alissonerdx/MAGI-2-ComfyUI"
+TESTED = {ALISSONERDX: "8a499cda63c003a782c48287292cad1f065aaeda"}  # so that a renamed file there does not break the install
 PARTS = [  # what it is, repo on Hugging Face, files, folder inside models
     ("Text encoder, 18 GB", ALISSONERDX, ["qwen3.5_27b_w4a8_int.safetensors"], "text_encoders"),
     ("Tokenizer", "Qwen/Qwen3.5-27B", ["*.json", "*.txt", "*.jinja"], "text_encoders/Qwen3.5-27B"),
@@ -18,18 +20,23 @@ PARTS = [  # what it is, repo on Hugging Face, files, folder inside models
     ("Preview decoder", "lightx2v/Autoencoders", ["lighttaew2_2_v2.safetensors"], "vae_approx"),
     ("Turbo LoRA, 0.1 GB", ALISSONERDX, ["loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors"], "."),
 ]
+MODEL = ("The smaller MAGI-2, 87 GB", OURS, ["diffusion_models/magi2_lite25/*"], ".")
 
 
 def main() -> None:
-    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
+    args = [a for a in sys.argv[1:] if a != "--no-model"]
+    if len(args) != 1 or args[0].startswith("-"):
         raise SystemExit(__doc__)
     sys.modules["brotli"] = None  # an old brotli package breaks the download of small text files; without it all is well
     from huggingface_hub import snapshot_download
 
-    models = Path(sys.argv[1]).expanduser().resolve()
-    for i, (what, repo, files, folder) in enumerate(PARTS, 1):
-        print(f"[{i}/{len(PARTS)}] {what}", flush=True)
-        snapshot_download(repo, allow_patterns=files, ignore_patterns=["*.index.json"], local_dir=models / folder)
+    models = Path(args[0]).expanduser().resolve()
+    parts = PARTS + [MODEL] * ("--no-model" not in sys.argv)
+    for i, part in enumerate(parts, 1):
+        what, repo, files, folder = part
+        print(f"[{i}/{len(parts)}] {what}", flush=True)
+        ignore = None if part is MODEL else ["*.index.json"]
+        snapshot_download(repo, revision=TESTED.get(repo), allow_patterns=files, ignore_patterns=ignore, local_dir=models / folder)
 
 
 if __name__ == "__main__":

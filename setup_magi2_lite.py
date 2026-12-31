@@ -19,11 +19,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 NODES = "https://github.com/alisson-anjos/MAGI-2-ComfyUI"
-REPO, FOLDER = "Alissonerdx/MAGI-2-ComfyUI", "qtip_15_mix_sharded"
-NAME = "magi2_lite25"
+NAME, ORIGINAL = "magi2_lite25", "qtip_15_mix_sharded"
 RECIPE = HERE / "vmcompressor" / "recipes" / f"{NAME}.pt"
 WORKFLOW = "magi2_lite25_t2v_8step"
-MODEL_GB, SUPPORT_GB, PIECE_GB = 87, 22, 4
+MODEL_GB, SUPPORT_GB = 87, 22
 
 
 def stop(text: str) -> None:
@@ -84,36 +83,15 @@ def install_nodes(comfy: Path) -> None:
         shutil.copy2(HERE / "__init__.py", ours)
 
 
-def build_model(models: Path) -> None:
-    """Download the original in pieces, leave out the experts of the recipe, and delete each piece."""
-    out = models / "diffusion_models" / NAME
-    if (out / "model.safetensors.index.json").is_file():
-        print("The smaller model is there already.")
-        return
+def build_model(original: Path, out: Path) -> None:
+    """Make the smaller model from the original on this disk, which saves a download of 87 GB. The original is not changed."""
     import torch
-    from huggingface_hub import hf_hub_download
 
     from vmcompressor.models.magi2 import Magi2
 
     keep = torch.load(RECIPE, weights_only=True)
     note = {"modified_with": "Video Model Compressor", "modification": f"{1 - float(keep.double().mean()):.1%} of the experts removed, other weights unchanged"}
-    whole = models / "diffusion_models" / FOLDER
-    if (whole / "model.safetensors.index.json").is_file():
-        print("Using the original that you already have. It is not changed.")
-        Magi2.export({"checkpoint": str(whole), "models_dir": ""}, keep, out, note)
-        return
-    pieces = models / "diffusion_models" / f".{NAME}_download"
-
-    def fetch(name: str) -> Path:
-        return Path(hf_hub_download(REPO, f"{FOLDER}/{name}", local_dir=pieces))
-
-    source = pieces / FOLDER
-    source.mkdir(parents=True, exist_ok=True)
-    for name in ("model.safetensors.index.json", "LICENSE", "NOTICE"):  # not with huggingface_hub: an old brotli package breaks it for text files
-        with urllib.request.urlopen(f"https://huggingface.co/{REPO}/resolve/main/{FOLDER}/{name}", timeout=60) as r:
-            (source / name).write_bytes(r.read())
-    Magi2.export({"checkpoint": str(source), "models_dir": ""}, keep, out, note, fetch=fetch)
-    shutil.rmtree(pieces)
+    Magi2.export({"checkpoint": str(original), "models_dir": ""}, keep, out, note)
 
 
 def main() -> None:
@@ -134,24 +112,30 @@ def main() -> None:
     models.mkdir(parents=True, exist_ok=True)
     have = sum(f.stat().st_size for f in out.glob("*.safetensors")) / 1e9 if out.is_dir() else 0
     has_text = (models / "text_encoders" / "qwen3.5_27b_w4a8_int.safetensors").is_file()
-    need = max(0, MODEL_GB + PIECE_GB - have) * (not (out / "model.safetensors.index.json").is_file()) + SUPPORT_GB * (not has_text)
+    need = max(0, MODEL_GB - round(have)) + SUPPORT_GB * (not has_text)
     free = shutil.disk_usage(models).free / 1e9
     print(f"ComfyUI: {comfy}\nPython:  {python}\nModels:  {models}\nDisk:    about {need:.0f} GB needed, {free:.0f} GB free")
     if free < need:
         stop(f"Not enough space. Free {need - free:.0f} GB, or use another disk:\n  python setup_magi2_lite.py --models /path/on/another/disk")
-    if need and not a.yes and input("The download can be larger than that, up to 135 GB. Start? [Y/n] ").strip().lower() not in ("", "y", "yes"):
+    if need and not a.yes and input(f"Download up to {need:.0f} GB. Start? [Y/n] ").strip().lower() not in ("", "y", "yes"):
         stop("Nothing was changed.")
 
     print("\n[1/3] Nodes", flush=True)
     install_nodes(comfy)
-    print("\n[2/3] Text encoder, decoders and turbo LoRA", flush=True)
-    subprocess.run([sys.executable, str(HERE / "scripts" / "download_turbo.py"), str(models)], check=True)
+    print("\n[2/3] Model, text encoder, decoders and turbo LoRA", flush=True)
+    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+    original = models / "diffusion_models" / ORIGINAL
+    build = (original / "model.safetensors.index.json").is_file()
+    command = [sys.executable, str(HERE / "scripts" / "download_turbo.py"), str(models), *(["--no-model"] if build else [])]
+    if subprocess.run(command).returncode:
+        stop("The download broke off, see above. Run the same command again: it goes on where it was.")
+    print("\n[3/3] Last checks", flush=True)
     if a.models:
         tell_comfy(comfy, models)
-    print("\n[3/3] The smaller model", flush=True)
-    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
-    sys.path.insert(0, str(HERE))
-    build_model(models)
+    if build and not (out / "model.safetensors.index.json").is_file():
+        print("Making the smaller model from the original that you already have. The original is not changed.", flush=True)
+        sys.path.insert(0, str(HERE))
+        build_model(original, out)
     where = "Workflow > Browse Templates > " + (HERE.name if HERE.parent == comfy / "custom_nodes" else "Video-Model-Compressor")
     print(f"\nREADY. Two steps left:\n  1. Restart ComfyUI.\n  2. Open {WORKFLOW} in {where}, and press Run.")
 
