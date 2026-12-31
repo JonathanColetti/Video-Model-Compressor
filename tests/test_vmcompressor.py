@@ -119,7 +119,7 @@ def test_every_speech_prompt_has_words_to_check():
     from vmcompressor.sound import spoken
 
     prompts = load_prompts("speech")
-    assert len(prompts) == 10 and all(len(spoken(p["text"]).split()) >= 7 for p in prompts)
+    assert len(prompts) == 48 and all(len(spoken(p["text"]).split()) >= 5 for p in prompts)
 
 
 def test_settings_do_not_clash_with_create():

@@ -125,7 +125,7 @@ The tiles only showed up when strong compression and the turbo LoRA came togethe
 
 **Not proven yet:** six seeds is a small test, and 2 of 6 against 0 of 6 can be luck. The three versions also draw different buildings, and some have fewer small windows. We judged by eye, from one frame per video.
 
-**Still open:** the rainbow itself did not come back in this test. Removing fewer experts from the later layers may help, but we have not tested it. In 9 more videos with 25% removed over all layers, the rainbow did not come back.
+**Still open:** the rainbow itself did not come back in this test. Our new cut (below) takes fewer experts from the later layers. With it we made the same six seeds again: no rainbow, and tiles in 2 of 6. They are the same two seeds that had tiles with nothing removed. In 9 more videos with 25% removed over all layers, the rainbow did not come back.
 
 To find such videos without watching everything, we measure fine colour patterns. The broken video scored 0.73. The original scored 0.40, and the clean run on the other card 0.40. It has a blind spot: it missed both mosaics, because they have little colour. We found them by looking.
 
