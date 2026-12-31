@@ -20,9 +20,9 @@ MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video,
 
 ![Record how much each expert is used, rank them, remove 25%, check on new prompts, and export the smaller model](blog/images/architecture.svg)
 
-1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more, plus a few of ours with street cars. The tool records how much every expert is used.
+1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more, plus street cars. The tool records how much every expert is used.
 2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.
-3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer. It checks every try on each type of video.
+3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer. The tool now checks every try on each type of video. We added that, and the car prompts, after making this MAGI-2 cut.
 4. **Check.** It makes videos from new prompts, before and after, and lists which kinds of video are most at risk.
 
 The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. For MAGI-2 it takes many experts from the early layers and few from the later ones:
@@ -147,7 +147,7 @@ pip install -e ".[search]"
 from vmcompressor import Project
 
 project = Project.create("work", model="magi2", nodes_dir="MAGI-2-ComfyUI", models_dir="models")
-project.record()                      # make 56 videos, record which experts they use
+project.record()                      # make 63 videos, record which experts they use
 project.search("lite25", drop=0.25)   # find the 25% that is missed least
 print(project.map("lite25"))          # what is at risk, for each type of video
 project.preview("lite25")             # the test videos without those experts
