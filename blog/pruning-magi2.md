@@ -109,7 +109,21 @@ Then we looked at the QTIP-compressed version again, with nothing removed. In 2 
 
 So removing experts may not be the root cause. Our best explanation now: a glass building with hundreds of small windows is a weak spot of this compressed model, and removing experts sometimes turns it into a rainbow.
 
-**Open:** we do not know if the weak spot comes from the compression, the fast LoRA or MAGI-2 itself. Removing fewer experts from the later layers may help, but we have not tested it. In 9 more videos with 25% removed over all layers, the rainbow did not come back.
+So we made the same office video again with nothing removed, in three ways and with six seeds each, on the same type of card:
+
+| Version | Steps | Buildings turned into tiles |
+| --- | --- | --- |
+| QTIP 1.5-bit with the turbo LoRA | 8 | 2 of 6 |
+| 4-bit with the turbo LoRA | 8 | 0 of 6 |
+| QTIP 1.5-bit without the turbo LoRA | 16 | 0 of 6 |
+
+![Two seeds, three ways, nothing removed. Only the QTIP version with the turbo LoRA has tiles.](images/tiles_three_ways.jpg)
+
+The tiles only showed up when strong compression and the turbo LoRA came together. And they were there with all experts in place, so our cut did not cause them.
+
+**Not proven yet:** six seeds is a small test, and 2 of 6 against 0 of 6 can be luck. The three versions also draw different buildings, and some have fewer small windows. We judged by eye, from one frame per video.
+
+**Still open:** the rainbow itself did not come back in this test. Removing fewer experts from the later layers may help, but we have not tested it. In 9 more videos with 25% removed over all layers, the rainbow did not come back.
 
 To find such videos without watching everything, we measure fine colour patterns. The broken video scored 0.73. The original scored 0.40, and the clean run on the other card 0.40. It has a blind spot: it missed both mosaics, because they have little colour. We found them by looking.
 

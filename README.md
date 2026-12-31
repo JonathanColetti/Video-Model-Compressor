@@ -157,7 +157,7 @@ Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `s
 **Better cuts**
 - [ ] A longer automatic search
 - [x] Cuts for one kind of video, for example only people: [we measured it, and it barely helps](blog/pruning-magi2.md#cuts-for-one-kind-of-video)
-- [ ] Find the cause of the rainbow and tile patterns. Next test: the same videos with the 4-bit version, and without the turbo LoRA
+- [ ] Find the cause of the rainbow and tile patterns. [First lead](blog/pruning-magi2.md#the-rainbow): the tiles need strong compression and the turbo LoRA together. Next: more seeds
 
 **Tests**
 - [ ] Full VBench scores
@@ -173,7 +173,7 @@ To run the tests you do not need a graphics card: `pip install -e ".[test]"`, th
 ## Limits
 
 - It does not make a 4 GB card work. Card memory stays about the same.
-- Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version, with all its experts, has a milder form of this.
+- Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version has the tiles too, with all its experts. [In our test](blog/pruning-magi2.md#the-rainbow) they only appeared with the turbo LoRA.
 - Sound: on 24 unseen prompts it stays close to the version before our cut (0.96 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). Speech is still being tested.
 
 ## Cite
