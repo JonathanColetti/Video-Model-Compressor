@@ -18,7 +18,7 @@ It runs on a gaming PC with an **8 GB graphics card, 32 GB of RAM and 115 GB fre
 
 **You pick the prompts, and the tool protects the experts they need.** Start from the built-in mix and add the kinds of video you care about.
 
-An example: our first MAGI-2 cut made speech worse. We added spoken sentences to the search, and wrong words fell from 59 to 29 out of 321, at the same size. With all experts it is 21. That cut is tested but not published yet.
+An example: our first MAGI-2 cut made speech worse. We added spoken sentences to the search, and wrong words fell from 59 to 29 out of 321, at the same size. With all experts it is 21.
 
 Keep the general mix and add yours to it. A cut chosen with only one kind of video [did not do better](blog/pruning-magi2.md#cuts-for-one-kind-of-video). How to do it: [your own prompts](vmcompressor/README.md#your-own-prompts).
 
@@ -30,16 +30,16 @@ MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video,
 
 1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more, plus street cars, fast movement and spoken sentences. The tool records how much every expert is used.
 2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.
-3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer.
+3. **Remove.** 25% of the experts go: 36,880. An automatic search decides how many to take from each layer.
 4. **Check.** It makes videos from new prompts, before and after, and lists which kinds of video are most at risk.
 
-The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. For MAGI-2 it takes many experts from the early layers and few from the later ones:
+The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. For MAGI-2 it takes most from the middle and the last layers, and least from the layers in between:
 
-![59% of the experts go in the first layer, 13% to 22% in the later ones](blog/images/cut_per_layer.svg)
+![From 7% to 43% of the experts go, depending on the layer](blog/images/cut_per_layer_2.svg)
 
 Removing experts by how much they are used is a known idea for text models, for example [REAP](https://arxiv.org/abs/2510.13999). This tool brings it to video with sound, and shows what breaks.
 
-This is one real group. The brighter an expert, the more it is used:
+This is one real group, from our first cut. The brighter an expert, the more it is used:
 
 ![193 of 256 experts stay. The 63 least used are removed.](blog/images/expert_group.svg)
 
@@ -62,18 +62,18 @@ Most of that saving comes from QTIP, a compression method that stores each numbe
 
 We tested on 24 random prompts it had never seen. **23 of 24 still look good to us.**
 
-| Compared with the 113 GB version | Simple cut | **Our new cut** |
+| Compared with the 113 GB version | Simple cut | **Our cut** |
 | --- | ---: | ---: |
-| Change in the model's output (lower is better) | 0.058 | **0.042 (27% less)** |
+| Change in the model's output (lower is better) | 0.058 | **0.044 (25% less)** |
 | Smaller change, out of 24 prompts | 0 | **24** |
-| Picture closer to the 113 GB version, out of 24 | 8 | **16** |
-| Same sound (CLAP, 1.00 is the same) | 0.96 | **0.98** |
+| Picture closer to the 113 GB version, out of 24 | 9 | **15** |
+| Same sound (CLAP, 1.00 is the same) | 0.96 | **0.97** |
 
-**Speech gets worse.** In 24 standard sentences, 14 of 190 words were wrong before our cut and 42 of 190 after it. Of the 24 clips, 13 were still word-perfect, against 19 before. For videos where people talk, the larger 113 GB version is better.
+**Speech gets slightly worse.** In 40 standard sentences, 21 of 321 words were wrong before our cut and 29 after it. Of the 40 clips, 24 are word-perfect, against 30 before. Our first cut got 59 words wrong, so we added spoken sentences to the prompts that choose the experts. For videos where people talk, the larger 113 GB version is better.
 
-Both cuts remove 25% of the experts. The simple cut takes the same share from every layer. The new one comes from an automatic search with 60 tries.
+Both cuts remove 25% of the experts. The simple cut takes the same share from every layer. Ours comes from an automatic search: 144 tries, then 48 more with spoken sentences.
 
-![On all 24 unseen prompts the new cut changes the output less](blog/images/fair_test.svg)
+![On all 24 unseen prompts our cut changes the output less than the simple cut](blog/images/fair_test_2.svg)
 
 [![Before and after: peacock, neon building, pizza, violin lesson](assets/before_after.webp)](assets/before_after.mp4)
 
@@ -92,11 +92,11 @@ This is the one that went wrong. The charts on the screen turned into blocks of 
 <details>
 <summary>How we tested</summary>
 
-- The prompts are a random draw from [VBench](https://github.com/Vchitect/VBench), one try each. 32 other prompts picked the experts. It is not an official VBench score.
+- The prompts are a random draw from [VBench](https://github.com/Vchitect/VBench), one try each. 56 other prompts picked the experts: 32 from VBench and 24 spoken sentences. It is not an official VBench score.
 - We judged by eye, from five frames of each video. Small details often change.
-- The search used 4 of the 32 prompts, and none of the 24.
+- The search measured its tries on 24 of these prompts, 8 of them spoken, and on none of the 24 test prompts.
 - "Change in the output" is how far the model's prediction moves when the experts are gone, averaged over two steps.
-- The sound stays close too. CLAP, a model that compares sounds, gives 0.98 on average between before and after. Two different prompts get 0.58, and 1.00 is the same sound.
+- The sound stays close too. CLAP, a model that compares sounds, gives 0.97 on average between before and after. Two different prompts get 0.58, and 1.00 is the same sound.
 
 </details>
 
@@ -127,7 +127,7 @@ This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP vers
 
 | RTX 3070, 8 GB, 5 seconds of video, 6 steps | QTIP compressed | QTIP + our cut | Change |
 | --- | ---: | ---: | ---: |
-| Model size | 113.1 GB | 87.0 GB | **−23%** |
+| Model size | 113.1 GB | 87.3 GB | **−23%** |
 | Read from the SSD | 633 GB | 482 GB | **−24%** |
 | Time, 640×352 (two runs each) | 336 s | 290 s | **−14%** |
 | Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
@@ -137,7 +137,7 @@ This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP vers
 <summary>How we made the fisherman at the top</summary>
 
 - **Left:** WaveSpeed, a paid service, 1080p, made smaller here. We do not know which weights it runs.
-- **Right:** our 87 GB model on an RTX 5060 with 8 GB, 896×512, 8 steps, 17.5 minutes.
+- **Right:** our 87 GB model, with our first cut, on an RTX 5060 with 8 GB, 896×512, 8 steps, 17.5 minutes.
 - We gave ours the first frame of the left video, so both start the same. From there our model makes the video by itself.
 - The left prompt also says "and gulls". We left those words out on the right, because our model drew large birds across the sky.
 - We picked this one from several tries, so it shows the model at its best. The 24 tests above are the fair ones.
@@ -189,15 +189,15 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 - [ ] Support other formats, such as W4A8 (4-bit)
 
 **Better cuts**
-- [x] A longer automatic search: 60 tries, [27% less change than the simple cut](#results)
+- [x] A longer automatic search: 60 tries, [less change than the simple cut](#results)
 - [ ] Find the cause of the rainbow and tile patterns. [First lead](blog/pruning-magi2.md#the-rainbow): the tiles need strong compression and the turbo LoRA together. Next: more seeds
 - [x] Search with a free curve over the layers, more prompts and three algorithms (TPE, CMA-ES, random)
 - [ ] Run it on MAGI-2 with hundreds of tries, and compare the algorithms
-- [ ] Fix speech: score every try on spoken sentences too
+- [x] Better speech: spoken sentences help to choose the experts, and [half as many words are wrong](#results)
 - [ ] Measure every layer by itself, then share out the cut
 
 **Tests**
-- [x] Speech on 24 random sentences instead of 10
+- [x] Speech on 40 random sentences instead of 10
 - [x] Sound and speech checks inside the tool: `vmcompressor score --sound`
 - [ ] Speech checks for languages without spaces between words, such as Chinese
 - [ ] The Windows installer on a real PC
@@ -222,7 +222,7 @@ To run the tests you do not need a graphics card: `pip install -e ".[test]"`, th
 
 - It does not make a 4 GB card work. Card memory stays about the same.
 - Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version has the tiles too, with all its experts. [In our test](blog/pruning-magi2.md#the-rainbow) they only appeared with the turbo LoRA.
-- Sound: on 24 unseen prompts it stays close to the version before our cut (0.98 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). **Speech gets worse**: more words are wrong or missing, see [Results](#results).
+- Sound: on 24 unseen prompts it stays close to the version before our cut (0.97 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). **Speech gets slightly worse**: a few more words are wrong or missing, see [Results](#results).
 
 ## Cite
 

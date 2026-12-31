@@ -152,7 +152,7 @@ The search only saw 4 prompts, so its own score could be too good. The fair test
 
 ![On all 24 unseen prompts the new cut changes the output less](images/fair_test.svg)
 
-**Why not 1,000 tries?** This search had only two settings for the layers, and it saw 4 prompts. With many more tries it would mostly learn those 4 prompts by heart. So the tool now has a freer curve over the layers, prompts from every kind of video, and a last round on prompts the search did not see. We have not run that version on MAGI-2 yet.
+**Why not 1,000 tries?** This search had only two settings for the layers, and it saw 4 prompts. With many more tries it would mostly learn those 4 prompts by heart. So the tool now has a freer curve over the layers, prompts from every kind of video, and a last round on prompts the search did not see. That version made the cut that we publish now, see [mistake 4](#mistake-4-we-never-asked-about-speech).
 
 ## Mistake 3: use is not the same as damage
 
@@ -161,6 +161,24 @@ Our risk map counts how much work the removed experts did. By that number the ne
 The reason is where the work is. In the first of these layers the new cut removes experts that did about a third of the picture work, and the video hardly minds.
 
 **What we changed:** the guide now says to compare two cuts by how far the output moves, and to use the map only to see which kinds of video are at risk.
+
+## Mistake 4: we never asked about speech
+
+The search only saw videos without speech. When we tested 24 spoken sentences, the new cut had 42 of 190 words wrong, against 14 before.
+
+**What we changed:** 24 spoken sentences now help to choose the experts, next to the 32 VBench prompts, and the tool scores talking clips by their sound. Then we tested on 40 other sentences. Whisper wrote down what it heard:
+
+| Wrong words | All experts | First cut | With spoken sentences |
+| --- | ---: | ---: | ---: |
+| 24 sentences, 190 words | 14 | 42 | **18** |
+| 16 more, 131 words | 7 | 17 | **11** |
+| All 40, 321 words | 21 | 59 | **29** |
+
+So speech is still slightly worse than with all experts. In the 16 extra sentences, most of the gain comes from one clip that the first cut turned into gibberish.
+
+It is not free either. On the 24 prompts without speech the output now changes by 0.044, against 0.043 with the first cut measured in the same run, and the new cut is worse on 17 of 24. By eye we saw no new damage. We think the trade is worth it, and this is the version that we publish.
+
+![From 7% to 43% of the experts go, depending on the layer](images/cut_per_layer_2.svg)
 
 ## Cuts for one kind of video
 
@@ -185,13 +203,13 @@ These are router numbers, not finished videos, and they all use the simple cut. 
 
 It is easy to choose prompts that make you look good. So the main test uses 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench), a common benchmark for video models. The script that draws them is in the repo. It is a sample and not an official VBench score.
 
-32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became blocks of colour. The new cut did not fix that one. [All 24 are here](../assets/vbench_all_24.mp4).
+32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became blocks of colour. The searched cuts did not fix that one. [All 24 are here](../assets/vbench_all_24.mp4).
 
 ## What this does not show yet
 
-- **The small file is real, but young.** The whole model without a quarter of its experts is 87.0 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.
+- **The small file is real, but young.** The whole model without a quarter of its experts is 87 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.
 - **It will not make a 4 GB card work.** Each token still uses 8 experts, so card memory stays about the same. The gain should be in the download, the SSD and the RAM.
-- **Speech gets worse.** Our first test had 10 Harvard sentences and showed no change: 18 of 81 words wrong before our cut and 18 of 81 after it. That test was too small. With 24 other sentences, 14 of 190 words were wrong before and 42 of 190 after. Whisper wrote down what it heard, one try each. The search never scored speech, so it could not see this. Other sound: on 24 unseen prompts, CLAP gives 0.98 similarity between before and after our cut. 1.00 is the same sound, and unrelated prompts get 0.58.
+- **Speech is slightly worse.** 29 of 321 words are wrong, against 21 with all experts. See [mistake 4](#mistake-4-we-never-asked-about-speech). Other sound: on 24 unseen prompts, CLAP gives 0.97 similarity between before and after our cut. 1.00 is the same sound, and unrelated prompts get 0.57.
 
 We have not timed the 964 GB original, so all speeds are against the QTIP-compressed version.
 
