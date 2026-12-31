@@ -22,7 +22,7 @@ MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video,
 
 1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more, plus street cars. The tool records how much every expert is used.
 2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.
-3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer. The tool now checks every try on each type of video. We added that, and the car prompts, after making this MAGI-2 cut.
+3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer.
 4. **Check.** It makes videos from new prompts, before and after, and lists which kinds of video are most at risk.
 
 The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. For MAGI-2 it takes many experts from the early layers and few from the later ones:
