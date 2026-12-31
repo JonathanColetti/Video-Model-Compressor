@@ -23,7 +23,7 @@ REPO, FOLDER = "Alissonerdx/MAGI-2-ComfyUI", "qtip_15_mix_sharded"
 NAME = "magi2_lite25"
 RECIPE = HERE / "vmcompressor" / "recipes" / f"{NAME}.pt"
 WORKFLOW = "magi2_lite25_t2v_8step"
-MODEL_GB, SUPPORT_GB, PIECE_GB = 88, 22, 4
+MODEL_GB, SUPPORT_GB, PIECE_GB = 87, 22, 4
 
 
 def stop(text: str) -> None:

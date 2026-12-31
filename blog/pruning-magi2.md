@@ -1,17 +1,19 @@
-# MAGI-2, 91% smaller: 964 GB → 88 GB, on an 8 GB card
+# MAGI-2, 91% smaller: 964 GB → 87 GB, on an 8 GB card
 
 *Draft, December 30, 2026. Parts marked **open** are not settled.*
 
 | | Before | Now | Change |
 |---|---:|---:|---:|
-| Size, against Sand.ai's original | 964 GB | 87.6 GB | **−91%** |
-| Size, against the QTIP-compressed version we started from | 113.1 GB | 87.6 GB | **−23%** |
+| Size, against Sand.ai's original | 964 GB | 87.0 GB | **−91%** |
+| Size, against the QTIP-compressed version we started from | 113.1 GB | 87.0 GB | **−23%** |
 | Read from the SSD per video | 633 GB | 482 GB | **−24%** |
 | Time, 640×352 | 336 s | 290 s | **−14%** |
 | Time, 896×512 | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
-*Everything below the first row is against the QTIP-compressed version. RTX 3070 with 8 GB, 5 seconds of video, 6 steps. 640×352 is the average of two runs, 896×512 is one run.*
+![Size: 964 GB, then 113 GB with QTIP, then 87 GB with our cut](images/size.svg)
+
+*Everything below the first row is against the QTIP-compressed version. RTX 3070 with 8 GB, 5 seconds of video, 6 steps. 640×352 is the average of two runs, 896×512 is one run. Speed and memory were measured with the simple cut, which is almost the same size (87.6 GB).*
 
 **Built on:** [MAGI-2](https://huggingface.co/sand-ai/MAGI-2) by Sand.ai, and the QTIP-compressed version, turbo LoRA and low-memory code by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI). Most of the 91% is that compression. Our part is removing 25% of the experts.
 
@@ -47,15 +49,15 @@ Restart ComfyUI, open the template `magi2_lite25_t2v_8step` and press Run.
 
 MAGI-2 is a mixture of experts. Each layer has 16 groups of 256 small experts, and every token uses only 8 per group. If some do very little, maybe nobody misses them.
 
-![In one real group, 192 of 256 experts stay. The 64 least used are removed.](images/expert_group.svg)
+![In one real group, 193 of 256 experts stay. The 63 least used are removed.](images/expert_group.svg)
 
-This is one real group, and the model has 576 of them. If all experts were equally busy, a quarter of them would do 25% of the work. The quarter we remove does only about **8%**: each of them does about a quarter of what an expert that stays does.
+This is one real group, and the model has 576 of them. If all experts were equally busy, a quarter of them would do 25% of the work. The quarter we remove does only about **9%** of the picture work.
 
-That 8% is not cut out of the video. The router still picks 8 experts for every small piece, it just takes the next best ones that are left. So nothing goes missing, but some pieces get their second choice. That is why details change, and why a few videos get worse.
+That 9% is not cut out of the video. The router still picks 8 experts for every small piece, it just takes the next best ones that are left. So nothing goes missing, but some pieces get their second choice. That is why details change, and why a few videos get worse.
 
 ### How the tool works
 
-![Record how much each expert is used, rank them, remove the least used 25%, check on new prompts, and export the smaller model](images/architecture.svg)
+![Record how much each expert is used, rank them, remove 25%, check on new prompts, and export the smaller model](images/architecture.svg)
 
 **QTIP is not part of this tool yet.** We are working on it, and it may become an optional step before the experts are removed. For now we start from Alissonerdx's compressed model.
 
@@ -127,6 +129,37 @@ The tiles only showed up when strong compression and the turbo LoRA came togethe
 
 To find such videos without watching everything, we measure fine colour patterns. The broken video scored 0.73. The original scored 0.40, and the clean run on the other card 0.40. It has a blind spot: it missed both mosaics, because they have little colour. We found them by looking.
 
+## The search: 27% less change, same size
+
+At first we took 25% from every layer. Then we let the tool try 60 ways to spread the same cut, inspired by [Heretic](https://github.com/p-e-w/heretic). It measures how far the model's output moves and keeps the cut that moves it least.
+
+![60 search tries: the simple cut scores 0.077, the best 0.062](images/search_tries.svg)
+
+This is where the best try takes its experts from:
+
+![59% of the experts go in the first layer, 13% to 22% in the later ones](images/cut_per_layer.svg)
+
+It takes many experts from the early layers and few from the later ones. That fits the rainbow test above, where cutting only the later layers gave coloured shapes and cutting only the early ones did not.
+
+The search only saw 4 prompts, so its own score could be too good. The fair test is 24 prompts it never saw:
+
+| Compared with the 113 GB version | Simple cut | New cut |
+| --- | ---: | ---: |
+| Change in the output, lower is better | 0.058 | **0.042** |
+| Smaller change | 0 of 24 | **24 of 24** |
+| Picture closer (PSNR) | 8 of 24 | **16 of 24** |
+| Same sound (CLAP) | 0.96 | **0.98** |
+
+![On all 24 unseen prompts the new cut changes the output less](images/fair_test.svg)
+
+## Mistake 3: use is not the same as damage
+
+Our risk map counts how much work the removed experts did. By that number the new cut is *worse*: 9.3% of the picture work on new prompts, against 7.8%. But the output changes less.
+
+The reason is where the work is. In the first of these layers the new cut removes experts that did about a third of the picture work, and the video hardly minds.
+
+**What we changed:** the guide now says to compare two cuts by how far the output moves, and to use the map only to see which kinds of video are at risk.
+
 ## Cuts for one kind of video
 
 If you only make videos of people, can we remove the experts for everything else? We expected a big win. There is almost none.
@@ -144,19 +177,19 @@ Even a cut that never saw a category does almost as well on it. So in MAGI-2 the
 
 What the experts do split by is picture, sound and prompt. But that does not buy much either: if we ignore the sound when choosing, the loss for the picture goes from 7.8% to 7.0%, and for the sound from 1% to 21%.
 
-These are router numbers, not finished videos, and 4 prompts to choose with is few. For now we recommend one general cut.
+These are router numbers, not finished videos, and they all use the simple cut. 4 prompts to choose with is few. For now we recommend one general cut.
 
 ## Not cherry-picked
 
 It is easy to choose prompts that make you look good. So the main test uses 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench), a common benchmark for video models. The script that draws them is in the repo. It is a sample and not an official VBench score.
 
-32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became a burst of colour. [All 24 are here](../assets/vbench_all_24.mp4).
+32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became blocks of colour. The new cut did not fix that one. [All 24 are here](../assets/vbench_all_24.mp4).
 
 ## What this does not show yet
 
-- **The small file is real, but young.** The whole model without a quarter of its experts is 87.6 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.
+- **The small file is real, but young.** The whole model without a quarter of its experts is 87.0 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.
 - **It will not make a 4 GB card work.** Each token still uses 8 experts, so card memory stays about the same. The gain should be in the download, the SSD and the RAM.
-- **Speech is not tested yet.** Other sound is: on 24 unseen prompts, CLAP gives 0.96 similarity between before and after our cut. 1.00 is the same sound, and unrelated prompts get 0.58.
+- **Speech is a small test.** We used 10 Harvard sentences, one try each, and let Whisper write down what it hears. 18 of 81 words were wrong before our cut and 18 of 81 after it. Some sentences got better and some got worse. Other sound: on 24 unseen prompts, CLAP gives 0.98 similarity between before and after our cut. 1.00 is the same sound, and unrelated prompts get 0.58.
 
 We have not timed the 964 GB original, so all speeds are against the QTIP-compressed version.
 

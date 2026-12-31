@@ -4,65 +4,87 @@
 
 MoE (mixture of experts) models are built from thousands of small networks called experts, and only a few work at a time. **Video Model Compressor finds the experts a model uses least and removes them.** No training, and the weights that stay are not changed.
 
-[![964 GB to 88 GB, 91% smaller: a neon street in the rain](assets/neon_street.webp)](assets/neon_street.mp4)
+[![964 GB to 87 GB, 91% smaller: a fisherman at sunrise](assets/fisherman.webp)](assets/fisherman.mp4)
 
-*Same prompt on both sides. The paid service does not say if it runs the full 964 GB model.*
+*Left: MAGI-2 from a paid service, which does not say if it runs the full 964 GB model. Right: ours, on an 8 GB card. [How we made it](#compared-with-qtip-compression-alone)*
 
 MAGI-2 is an AI model that turns text into video with sound. The original is far too big for a home PC, so we made it **91% smaller**.
 
 Now it runs on a gaming PC with an **8 GB graphics card**. Type what you want to see, and you get a 5 second video in about 5 to 7 minutes.
 
-[Try it in ComfyUI](#run-it-in-comfyui) · [See all 24 tests](#does-it-still-look-good) · [Watch the video](assets/neon_street.mp4)
+[Try it in ComfyUI](#run-it-in-comfyui) · [See the results](#results) · [Watch the video](assets/fisherman.mp4)
 
 ## How it works
 
-MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video, 8 per group do the work. They are not used equally. We remove the quarter that is used least: 25% of the experts, but only about 8% of the work. That work is not lost, because the experts that stay take it over.
+MAGI-2 has 147,456 experts, in groups of 256. For each small piece of the video, 8 per group do the work. They are not used equally. We remove 25% of the experts, but they do only about 9% of the picture work. That work is not lost, because the experts that stay take it over.
 
-![Record how much each expert is used, rank them, remove the least used 25%, check on new prompts, and export the smaller model](blog/images/architecture.svg)
+![Record how much each expert is used, rank them, remove 25%, check on new prompts, and export the smaller model](blog/images/architecture.svg)
 
 1. **Record.** The model makes videos from standard [VBench](https://github.com/Vchitect/VBench) prompts: people, animals, food, cities and more. The tool records how much every expert is used.
 2. **Rank.** Every expert gets a score for how much it is used. Video, sound and text are measured separately and the highest one counts, so an expert that matters for sound is not thrown out because the picture hardly needs it.
-3. **Remove.** The lowest 25% of every group goes. That is 36,864 experts.
+3. **Remove.** 25% of the experts go: 36,832. An automatic search decides how many to take from each layer.
 4. **Check.** It makes videos from new prompts, before and after, and lists which kinds of video are most at risk.
 
-There is also an automatic search, inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. In our first short search, the simple cut above was still the best.
+The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic). It tries many ways to spread the cut and keeps the one that changes the model's output least. For MAGI-2 it takes many experts from the early layers and few from the later ones:
+
+![59% of the experts go in the first layer, 13% to 22% in the later ones](blog/images/cut_per_layer.svg)
 
 Removing experts by how much they are used is a known idea for text models, for example [REAP](https://arxiv.org/abs/2510.13999). This tool brings it to video with sound, and shows what breaks.
 
 This is one real group. The brighter an expert, the more it is used:
 
-![192 of 256 experts stay. The 64 least used are removed.](blog/images/expert_group.svg)
+![193 of 256 experts stay. The 63 least used are removed.](blog/images/expert_group.svg)
 
 ## How much you save
 
 | | Original MAGI-2 | This version |
 | --- | ---: | ---: |
-| Size | 964 GB | **88 GB (91% smaller)** |
+| Size | 964 GB | **87 GB (91% smaller)** |
 | What it needs | 8 cards with about 240 GB each, says Sand.ai | **one 8 GB card** |
 
-Most of that saving comes from QTIP, a compression method that stores each number of the model in about 2 bits instead of 16. [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI) is 113 GB. We then removed the 25% of experts it uses least. That makes the file smaller and the video a bit faster. It does not lower the card memory: fitting on 8 GB comes from Alissonerdx's low-memory code.
+Most of that saving comes from QTIP, a compression method that stores each number of the model in about 2 bits instead of 16. [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI) is 113 GB. We then removed 25% of the experts. That makes the file smaller and the video a bit faster. It does not lower the card memory: fitting on 8 GB comes from Alissonerdx's low-memory code.
 
 **QTIP is not part of this tool yet.** We are working on it, and it may become an optional step before the experts are removed.
 
-## Does it still look good?
+## Results
 
-We tried 24 random prompts it had never seen. **23 of 24 still look good to us.** Here is every one, good and bad. Left is before, right is with 25% of the experts off.
+We tested on 24 random prompts it had never seen. **23 of 24 still look good to us.**
+
+| Compared with the 113 GB version | Simple cut | **Our new cut** |
+| --- | ---: | ---: |
+| Change in the model's output (lower is better) | 0.058 | **0.042 (27% less)** |
+| Smaller change, out of 24 prompts | 0 | **24** |
+| Picture closer to the 113 GB version, out of 24 | 8 | **16** |
+| Same sound (CLAP, 1.00 is the same) | 0.96 | **0.98** |
+
+Speech did not get worse overall: 18 of 81 words were wrong before our cut, and 18 of 81 after it.
+
+Both cuts remove 25% of the experts. The simple cut takes the same share from every layer. The new one comes from an automatic search with 60 tries.
+
+![On all 24 unseen prompts the new cut changes the output less](blog/images/fair_test.svg)
+
+[![Before and after: peacock, neon building, pizza, violin lesson](assets/before_after.webp)](assets/before_after.mp4)
+
+*Four of the 24, before and after our cut. Same prompt and seed.*
+
+**Here is every one, good and bad.** Left is before, right is with 25% of the experts off.
 
 [![All 24 tests](assets/vbench_all_24.jpg)](assets/vbench_all_24.mp4)
 
 [Play all 24](assets/vbench_all_24.mp4)
 
-This is the one that went wrong. The charts on the screen turned into a burst of colour:
+This is the one that went wrong. The charts on the screen turned into blocks of colour. The new cut did not fix it:
 
-![Left: charts on the screen. Right: a burst of colour.](assets/vbench_worst.jpg)
+![Left: charts on the screen. Right: blocks of colour.](assets/vbench_worst.jpg)
 
 <details>
 <summary>How we tested</summary>
 
 - The prompts are a random draw from [VBench](https://github.com/Vchitect/VBench), one try each. 32 other prompts picked the experts. It is not an official VBench score.
 - We judged by eye, from five frames of each video. Small details often change.
-- The sound stays close too. CLAP, a model that compares sounds, gives 0.96 on average between before and after. Two different prompts get 0.58, and 1.00 is the same sound.
-- This test used a newer choice of experts than the 88 GB file here. 76% of the removed experts are the same.
+- The search used 4 of the 32 prompts, and none of the 24.
+- "Change in the output" is how far the model's prediction moves when the experts are gone, averaged over two steps.
+- The sound stays close too. CLAP, a model that compares sounds, gives 0.98 on average between before and after. Two different prompts get 0.58, and 1.00 is the same sound.
 
 </details>
 
@@ -89,27 +111,24 @@ You need an NVIDIA card with 8 GB, 32 GB of RAM and 115 GB free on a fast SSD. T
 
 ## Compared with QTIP compression alone
 
-This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI).
+This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). Speed and memory were measured with the simple cut, which is almost the same size (87.6 GB).
 
 | RTX 3070, 8 GB, 5 seconds of video, 6 steps | QTIP compressed | QTIP + our cut | Change |
 | --- | ---: | ---: | ---: |
-| Model size | 113.1 GB | 87.6 GB | **−23%** |
+| Model size | 113.1 GB | 87.0 GB | **−23%** |
 | Read from the SSD | 633 GB | 482 GB | **−24%** |
 | Time, 640×352 (two runs each) | 336 s | 290 s | **−14%** |
 | Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
-[![A fisherman: paid API, QTIP compressed, and ours](assets/fisherman.webp)](assets/fisherman.mp4)
-
-Left: MAGI-2 from a paid API. Middle: QTIP compressed. Right: ours.
-
 <details>
-<summary>How these videos were made</summary>
+<summary>How we made the fisherman at the top</summary>
 
-- **Paid API:** WaveSpeed, 1080p, made smaller here. We do not know which weights it runs, and it makes a different scene from the same prompt. So it shows what the official service looks like, not what we lost.
-- **QTIP compressed and ours:** RTX 3070 with 8 GB, same prompt and seed, 6 steps. The street is 640×352 and the fisherman is 896×512.
-- We used the first result every time.
-- Both prompts were among the 13 that picked which experts to keep, so they show the small model at its best. The 24 tests below are the fair ones.
+- **Left:** WaveSpeed, a paid service, 1080p, made smaller here. We do not know which weights it runs.
+- **Right:** our 87 GB model on an RTX 5060 with 8 GB, 896×512, 8 steps, 17.5 minutes.
+- We gave ours the first frame of the left video, so both start the same. From there our model makes the video by itself.
+- The left prompt also says "and gulls". We left those words out on the right, because our model drew large birds across the sky.
+- We picked this one from several tries, so it shows the model at its best. The 24 tests above are the fair ones.
 - We have not run the 964 GB original ourselves.
 
 </details>
@@ -125,13 +144,15 @@ from vmcompressor import Project
 
 project = Project.create("work", model="magi2", nodes_dir="MAGI-2-ComfyUI", models_dir="models")
 project.record()                      # make 56 videos, record which experts they use
-project.cut("lite25", drop=0.25)      # choose the least used quarter
+project.search("lite25", drop=0.25)   # find the 25% that is missed least
 print(project.map("lite25"))          # what is at risk, for each type of video
 project.preview("lite25")             # the test videos without those experts
 project.export("lite25", "models/diffusion_models/lite25")   # write the smaller model
 ```
 
-Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `score`, `search`, `export`.
+No time for a search? `project.cut("lite25", drop=0.25)` takes the least used quarter right away.
+
+Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `preview`, `score`, `export`.
 
 [Full guide: your own prompts, benchmarks, automatic search, adding a model](vmcompressor/README.md) · [How we did it, and what went wrong](blog/pruning-magi2.md)
 
@@ -155,7 +176,7 @@ Every step is also a command: `vmcompressor record`, `cut`, `map`, `preview`, `s
 - [ ] Support other formats, such as W4A8 (4-bit)
 
 **Better cuts**
-- [ ] A longer automatic search
+- [x] A longer automatic search: 60 tries, [27% less change than the simple cut](#results)
 - [x] Cuts for one kind of video, for example only people: [we measured it, and it barely helps](blog/pruning-magi2.md#cuts-for-one-kind-of-video)
 - [ ] Find the cause of the rainbow and tile patterns. [First lead](blog/pruning-magi2.md#the-rainbow): the tiles need strong compression and the turbo LoRA together. Next: more seeds
 
@@ -174,7 +195,7 @@ To run the tests you do not need a graphics card: `pip install -e ".[test]"`, th
 
 - It does not make a 4 GB card work. Card memory stays about the same.
 - Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version has the tiles too, with all its experts. [In our test](blog/pruning-magi2.md#the-rainbow) they only appeared with the turbo LoRA.
-- Sound: on 24 unseen prompts it stays close to the version before our cut (0.96 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). Speech is still being tested.
+- Sound: on 24 unseen prompts it stays close to the version before our cut (0.98 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). Speech: in 10 standard sentences, 18 of 81 words were wrong before our cut and 18 of 81 after it. Some sentences got better and some got worse.
 
 ## Cite
 

@@ -2,7 +2,7 @@
 
 Find out which experts of a mixture-of-experts video model can go, and **what breaks without them**.
 
-> **Early version.** It writes a smaller MAGI-2: 113 GB (QTIP compressed) → 88 GB with `drop=0.25`, 14% faster at 640×352 and 4% faster at 896×512 on an 8 GB RTX 3070. How much quality it costs is still being measured.
+> **Early version.** It writes a smaller MAGI-2: 113 GB (QTIP compressed) → 87 GB with `drop=0.25`, 14% faster at 640×352 and 4% faster at 896×512 on an 8 GB RTX 3070. On 24 unseen prompts, 23 still look good to us.
 
 ## Install
 
@@ -66,7 +66,7 @@ On the first 4 layers of the real model, the smaller file gives exactly the same
 project.search("best25", drop=0.25)
 ```
 
-It tries how the cut is spread over the layers and how much sound and text count, and keeps what changes the model's output least. The full model and every candidate get the same input, so a candidate costs a few steps and not a whole video. The plain cut is always trial 0 and every trial is saved. The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic); no code is taken from it.
+It tries how the cut is spread over the layers and how much sound and text count, and keeps what changes the model's output least. The full model and every candidate get the same input, so a candidate costs a few steps and not a whole video. For MAGI-2, 60 trials changed the output 27% less than the plain cut on 24 unseen prompts. The plain cut is always trial 0 and every trial is saved. The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic); no code is taken from it.
 
 ## Several graphics cards
 
@@ -118,6 +118,8 @@ vmcompressor score work --name lite25 --sound
 ```
 
 `--sound` compares the sound before and after the cut (CLAP, 1.00 is the same) and its loudness. If the prompt asks someone to say something in quotes, Whisper writes down what it hears and the tool counts the wrong words. VBench prompts have no speech, so use `--prompts speech` for that.
+
+Use `map` to see which kinds of video are at risk, not to choose between two cuts. Our best MAGI-2 cut looks worse in `map`, but changes the output less on all 24 test prompts.
 
 No number replaces looking and listening. None of these finds a person who vanishes.
 
