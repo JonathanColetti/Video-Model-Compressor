@@ -1,5 +1,6 @@
-"""Search for a cut with little damage. Tried: how the cut is spread over the layers, how much each kind of token counts,
-and whether the typical or the neediest prompt decides. Score: how far the output moves from the full model."""
+"""Search for a cut with little damage. Tried: how the cut is spread over the layers, how much each kind of token and spoken
+sentences count, and whether the typical or the neediest prompt decides. Score: how far the output moves from the full model,
+where 1 is the plain cut. Spoken sentences are scored by their sound alone: the picture hardly shows that words are wrong."""
 from __future__ import annotations
 
 from typing import Callable
@@ -48,13 +49,16 @@ def sampler(algorithm: str, seed: int, batch: int):
     raise ValueError(f"Unknown algorithm {algorithm}. There are: {', '.join(ALGORITHMS)}")
 
 
-def value(errors: list[float]) -> float:
-    return (sum(errors) / len(errors) + max(errors)) / 2  # the typical and the worst prompt
+def value(errors: dict[str, float], plain: dict[str, float]) -> float:
+    """The typical and the worst prompt. Every prompt is compared with the plain cut, so that all count the same."""
+    parts = [e / max(plain[name], 1e-12) for name, e in errors.items()]
+    return (sum(parts) / len(parts) + max(parts)) / 2
 
 
-def search(model, cards, weights: list[torch.Tensor], drop: float, prompts: list[dict], final_prompts: list[dict], seed: int, steps: int, trials: int,
-           batch: int, algorithm: str, old: dict | None, save: Callable[[dict], None]) -> tuple[torch.Tensor, dict]:
-    """``model``: the class, for what it is. ``cards``: from parallel.py, to run it. ``old``: a search that stopped, to go on with."""
+def search(model, cards, weights: list[torch.Tensor], spoken: list[bool], drop: float, prompts: list[dict], final_prompts: list[dict], seed: int, steps: int, trials: int,
+           batch: int, algorithm: str, start: list[dict], old: dict | None, save: Callable[[dict], None]) -> tuple[torch.Tensor, dict]:
+    """``model``: the class, for what it is. ``cards``: from parallel.py, to run it. ``spoken``: which of the ``weights``
+    are of speech. ``start``: settings to try first. ``old``: a search that stopped, to go on with."""
     import optuna
 
     if not weights or not prompts or trials < 1 or batch < 1:
@@ -62,17 +66,24 @@ def search(model, cards, weights: list[torch.Tensor], drop: float, prompts: list
     layers, _, _, n = weights[0].shape
     others = range(1, len(model.kinds))
     limits = {**{f"layers{i}": (-2.0, 2.0) for i in range(POINTS)}, "worst": (0.0, 1.0), **{f"kind{i}": (-3.0, 3.0) for i in others}}
+    if any(spoken) and not all(spoken):
+        limits["speech"] = (-1.0, 5.0)
     space = {k: optuna.distributions.FloatDistribution(*v) for k, v in limits.items()}
     compared = sorted({0, steps // 2})
-    setup = {"drop": drop, "steps_compared": compared, "algorithm": algorithm, "prompts": [p["name"] for p in prompts], "final_prompts": [p["name"] for p in final_prompts]}
+    setup = {"drop": drop, "scored": "against the plain cut, speech by its sound", "steps_compared": compared, "algorithm": algorithm, "prompts": [p["name"] for p in prompts], "final_prompts": [p["name"] for p in final_prompts]}
 
     def build(q: dict) -> torch.Tensor:
         drops = spread(curve([q[f"layers{i}"] for i in range(POINTS)], layers), drop, 1 - model.active / n)
-        return experts.choose(weights, drops, model.active, [1.0] + [2.0 ** q[f"kind{i}"] for i in others], q["worst"])
+        return experts.choose(weights, drops, model.active, [1.0] + [2.0 ** q[f"kind{i}"] for i in others], q["worst"],
+                              [2.0 ** q.get("speech", 0.0) if s else 1.0 for s in spoken])
 
     def measure(keeps: list[torch.Tensor], on: list[dict]) -> list[dict]:
+        def one(p: dict, errors: list[float]) -> float:
+            sound = p["type"] == "speech" and "sound" in model.outputs
+            return errors[model.outputs.index("sound")] if sound else sum(errors) / len(errors)
+
         drifts = [errors for _, errors in sorted(cards.run("drift", [(p["text"], seed, steps, compared, keeps) for p in on]))]
-        return [{p["name"]: e for p, e in zip(on, errors)} for errors in zip(*drifts)]
+        return [{p["name"]: one(p, e) for p, e in zip(on, errors)} for errors in zip(*drifts)]
 
     rows: list[dict] = []
     if old:
@@ -86,12 +97,15 @@ def search(model, cards, weights: list[torch.Tensor], drop: float, prompts: list
         study.add_trial(optuna.trial.create_trial(params=r["settings"], distributions=space, value=r["score"]))
     if not rows:
         study.enqueue_trial(dict.fromkeys(space, 0.0))  # the plain cut
+        for q in start:
+            study.enqueue_trial({k: min(max(float(q.get(k, 0.0)), limits[k][0]), limits[k][1]) for k in space})
     while len(rows) < trials:
         asked = [study.ask(space) for _ in range(min(batch, trials - len(rows)))]
         keeps = [build(t.params) for t in asked]
         for t, keep, errors in zip(asked, keeps, measure(keeps, prompts)):
-            study.tell(t, value(list(errors.values())))
-            rows.append({"trial": t.number, "score": value(list(errors.values())), "removed": 1 - float(keep.double().mean()), "settings": t.params, "errors": errors})
+            score = value(errors, rows[0]["errors"] if rows else errors)
+            study.tell(t, score)
+            rows.append({"trial": t.number, "score": score, "removed": 1 - float(keep.double().mean()), "settings": t.params, "errors": errors})
         save({**setup, "trials": rows})
         best = min(rows, key=lambda r: r["score"])
         print(f"{len(rows)}/{trials} trials: plain cut {rows[0]['score']:.4f}, best {best['score']:.4f} (trial {best['trial']})", flush=True)
@@ -100,8 +114,9 @@ def search(model, cards, weights: list[torch.Tensor], drop: float, prompts: list
     last = sorted(rows[1:], key=lambda r: r["score"])[:7] if final_prompts else []
     if last:
         last = [rows[0], *last]
-        for r, errors in zip(last, measure([build(r["settings"]) for r in last], final_prompts)):
-            r["final_errors"], r["final_score"] = errors, value(list(errors.values()))
+        measured = measure([build(r["settings"]) for r in last], final_prompts)
+        for r, errors in zip(last, measured):
+            r["final_errors"], r["final_score"] = errors, value(errors, measured[0])
         best = min(last, key=lambda r: r["final_score"])
         print(f"On {len(final_prompts)} other prompts: plain cut {rows[0]['final_score']:.4f}, best {best['final_score']:.4f} (trial {best['trial']})", flush=True)
     else:

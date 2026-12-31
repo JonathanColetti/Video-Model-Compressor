@@ -10,6 +10,7 @@ from vmcompressor import experts, models, score
 from vmcompressor.parallel import Cards, OneCard
 
 PROMPT_SETS = Path(__file__).resolve().parent / "prompts"
+SPOKEN = 4  # spoken sentences for every prompt of another type in a search: one sentence alone says little
 
 
 def _read(path: Path):
@@ -26,9 +27,11 @@ def _write(path: Path, data) -> None:
 
 
 def load_prompts(source: str | Path) -> list[dict]:
-    """``source``: "standard" (vbench and cars), "vbench", "cars", "stress", "speech" or the path of your own file."""
+    """``source``: "standard" (vbench, cars and some of the speech), "vbench", "cars", "stress", "speech" or the path of your own file."""
     if str(source) == "standard":
-        return load_prompts("vbench") + load_prompts("cars")
+        speech = load_prompts("speech")
+        some = [p for use, n in (("choose", 8), ("test", 4)) for p in [p for p in speech if p["use"] == use][:n]]
+        return load_prompts("vbench") + load_prompts("cars") + some
     path = PROMPT_SETS / f"{source}.json" if str(source) in ("vbench", "cars", "stress", "speech") else Path(source)
     prompts = _read(path)["prompts"]
     names = [p["name"] for p in prompts]
@@ -90,31 +93,35 @@ class Project:
         self._save(name, keep, used, {})
         return keep
 
-    def search(self, name: str, drop: float, trials: int = 100, batch: int = 12, prompts: int | None = None, final_prompts: int | None = None, algorithm: str = "tpe", gpus: int = 1) -> torch.Tensor:
+    def search(self, name: str, drop: float, trials: int = 100, batch: int = 12, prompts: int | None = None, final_prompts: int | None = None, algorithm: str = "tpe", gpus: int = 1,
+               start: list[dict] | None = None) -> torch.Tensor:
         """Search for the cut of this size that changes the model's output least. Only `choose` prompts are used, from every
-        type of video in turn (None: one of every type). The best trials are measured again on ``final_prompts`` others, and that decides.
-        The plain cut is trial 0, so a search cannot hide that it did not help. If it stops, the same call goes on."""
+        type of video in turn (None: one of every type, and 4 spoken sentences). The best trials are measured again on ``final_prompts`` others, and that decides.
+        The plain cut is trial 0, so a search cannot hide that it did not help. If it stops, the same call goes on.
+        ``start``: settings to try first, for example those of an earlier search."""
         from vmcompressor.search import search
 
         self._new(name)
         used = self._usage("choose")
+        types = {p["name"]: p["type"] for p in self.run["prompts"]}
         by_type: dict[str, list[dict]] = {}
         for p in self.run["prompts"]:
             if p["name"] in used:
                 by_type.setdefault(p["type"], []).append(p)
-        turns = [group[i] for i in range(max(map(len, by_type.values()), default=0)) for group in by_type.values() if i < len(group)]
-        prompts = len(by_type) if prompts is None else prompts
-        final_prompts = len(by_type) if final_prompts is None else final_prompts
+        size = {kind: SPOKEN if kind == "speech" else 1 for kind in by_type}
+        turns = [p for i in range(max(map(len, by_type.values()), default=0)) for kind, group in by_type.items() for p in group[i * size[kind]:(i + 1) * size[kind]]]
+        prompts = sum(size.values()) if prompts is None else prompts
+        final_prompts = sum(size.values()) if final_prompts is None else final_prompts
         if not turns or prompts < 1 or final_prompts < 0:
             raise ValueError("The search needs recorded `choose` prompts")
         unseen = [kind for kind in by_type if kind not in {p["type"] for p in turns[:prompts]}]
         if unseen:
-            print(f"Careful: no trial is measured on {', '.join(unseen)}, so the search cannot see damage there. Use at least {len(by_type)} prompts.", flush=True)
+            print(f"Careful: no trial is measured on {', '.join(unseen)}, so the search cannot see damage there. Use at least {sum(size.values())} prompts.", flush=True)
         path = self._cut_path(name, "_search.json")
         cards = self._cards(gpus, len(turns[:prompts]))
         try:
-            keep, result = search(self.model_class, cards, list(used.values()), drop, turns[:prompts], turns[prompts:prompts + final_prompts], self.run["seed"],
-                                  self.run["steps"], trials, batch, algorithm, _read(path) if path.is_file() else None, lambda data: _write(path, data))
+            keep, result = search(self.model_class, cards, list(used.values()), [types[n] == "speech" for n in used], drop, turns[:prompts], turns[prompts:prompts + final_prompts], self.run["seed"],
+                                  self.run["steps"], trials, batch, algorithm, start or [], _read(path) if path.is_file() else None, lambda data: _write(path, data))
         finally:
             cards.close()
         plain, best = result["trials"][0], next(r for r in result["trials"] if r["trial"] == result["best"])

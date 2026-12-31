@@ -33,7 +33,7 @@ def test_too_large_cut_is_refused(project):
 
 
 def test_map_uses_only_test_prompts(project):
-    assert "chosen with 36 prompts and measured on 27 others" in project.map("lite")
+    assert "chosen with 44 prompts and measured on 31 others" in project.map("lite")
 
 
 def test_preview_and_score(project):
@@ -52,7 +52,7 @@ def test_removed_experts_are_not_used(project, tmp_path):
 def test_search_is_never_worse_than_the_plain_cut(project):
     pytest.importorskip("optuna")
     keep = project.search("best", drop=0.25, trials=12, batch=4, prompts=2)
-    a, b = (sum(project.model.drift(p["text"], 42, 8, [0], [project.load_cut(n)])[0] for p in project.run["prompts"][:1]) for n in ("best", "lite"))
+    a, b = (sum(project.model.drift(p["text"], 42, 8, [0], [project.load_cut(n)])[0][0] for p in project.run["prompts"][:1]) for n in ("best", "lite"))
     assert abs(float(keep.double().mean()) - 0.75) < 0.02 and a > 0 and b > 0
     import json
     trials = json.loads((project.folder / "cuts" / "best_search.json").read_text())["trials"]
@@ -122,22 +122,22 @@ def test_search_measures_every_type_of_video(project, capsys):
     result = json.loads((project.folder / "cuts" / "all_search.json").read_text())
     types = {p["name"]: p["type"] for p in project.run["prompts"]}
     for part in ("prompts", "final_prompts"):
-        assert sorted(types[n] for n in result[part]) == sorted(set(types.values()))
+        assert sorted(types[n] for n in result[part]) == sorted([*set(types.values()), *["speech"] * 3])
     assert "Careful" not in capsys.readouterr().out
     project.search("few", drop=0.25, trials=2, batch=2, prompts=8, final_prompts=0)
-    assert "no trial is measured on cars" in capsys.readouterr().out
+    assert "no trial is measured on cars, speech" in capsys.readouterr().out
 
 
 def test_standard_prompts_have_cars():
     cars = [p for p in load_prompts("standard") if p["type"] == "cars"]
-    assert len(load_prompts("standard")) == 63 and sum(p["use"] == "choose" for p in cars) >= 2
+    assert len(load_prompts("standard")) == 75 and sum(p["use"] == "choose" for p in cars) >= 2
 
 
 def test_every_speech_prompt_has_words_to_check():
     from vmcompressor.sound import spoken
 
     prompts = load_prompts("speech")
-    assert len(prompts) == 48 and all(len(spoken(p["text"]).split()) >= 5 for p in prompts)
+    assert len(prompts) == 72 and all(len(spoken(p["text"]).split()) >= 5 for p in prompts)
 
 
 def test_settings_do_not_clash_with_create():
@@ -185,3 +185,23 @@ def test_two_cards_give_the_same_as_one(tmp_path):
     assert (results[0][0] == results[1][0]).all()
     assert all((results[0][1][k] == results[1][1][k]).all() for k in results[0][1]) and len(results[0][1]) == 2
     assert len(list((two.folder / "previews" / "lite").glob("*.mp4"))) == 2
+
+
+def test_search_hears_when_speech_breaks():
+    """Expert 0 is only used for speech, and only the sound shows that it is gone. The plain cut removes it."""
+    pytest.importorskip("optuna")
+    from vmcompressor.search import search
+
+    class Talker:
+        kinds, outputs, active = ("video",), ("video", "sound"), 1
+
+    class OneCard:
+        def run(self, _, jobs):
+            for i, (text, _, _, _, keeps) in enumerate(jobs):
+                yield i, [[0.1, 0.1 if k[0, 0, 0] or text != "talk" else 0.9] for k in keeps]
+
+    picture, talk = torch.tensor([[[[0.0, 3.0, 3.0, 3.0]]]]), torch.tensor([[[[2.0, 1.0, 3.0, 3.0]]]])
+    prompts = [{"name": "a", "type": "animal", "text": "cat"}, {"name": "b", "type": "speech", "text": "talk"}]
+    keep, result = search(Talker, OneCard(), [picture, picture, talk], [False, False, True], 0.25, prompts, [], 42, 8, 24, 6, "random", [{"speech": 5.0}], None, lambda _: None)
+    first, best = result["trials"][0], min(t["score"] for t in result["trials"])
+    assert first["score"] == pytest.approx(1) and best < 0.9 and bool(keep[0, 0, 0])

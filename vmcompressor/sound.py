@@ -61,7 +61,7 @@ class Sound:
         from transformers import AutoProcessor, WhisperForConditionalGeneration
 
         if self.whisper is None:
-            self.whisper = WhisperForConditionalGeneration.from_pretrained(WHISPER).to(self.device).eval(), AutoProcessor.from_pretrained(WHISPER)
+            self.whisper = WhisperForConditionalGeneration.from_pretrained(WHISPER, dtype=self.torch.float32).to(self.device).eval(), AutoProcessor.from_pretrained(WHISPER)
         model, processor = self.whisper
         inputs = processor(load(path, 16000), sampling_rate=16000, return_tensors="pt").to(self.device, model.dtype)
         with self.torch.inference_mode():

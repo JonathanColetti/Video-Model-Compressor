@@ -18,6 +18,7 @@ EXPERT = re.compile(r"block\.layers\.(\d+)\.mlp\.moe_mlp\.(router\.weight|router
 
 class Magi2(Model):
     kinds = ("video", "audio", "text")
+    outputs = ("video", "sound")
     active = 8
     options = {"nodes_dir": None, "models_dir": None, "checkpoint": "", "lora": "", "card_gb": 8.0, "ram_cache_gb": 8.0,
                "width": 640, "height": 352, "seconds": 5.0}
@@ -44,7 +45,7 @@ class Magi2(Model):
         a, found, experts, pipe = self.args, self.found, self.experts, self.pipe
         native = a.nodes_dir / "backend" / "native"
         Sequence = importlib.import_module(pipe.__package__ + ".native.sequence").Sequence
-        errors, original, step = [0.0] * len(keeps), Sequence.forward, [0]
+        errors, original, step = [[0.0] * len(self.outputs) for _ in keeps], Sequence.forward, [0]
 
         def forward(seq, *args, **kw):
             """After the full model's answer, every cut answers the same input. The video goes on with the full model."""
@@ -53,7 +54,8 @@ class Magi2(Model):
                 for i, keep in enumerate(keeps):
                     experts.keep = keep
                     cut = original(seq, *args, **kw)
-                    errors[i] += sum(float((c.float() - f.float()).norm() / f.float().norm()) for c, f in zip(cut, full)) / len(full) / len(at)
+                    for j, (c, f) in enumerate(zip(cut, full, strict=True)):
+                        errors[i][j] += float((c.float() - f.float()).norm() / f.float().norm()) / len(at)
                 experts.keep = None
             step[0] += 1
             return full

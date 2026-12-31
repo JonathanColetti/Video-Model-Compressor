@@ -11,7 +11,9 @@ WORK is a folder. Commands that were stopped go on where they were."""
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from pathlib import Path
 
 from vmcompressor import models
 from vmcompressor.project import Project
@@ -31,7 +33,7 @@ def parser() -> argparse.ArgumentParser:
     p = command("record", "make the videos with the full model and record its experts", named=False)
     p.add_argument("--model", choices=list(models.MODELS), required=True)
     p.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="setting of the model")
-    p.add_argument("--prompts", default="standard", help="standard (default: vbench and cars), vbench, cars, stress, speech, or your own file")
+    p.add_argument("--prompts", default="standard", help="standard (default: vbench, cars and some speech), vbench, cars, stress, speech, or your own file")
     p.add_argument("--steps", type=int, default=8)
     p.add_argument("--seed", type=int, default=42)
     p = command("cut", "remove the least used experts")
@@ -40,9 +42,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--drop", type=float, required=True, help="0.25 removes a quarter")
     p.add_argument("--trials", type=int, default=100, help="run it again with a higher number to go on after a stop")
     p.add_argument("--batch", type=int, default=12, help="trials per run of the model")
-    p.add_argument("--prompts", type=int, help="prompts that every trial is measured on (default: one of every type)")
-    p.add_argument("--final-prompts", type=int, help="other prompts that decide between the best trials (default: one of every type)")
+    p.add_argument("--prompts", type=int, help="prompts that every trial is measured on (default: one of every type, 4 of speech)")
+    p.add_argument("--final-prompts", type=int, help="other prompts that decide between the best trials (default: the same number)")
     p.add_argument("--algorithm", default="tpe", choices=("tpe", "cmaes", "random"))
+    p.add_argument("--start", nargs="+", default=[], metavar="CUT.json", help="try the settings of these earlier searches first")
     command("map", "show the risk for each type of video")
     p = command("preview", "make the test videos without the removed experts")
     p.add_argument("--only", nargs="+", help="names of prompts")
@@ -73,7 +76,8 @@ def run(a: argparse.Namespace) -> int:
     if a.command in ("map", "score"):
         print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip, a.sound))
         return 0
-    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.final_prompts, a.algorithm, a.gpus)
+    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.final_prompts, a.algorithm, a.gpus,
+                                                                                        [json.loads(Path(f).read_text(encoding="utf-8"))["search"]["settings"] for f in a.start])
     print(f"{a.name}: {1 - float(keep.double().mean()):.1%} of the experts removed")
     return 0
 

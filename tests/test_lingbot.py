@@ -87,7 +87,7 @@ def test_drift_side_by_side(original):
     model.runner = runner
     model._latents = lambda *_: [runner.model(**INPUT) for _ in range(2)]
     cuts = [torch.ones(3, 4, 8, dtype=torch.bool), some_cut(), some_cut(5, 4)]
-    got = model.drift("", 0, 2, [1], cuts)
+    got = [e for e, in model.drift("", 0, 2, [1], cuts)]
     full, want = runner.model(**INPUT)[0], []
     for cut in cuts:
         runner.keep = cut

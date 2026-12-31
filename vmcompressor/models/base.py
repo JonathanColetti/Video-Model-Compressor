@@ -8,6 +8,7 @@ import torch
 
 class Model:
     kinds: tuple[str, ...] = ("video",)  # kinds of token that are counted apart, in the order of the usage tensor
+    outputs: tuple[str, ...] = ("video",)  # what the model makes, in the order of the errors of `drift`
     active: int = 8  # experts that each token uses per head
     options: dict[str, object] = {}  # settings with their defaults, given as --set name=value. None: required
 
@@ -31,9 +32,9 @@ class Model:
         Returns the measurements (total_seconds, peak_card_gb, ...; "failed" if it did not work) and the usage tensor."""
         raise NotImplementedError
 
-    def drift(self, prompt: str, seed: int, steps: int, at: list[int], keeps: list[torch.Tensor]) -> list[float]:
+    def drift(self, prompt: str, seed: int, steps: int, at: list[int], keeps: list[torch.Tensor]) -> list[list[float]]:
         """For `search`: how far the output moves when only the experts of each cut are left. Run the full model, and at the
-        steps ``at`` (from 0) give every cut exactly the same input. Returns one relative error per cut; 0 is no change."""
+        steps ``at`` (from 0) give every cut exactly the same input. Returns for every cut one relative error per output; 0 is no change."""
         raise NotImplementedError("this model cannot be searched yet")
 
     @classmethod

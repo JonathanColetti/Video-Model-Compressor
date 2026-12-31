@@ -14,10 +14,10 @@ found = [" ".join(html.unescape(re.sub("<[^>]+>", "", x)).split()) for x in re.f
 if len(found) != 720:
     raise SystemExit(f"Expected 720 sentences and found {len(found)}")
 out = []
-for i, line in enumerate(random.Random("speech").sample(range(720), 48)):
-    out.append({"name": f"speech_{line + 1:03d}", "type": "speech", "use": "choose" if i < 8 else "test",
+for i, line in enumerate(random.Random("speech").sample(range(720), 72)):  # the first 48 stay the same with more
+    out.append({"name": f"speech_{line + 1:03d}", "type": "speech", "use": "test" if 8 <= i < 48 else "choose",
                 "text": f'{SPEAKERS[i % len(SPEAKERS)]} looks into the camera and says: "{found[line]}" Medium shot, daylight. Clear voice, no music.'})
 Path(__file__).with_name("speech.json").write_text(json.dumps({
-    "about": "A fixed random draw from the 720 Harvard sentences, 8 to choose with and 40 to test: IEEE Recommended Practice for Speech Quality Measurements, "
+    "about": "A fixed random draw from the 720 Harvard sentences, 32 to choose with and 40 to test: IEEE Recommended Practice for Speech Quality Measurements, "
              "1969. The number in the name is the place in the list. The speakers and scenes are ours.", "prompts": out}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 print(len(out), "prompts")

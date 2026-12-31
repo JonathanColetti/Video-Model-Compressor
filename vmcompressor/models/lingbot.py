@@ -318,7 +318,7 @@ class LingBot(Model):
             for h in hooks:
                 h.remove()
             r.cuts, r.states = [], []
-        return errors
+        return [[e] for e in errors]
 
     @classmethod
     def export(cls, options, keep, out, note, bits=0):

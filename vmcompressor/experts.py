@@ -5,15 +5,18 @@ from __future__ import annotations
 import torch
 
 
-def choose(weights: list[torch.Tensor], drop: float | list[float], active: int, kinds: list[float] | None = None, worst: float = 0.0) -> torch.Tensor:
+def choose(weights: list[torch.Tensor], drop: float | list[float], active: int, kinds: list[float] | None = None, worst: float = 0.0,
+           counts: list[float] | None = None) -> torch.Tensor:
     """Every head of a layer loses the same number of experts. An expert counts as much as its largest share in any kind of
     token, so that experts for sound or text are not lost among the many video tokens. ``active``: experts used per token.
     For `search`: ``drop`` may be a list with one number per layer, ``kinds`` makes a kind of token count more or less, and
-    ``worst`` goes from the mean over the prompts (0) to the prompt that needs the expert most (1)."""
+    ``worst`` goes from the mean over the prompts (0) to the prompt that needs the expert most (1), and ``counts`` makes a prompt
+    count more or less in the mean."""
     if not weights:
         raise ValueError("No recorded prompts to choose the experts with")
     share = torch.stack([w / w.sum(-1, keepdim=True).clamp_min(1e-12) for w in weights])
-    share = share.mean(0) * (1 - worst) + share.amax(0) * worst
+    part = torch.tensor(counts or [1.0] * len(weights), dtype=share.dtype)
+    share = torch.einsum("p,p...->...", part / part.sum(), share) * (1 - worst) + share.amax(0) * worst
     if kinds is not None:
         share = share * torch.tensor(kinds, dtype=share.dtype)[None, :, None, None]
     score = share.amax(1)

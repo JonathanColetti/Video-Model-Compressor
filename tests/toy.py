@@ -30,4 +30,4 @@ class Toy(Model):
         o = self.opt
         scores = torch.rand(o["layers"], len(self.kinds), o["heads"], o["experts"], generator=g, dtype=torch.float64) ** 4
         matters = torch.linspace(3.0, 0.3, o["layers"], dtype=torch.float64)[:, None, None, None]  # the first layers matter most
-        return [float((scores * matters * ~k[:, None]).sum() / (scores * matters).sum()) for k in keeps]
+        return [[float((scores * matters * ~k[:, None]).sum() / (scores * matters).sum())] for k in keeps]
