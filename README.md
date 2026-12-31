@@ -61,7 +61,7 @@ We tested on 24 random prompts it had never seen. **23 of 24 still look good to 
 | Picture closer to the 113 GB version, out of 24 | 8 | **16** |
 | Same sound (CLAP, 1.00 is the same) | 0.96 | **0.98** |
 
-Speech did not get worse overall: 18 of 81 words were wrong before our cut, and 18 of 81 after it.
+Speech: in a small test with 10 sentences, 18 of 81 words were wrong before our cut and 18 of 81 after it. That is too few to be sure: a newer cut that we have not released did worse in a test with 24 sentences. If speech matters to you, listen before you rely on it.
 
 Both cuts remove 25% of the experts. The simple cut takes the same share from every layer. The new one comes from an automatic search with 60 tries.
 
@@ -205,7 +205,7 @@ To run the tests you do not need a graphics card: `pip install -e ".[test]"`, th
 
 - It does not make a 4 GB card work. Card memory stays about the same.
 - Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version has the tiles too, with all its experts. [In our test](blog/pruning-magi2.md#the-rainbow) they only appeared with the turbo LoRA.
-- Sound: on 24 unseen prompts it stays close to the version before our cut (0.98 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). Speech: in 10 standard sentences, 18 of 81 words were wrong before our cut and 18 of 81 after it. Some sentences got better and some got worse.
+- Sound: on 24 unseen prompts it stays close to the version before our cut (0.98 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). Speech can lose or change words, see [Results](#results).
 
 ## Cite
 
