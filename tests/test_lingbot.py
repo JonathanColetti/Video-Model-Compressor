@@ -69,11 +69,11 @@ def test_switched_off_is_the_same_as_removed(original, tmp_path):
     runner.keep = cut
     off = runner.model(**INPUT)[0]
     assert far(off, full) > 1e-3
-    lingbot.write(folder, tmp_path / "cut", cut, 0, {}, "cpu")
+    lingbot.write(folder, tmp_path / "cut", cut, 0, {}, ["cpu"])
     assert far(lingbot.build(Path(CODE), tmp_path / "cut", "cpu", 0.0).model(**INPUT)[0], off) < 1e-5
     errors = {}
     for bits in (2, 4):
-        before, after = lingbot.write(folder, tmp_path / str(bits), cut, bits, {}, "cpu")
+        before, after = lingbot.write(folder, tmp_path / str(bits), cut, bits, {}, ["cpu"])
         assert after < before
         errors[bits] = far(lingbot.build(Path(CODE), tmp_path / str(bits), "cpu", 0.0).model(**INPUT)[0], off)
     assert errors[4] < errors[2] / 2

@@ -82,7 +82,7 @@ def _unpack(codes: torch.Tensor, bits: int) -> torch.Tensor:
     return (a << 16 | b << 8 | c) >> (24 - WINDOW - start % 8) & (2**WINDOW - 1)
 
 
-def quantize(x: torch.Tensor, bits: int, batch: int = 1024) -> dict[str, torch.Tensor]:
+def quantize(x: torch.Tensor, bits: int, batch: int = 2048) -> dict[str, torch.Tensor]:
     """``x`` [rows, columns], both a multiple of 128. Returns the PARTS, to be saved as `name.part`."""
     if bits not in BYTES:
         raise ValueError(f"bits has to be one of {', '.join(map(str, BYTES))}")

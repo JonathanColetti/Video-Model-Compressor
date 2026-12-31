@@ -14,6 +14,7 @@ import time
 import types
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from queue import Queue
 
 import torch
 
@@ -267,7 +268,8 @@ class LingBot(Model):
         finally:
             r.keep = r.usage = None
         peak = torch.cuda.max_memory_allocated() / 1e9 if self.device == "cuda" else 0.0
-        r.on_card.clear()  # room for the last part, which turns the result into pictures
+        if self.device == "cuda" and torch.cuda.mem_get_info()[0] < 14e9:
+            r.on_card.clear()  # room for the last part, which turns the result into pictures
         if self.device == "cuda":
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
@@ -323,12 +325,34 @@ class LingBot(Model):
         return write(cls._checkpoint(options), Path(out), keep, bits, note)
 
 
-def write(src: Path, dst: Path, keep: torch.Tensor | None, bits: int, note: dict[str, str], device: str | None = None) -> tuple[int, int]:
-    """A copy without the removed experts, and with the others in ``bits`` bits (0: as they are). Finished files are kept."""
+def _write_file(src: Path, dst: Path, keep: torch.Tensor | None, bits: int, note: dict[str, str], device: str) -> None:
     from safetensors import safe_open
     from safetensors.torch import save_file
 
-    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    new = {}
+    with safe_open(src, "pt") as f:
+        for name in f.keys():
+            x, found = f.get_tensor(name), EXPERT.match(name)
+            if found and keep is not None:
+                if x.shape[0] != keep[0].numel():
+                    raise ValueError(f"{name} has {x.shape[0]} experts and the cut is for {keep[0].numel()}")
+                x = x[keep[int(found[1])].flatten()]
+            if found and found[2] and bits:
+                parts = [compress.quantize(e.to(device), bits) for e in x]  # one expert at a time: this needs little memory
+                new.update({f"{name}.{p}": torch.stack([q[p] for q in parts]).cpu() for p in parts[0]})
+            else:
+                new[name] = x.contiguous()
+    part = dst.with_name(dst.name + ".part")
+    save_file(new, part, {"format": "pt", **note})
+    part.replace(dst)
+
+
+def write(src: Path, dst: Path, keep: torch.Tensor | None, bits: int, note: dict[str, str], devices: list[str] | None = None) -> tuple[int, int]:
+    """A copy without the removed experts, and with the others in ``bits`` bits (0: as they are). Finished files are kept.
+    With several graphics cards, each one works on its own file."""
+    from safetensors import safe_open
+
+    devices = devices or [f"cuda:{i}" for i in range(torch.cuda.device_count())] or ["cpu"]
     index = json.loads((src / INDEX).read_text(encoding="utf-8"))
     if dst.resolve() == src.resolve():
         raise ValueError("Choose another folder than the source")
@@ -342,24 +366,22 @@ def write(src: Path, dst: Path, keep: torch.Tensor | None, bits: int, note: dict
         raise ValueError(f"{dst} is not empty")
     record.write_text(json.dumps(about), encoding="utf-8")
     shards, where, total = sorted(set(index["weight_map"].values())), {}, 0
-    for n, shard in enumerate(shards, 1):
-        if not (dst / shard).is_file():
-            print(f"[{n}/{len(shards)}] {shard}", flush=True)
-            new = {}
-            with safe_open(src / shard, "pt") as f:
-                for name in f.keys():
-                    x, found = f.get_tensor(name), EXPERT.match(name)
-                    if found and keep is not None:
-                        if x.shape[0] != keep[0].numel():
-                            raise ValueError(f"{name} has {x.shape[0]} experts and the cut is for {keep[0].numel()}")
-                        x = x[keep[int(found[1])].flatten()]
-                    if found and found[2] and bits:
-                        parts = [compress.quantize(e.to(device), bits) for e in x]  # one expert at a time: this needs little memory
-                        new.update({f"{name}.{p}": torch.stack([q[p] for q in parts]).cpu() for p in parts[0]})
-                    else:
-                        new[name] = x.contiguous()
-            save_file(new, dst / (shard + ".part"), {"format": "pt", **note})
-            (dst / (shard + ".part")).replace(dst / shard)
+    todo = [s for s in shards if not (dst / s).is_file()]
+    free: Queue = Queue()
+    for device in devices:
+        free.put(device)
+
+    def one(shard: str) -> None:
+        device = free.get()
+        try:
+            _write_file(src / shard, dst / shard, keep, bits, note, device)
+            print(f"{shard} is ready", flush=True)
+        finally:
+            free.put(device)
+
+    with ThreadPoolExecutor(len(devices)) as threads:
+        list(threads.map(one, todo))
+    for shard in shards:
         with safe_open(dst / shard, "pt") as f:
             where.update(dict.fromkeys(f.keys(), shard))
         total += (dst / shard).stat().st_size
