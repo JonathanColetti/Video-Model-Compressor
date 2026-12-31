@@ -51,6 +51,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--sound", action="store_true", help="add sound and speech checks (needs transformers, up to 2.2 GB download)")
     p = command("export", "write the smaller model")
     p.add_argument("--out", required=True, help="new folder for the model")
+    p.add_argument("--bits", type=int, default=0, choices=(0, 2, 3, 4), help="also store the experts in this many bits (0: as they are)")
     for name in ("record", "preview", "search"):
         sub.choices[name].add_argument("--gpus", type=int, default=1, help="graphics cards that work at the same time, each with its own copy of the model")
     return ap
@@ -66,7 +67,7 @@ def run(a: argparse.Namespace) -> int:
     if a.command == "preview":
         return int(bool(project.preview(a.name, a.only, a.gpus)))
     if a.command == "export":
-        before, after = project.export(a.name, a.out)
+        before, after = project.export(a.name, a.out, a.bits)
         print(f"{a.out}: {before / 1e9:.1f} GB -> {after / 1e9:.1f} GB")
         return 0
     if a.command in ("map", "score"):

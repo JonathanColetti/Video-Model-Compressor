@@ -11,3 +11,8 @@ MAGI Model Community License, see licenses/MAGI-2-LICENSE and licenses/MAGI-2-NO
   vmcompressor/recipes/magi2_lite25.pt which experts of MAGI-2 stay
   assets/ and blog/images/*.jpg        videos and pictures made with MAGI-2
   Copyright (c) 2026 SANDAI PTE. LIMITED. All rights reserved.
+
+LingBot-Video
+vmcompressor/models/lingbot.py follows the model code of LingBot-Video by Robbyant
+(https://github.com/robbyant/lingbot-video, Apache License 2.0) and replaces parts of it
+at run time. Their code and weights are not included here.

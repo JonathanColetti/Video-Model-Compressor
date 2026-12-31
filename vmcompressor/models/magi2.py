@@ -71,7 +71,9 @@ class Magi2(Model):
         return errors
 
     @classmethod
-    def export(cls, options, keep, out, note, fetch=None):
+    def export(cls, options, keep, out, note, bits=0, *, fetch=None):
+        if bits:
+            raise ValueError("The QTIP version of MAGI-2 is already compressed: leave out --bits")
         src = Path(options["checkpoint"] or Path(options["models_dir"]) / "diffusion_models" / "qtip_15_mix_sharded").expanduser().resolve()
         sizes = dict.fromkeys(range(2, 38), FULL) if fetch else experts_per_layer(src)
         if len(sizes) != keep.shape[0] or set(sizes.values()) != {keep.shape[-1]} or keep.shape[1] != HEADS:

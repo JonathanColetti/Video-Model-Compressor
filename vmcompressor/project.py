@@ -163,11 +163,11 @@ class Project:
                 extra[file] |= columns
         return self._report(name, "scores", [score.table([(full / f"{p['name']}.mp4", cut / f"{p['name']}.mp4") for p in done], extra, notes)])
 
-    def export(self, name: str, out: str | Path) -> tuple[int, int]:
-        """Write a smaller checkpoint to the folder ``out``. Returns the size before and after, in bytes."""
+    def export(self, name: str, out: str | Path, bits: int = 0) -> tuple[int, int]:
+        """Write a smaller checkpoint to the folder ``out``, with the experts in ``bits`` bits (0: as they are). Returns the size before and after, in bytes."""
         removed = _read(self._cut_path(name, ".json"))["removed"]
-        note = {"modified_with": "Video Model Compressor", "modification": f"{removed:.1%} of the experts removed, other weights unchanged"}
-        return self.model_class.export(self.run["options"], self.load_cut(name), Path(out), note)
+        note = {"modified_with": "Video Model Compressor", "modification": f"{removed:.1%} of the experts removed, " + (f"the others stored in {bits} bits" if bits else "other weights unchanged")}
+        return self.model_class.export(self.run["options"], self.load_cut(name), Path(out), note, bits)
 
     def load_cut(self, name: str) -> torch.Tensor:
         """The cut as a bool tensor [layer, head, expert], True = the expert stays."""

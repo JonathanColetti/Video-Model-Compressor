@@ -112,7 +112,7 @@ def build_model(models: Path) -> None:
     for name in ("model.safetensors.index.json", "LICENSE", "NOTICE"):  # not with huggingface_hub: an old brotli package breaks it for text files
         with urllib.request.urlopen(f"https://huggingface.co/{REPO}/resolve/main/{FOLDER}/{name}", timeout=60) as r:
             (source / name).write_bytes(r.read())
-    Magi2.export({"checkpoint": str(source), "models_dir": ""}, keep, out, note, fetch)
+    Magi2.export({"checkpoint": str(source), "models_dir": ""}, keep, out, note, fetch=fetch)
     shutil.rmtree(pieces)
 
 

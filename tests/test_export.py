@@ -118,7 +118,7 @@ def test_export_in_pieces_gives_the_same_files(source, tmp_path, monkeypatch):
         shutil.copy2(remote / name, pieces / name)
         return pieces / name
 
-    Magi2.export({"checkpoint": str(pieces)}, keep, tmp_path / "small", {}, fetch)
+    Magi2.export({"checkpoint": str(pieces)}, keep, tmp_path / "small", {}, fetch=fetch)
     assert not list(pieces.glob("*.safetensors"))  # every piece is deleted after use
     for f in (tmp_path / "whole").glob("*.safetensors"):
         assert f.read_bytes() == (tmp_path / "small" / f.name).read_bytes()

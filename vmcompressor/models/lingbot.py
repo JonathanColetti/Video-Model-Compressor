@@ -1,0 +1,368 @@
+"""LingBot-Video MoE, 30B (https://github.com/robbyant/lingbot-video), in the version that needs 8 steps. Makes no sound.
+
+The model code is theirs. This file replaces three parts of it, with the same result, so that it fits on a small card: the
+layers visit the card one after the other, the experts work one after the other, and the time signal is stored once
+instead of once per token."""
+from __future__ import annotations
+
+import gc
+import json
+import re
+import subprocess
+import sys
+import time
+import types
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import torch
+
+from vmcompressor import compress
+from vmcompressor.models.base import Model
+
+INDEX = "diffusion_pytorch_model.safetensors.index.json"
+GROUPS = 4  # the router first picks 2 of 4 groups, and then 8 experts in them. So every group loses the same number
+EXPERT = re.compile(r"blocks\.(\d+)\.ffn\.(?:experts\.(w[123])|router\.(?:weight|e_score_correction_bias))$")
+FPS = 24
+
+
+class Weights:
+    """The tensors of a checkpoint folder, layer by layer."""
+
+    def __init__(self, folder: Path) -> None:
+        from safetensors import safe_open
+
+        names = json.loads((folder / INDEX).read_text(encoding="utf-8"))["weight_map"]
+        self.files = {f: safe_open(folder / f, "pt") for f in set(names.values())}
+        self.layers: dict[int, dict[str, str]] = {}
+        self.rest: dict[str, str] = {}
+        for name, file in names.items():
+            if name.startswith("blocks."):
+                _, layer, short = name.split(".", 2)
+                self.layers.setdefault(int(layer), {})[short] = file
+            else:
+                self.rest[name] = file
+
+    def layer(self, i: int) -> dict[str, torch.Tensor]:
+        return {short: self.files[file].get_tensor(f"blocks.{i}.{short}") for short, file in self.layers[i].items()}
+
+    def others(self) -> dict[str, torch.Tensor]:
+        return {name: self.files[file].get_tensor(name) for name, file in self.rest.items()}
+
+
+def put(module: torch.nn.Module, name: str, x: torch.Tensor | None) -> None:
+    *path, last = name.split(".")
+    owner = module.get_submodule(".".join(path))
+    if last in owner._buffers:
+        owner._buffers[last] = x
+    else:
+        owner._parameters[last] = None if x is None else torch.nn.Parameter(x, requires_grad=False)
+
+
+class Runner:
+    """Runs their transformer from a folder. ``keep`` [layer, group, expert] switches experts off, ``usage`` counts them."""
+
+    def __init__(self, transformer: torch.nn.Module, weights: Weights, device: str, card_gb: float) -> None:
+        self.model, self.weights, self.device = transformer, weights, device
+        self.keep: torch.Tensor | None = None
+        self.usage: torch.Tensor | None = None
+        self.cuts: list[torch.Tensor] = []  # for `drift`: they answer the same input as the full model, layer by layer
+        self.states: list[torch.Tensor] = []
+        self.on_card: dict[int, dict[str, torch.Tensor]] = {}
+        self.reader, self.next = ThreadPoolExecutor(1), None
+        for name, x in weights.others().items():
+            put(transformer, name, x.to(device))
+        size = sum(x.nbytes for x in weights.layer(0).values()) / 1e9
+        self.stay = max(0, int((card_gb - 5.0) / size))  # so many layers stay on the card. The rest needs about 5 GB
+        for name in ("time_modulation", "norm_out_modulation"):
+            module = getattr(transformer, name)
+            module.forward = types.MethodType(self._once(module.forward), module)
+        for i, block in enumerate(transformer.blocks):
+            block.forward = types.MethodType(self._block(i), block)
+            block.ffn.forward = types.MethodType(self._experts(i), block.ffn)
+        transformer.patch_embedder.register_forward_hook(lambda _m, _i, out: setattr(self, "n_video", out.shape[1]))
+        transformer.norm_out_modulation.register_forward_hook(lambda _m, _i, out: setattr(self, "last", out[:1]))
+
+    @staticmethod
+    def _once(forward):
+        """Every token gets the same time signal: calculate it for one."""
+        return lambda _self, x: forward(x[:1]).expand(x.shape[0], -1)
+
+    def _load(self, i: int) -> dict[str, torch.Tensor]:
+        if i in self.on_card:
+            return self.on_card[i]
+        waiting, self.next = self.next, None
+        tensors = waiting[1].result() if waiting and waiting[0] == i else self._read(i)
+        out = {k: v.to(self.device, non_blocking=True) for k, v in tensors.items()}
+        if i < self.stay:
+            self.on_card[i] = out
+        after = (i + 1) % len(self.model.blocks)
+        if after not in self.on_card and len(self.model.blocks) > 1:
+            self.next = after, self.reader.submit(self._read, after)
+        return out
+
+    def _read(self, i: int) -> dict[str, torch.Tensor]:
+        tensors = self.weights.layer(i)
+        return {k: v.pin_memory() for k, v in tensors.items()} if self.device.startswith("cuda") else tensors
+
+    def _block(self, i: int):
+        def run(block, x, time6, rotary, mask):
+            shift_a, scale_a, gate_a, shift_f, scale_f, gate_f = (time6[:1] + block.scale_shift_table).chunk(6, dim=-1)
+            kind = block.attn.to_q.weight.dtype
+            out = block.attn((block.norm1(x) * (1 + scale_a) + shift_a).to(kind), rotary, mask)
+            x = x + (gate_a.tanh() * block.norm_post_attn(out)).to(x.dtype)
+            out = block.ffn((block.norm2(x) * (1 + scale_f) + shift_f).to(kind))
+            return x + (gate_f.tanh() * block.norm_post_ffn(out)).to(x.dtype)
+
+        def forward(block, x, time6, rotary, attention_mask=None, moe_padding_mask=None, **_):
+            if x.shape[0] != 1 or moe_padding_mask is not None:
+                raise NotImplementedError("One video at a time")
+            tensors = self._load(i)
+            self.expert_weights = {}
+            for name, tensor in tensors.items():
+                if name.startswith("ffn.experts."):
+                    self.expert_weights[name[len("ffn.experts."):]] = tensor
+                else:
+                    put(block, name, tensor)
+            if i == 0:
+                self.states = [x] * len(self.cuts)
+            keep, usage, self.usage = self.keep, self.usage, None
+            for n, cut in enumerate(self.cuts):
+                self.keep = cut
+                self.states[n] = run(block, self.states[n], time6, rotary, attention_mask)
+            self.keep, self.usage = keep, usage
+            x = run(block, x, time6, rotary, attention_mask)
+            for name in tensors:
+                if not name.startswith("ffn.experts."):
+                    put(block, name, None)
+            self.expert_weights = {}
+            return x
+
+        return forward
+
+    def _choose(self, i: int, tokens: torch.Tensor, router) -> tuple[torch.Tensor, torch.Tensor]:
+        """As in their router. A removed expert can never win, as if it were not there."""
+        with torch.autocast(tokens.device.type, enabled=False):
+            scores = torch.nn.functional.linear(tokens.float(), router.weight.float()).sigmoid()
+        wish = scores + router.e_score_correction_bias
+        if self.keep is not None:
+            wish = wish.masked_fill(~self.keep[i].to(wish.device).flatten(), float("-inf"))
+        grouped = wish.unflatten(-1, (GROUPS, -1))
+        groups = grouped.topk(2, dim=-1)[0].sum(-1).topk(router.topk_group, dim=-1)[1]
+        allowed = torch.zeros(grouped.shape[:2], dtype=torch.bool, device=wish.device).scatter_(1, groups, True)
+        which = grouped.masked_fill(~allowed[..., None], float("-inf")).flatten(1).topk(router.top_k, dim=-1)[1]
+        weight = scores.gather(1, which)
+        return which, weight / (weight.sum(-1, keepdim=True) + 1e-20) * router.route_scale
+
+    def _experts(self, i: int):
+        def forward(ffn, x, padding_mask=None):
+            tokens, w = x.flatten(0, 1), self.expert_weights
+            which, weight = self._choose(i, tokens, ffn.router)
+            n = ffn.router.weight.shape[0]
+            if self.usage is not None:
+                for kind, part in enumerate((slice(None, self.n_video), slice(self.n_video, None))):
+                    used = torch.zeros(n, dtype=torch.float64, device=x.device)
+                    used.index_add_(0, which[part].flatten(), weight[part].flatten().double())
+                    self.usage[i, kind] += used.view(GROUPS, -1).cpu()
+            order = which.flatten().argsort(stable=True)
+            counts = torch.bincount(which.flatten(), minlength=n).tolist()
+            out, start = torch.zeros(tokens.shape, device=x.device), 0
+            for e, count in enumerate(counts):
+                if count:
+                    at = order[start:start + count]
+                    start += count
+                    token = at // which.shape[1]
+                    w1, w2, w3 = (w[k][e] if k in w else compress.dequantize({p: w[f"{k}.{p}"][e] for p in compress.PARTS if f"{k}.{p}" in w}, x.dtype)
+                                  for k in ("w1", "w2", "w3"))
+                    t = tokens[token]
+                    y = (torch.nn.functional.silu(t @ w1.T) * (t @ w3.T)) @ w2.T
+                    out.index_add_(0, token, y.float() * weight.flatten()[at, None])
+            return out.to(x.dtype).view_as(x) + ffn.shared_experts(x)
+
+        return forward
+
+    def finish(self, x: torch.Tensor) -> torch.Tensor:
+        """The end of their forward: from the last layer to the prediction, still in patches."""
+        shift, scale = self.last.chunk(2, dim=-1)
+        out = self.model.norm_out(x) * (1 + scale) + shift
+        return self.model.proj_out(out.to(self.model.proj_out.weight.dtype))[:, :self.n_video].float()
+
+
+def build(code_dir: Path, folder: Path, device: str, card_gb: float) -> Runner:
+    if str(code_dir) not in sys.path:
+        sys.path.insert(0, str(code_dir))
+    from accelerate import init_empty_weights
+    from lingbot_video.transformer_lingbot_video import LingBotVideoTransformer3DModel
+
+    config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+    with init_empty_weights():
+        model = LingBotVideoTransformer3DModel.from_config(config)
+    return Runner(model.eval(), Weights(folder), device, card_gb)
+
+
+def as_prompt(text: str) -> str:
+    """The model was trained on descriptions in JSON. A plain sentence goes in the field for what is in the video."""
+    if text.lstrip().startswith("{"):
+        return text
+    return json.dumps({"comprehensive_description": {"scene_content_description": text, "camera_movement_description": ""}}, ensure_ascii=False, separators=(",", ":"))
+
+
+class LingBot(Model):
+    kinds = ("video", "text")
+    active = 8
+    options = {"code_dir": None, "model_dir": None, "checkpoint": "", "card_gb": 8.0, "width": 832, "height": 480, "seconds": 5.0}
+
+    def __init__(self, **options) -> None:
+        super().__init__(**options)
+        self.code, self.folder = (Path(options[k]).expanduser().resolve() for k in ("code_dir", "model_dir"))
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.runner = build(self.code, self._checkpoint(options), self.device, options["card_gb"])
+        self.texts: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
+        from diffusers import AutoencoderKLWan
+        from lingbot_video.pipeline_lingbot_video import LingBotVideoPipeline
+        from lingbot_video.scheduling_dmd_student import DMDStudentScheduler
+        from transformers import Qwen3VLProcessor
+
+        self.vae = AutoencoderKLWan.from_pretrained(self.folder / "vae", torch_dtype=torch.float32)
+        self.vae.enable_tiling()
+        self.pipe = LingBotVideoPipeline(self.runner.model, None, None, Qwen3VLProcessor.from_pretrained(self.folder / "processor"), DMDStudentScheduler())
+        self.pipe.vae = self.vae  # not registered, so that it waits outside the card
+
+    @staticmethod
+    def _checkpoint(options: dict) -> Path:
+        return Path(options["checkpoint"] or Path(options["model_dir"]) / "transformer").expanduser().resolve()
+
+    def _text(self, prompt: str) -> tuple[torch.Tensor, torch.Tensor]:
+        if prompt not in self.texts:
+            from transformers import Qwen3VLForConditionalGeneration
+
+            on = "cuda" if self.device == "cuda" and torch.cuda.mem_get_info()[0] > 11e9 else "cpu"
+            encoder = Qwen3VLForConditionalGeneration.from_pretrained(self.folder / "text_encoder", dtype=torch.bfloat16).to(on)
+            encoder.lm_head = torch.nn.Identity()
+            self.pipe.text_encoder = encoder
+            self.texts[prompt] = tuple(x.cpu() for x in self.pipe.encode_prompt(as_prompt(prompt), device=on))
+            self.pipe.text_encoder = None
+            del encoder
+            gc.collect()
+            if on == "cuda":
+                torch.cuda.empty_cache()
+        return self.texts[prompt]
+
+    def _latents(self, prompt: str, seed: int, steps: int) -> torch.Tensor:
+        o, (embeds, mask) = self.opt, self._text(prompt)
+        return self.pipe(None, prompt_embeds=embeds, prompt_mask=mask, height=o["height"], width=o["width"], num_frames=int(o["seconds"] * FPS) // 4 * 4 + 1,
+                         num_inference_steps=steps, guidance_scale=1.0, shift=3.0, generator=torch.Generator("cpu").manual_seed(seed), output_type="latent").frames
+
+    @torch.no_grad()
+    def generate(self, prompt, seed, steps, path, keep):
+        r = self.runner
+        r.keep, n = keep, self._shape()
+        r.usage = torch.zeros(n[0], len(self.kinds), *n[1:], dtype=torch.float64)
+        if self.device == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        start = time.time()
+        try:
+            latents = self._latents(prompt, seed, steps)
+            usage, denoised = r.usage, time.time()
+        finally:
+            r.keep = r.usage = None
+        peak = torch.cuda.max_memory_allocated() / 1e9 if self.device == "cuda" else 0.0
+        r.on_card.clear()  # room for the last part, which turns the result into pictures
+        if self.device == "cuda":
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats()
+        self.vae.to(self.device)
+        frames = self.pipe._decode_latents(latents)[0]
+        self.vae.to("cpu")
+        if self.device == "cuda":
+            peak = max(peak, torch.cuda.max_memory_allocated() / 1e9)
+            torch.cuda.empty_cache()
+        h, w = frames.shape[1:3]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
+                        "-crf", "14", "-pix_fmt", "yuv420p", str(path)], input=(frames * 255).round().astype("uint8").tobytes(), check=True)
+        return {"total_seconds": round(time.time() - start, 1), "denoise_seconds": round(denoised - start, 1), "peak_card_gb": round(peak, 2)}, usage
+
+    def _shape(self) -> tuple[int, int, int]:
+        sizes = {self.runner.weights.files[f["ffn.router.weight"]].get_slice(f"blocks.{i}.ffn.router.weight").get_shape()[0] for i, f in self.runner.weights.layers.items()}
+        if len(sizes) != 1:
+            raise ValueError("This checkpoint has another number of experts in every layer: its usage cannot be counted")
+        return len(self.runner.weights.layers), GROUPS, sizes.pop() // GROUPS
+
+    @torch.no_grad()
+    def drift(self, prompt, seed, steps, at, keeps):
+        """The weights are read once per step: every layer runs the full model and then all the cuts."""
+        r, errors, step = self.runner, [0.0] * len(keeps), [0]
+
+        def before(*_):
+            r.cuts = keeps if step[0] in at else []
+
+        def after(_module, _inputs, joint):
+            if r.cuts:
+                r.compare = joint
+            return joint
+
+        def end(*_):
+            if r.cuts:
+                full = r.finish(r.compare)
+                for i, state in enumerate(r.states):
+                    errors[i] += float((r.finish(state) - full).norm() / full.norm()) / len(at)
+            r.cuts, r.states, r.compare = [], [], None
+            step[0] += 1
+
+        hooks = [r.model.register_forward_pre_hook(before), r.model.cp_out.register_forward_hook(after), r.model.register_forward_hook(end)]
+        try:
+            self._latents(prompt, seed, steps)
+        finally:
+            for h in hooks:
+                h.remove()
+            r.cuts, r.states = [], []
+        return errors
+
+    @classmethod
+    def export(cls, options, keep, out, note, bits=0):
+        return write(cls._checkpoint(options), Path(out), keep, bits, note)
+
+
+def write(src: Path, dst: Path, keep: torch.Tensor | None, bits: int, note: dict[str, str], device: str | None = None) -> tuple[int, int]:
+    """A copy without the removed experts, and with the others in ``bits`` bits (0: as they are). Finished files are kept."""
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    index = json.loads((src / INDEX).read_text(encoding="utf-8"))
+    if dst.resolve() == src.resolve():
+        raise ValueError("Choose another folder than the source")
+    dst.mkdir(parents=True, exist_ok=True)
+    about = {"bits": bits, "kept": 1.0 if keep is None else float(keep.double().mean()), "expert_numbers": {} if keep is None else {str(i): k.flatten().nonzero().flatten().tolist() for i, k in enumerate(keep)}, **note}
+    record = dst / "vmcompressor.json"
+    if record.is_file():
+        if json.loads(record.read_text(encoding="utf-8")) != about:
+            raise ValueError(f"{dst} holds another export: use a new folder")
+    elif any(dst.iterdir()):
+        raise ValueError(f"{dst} is not empty")
+    record.write_text(json.dumps(about), encoding="utf-8")
+    shards, where, total = sorted(set(index["weight_map"].values())), {}, 0
+    for n, shard in enumerate(shards, 1):
+        if not (dst / shard).is_file():
+            print(f"[{n}/{len(shards)}] {shard}", flush=True)
+            new = {}
+            with safe_open(src / shard, "pt") as f:
+                for name in f.keys():
+                    x, found = f.get_tensor(name), EXPERT.match(name)
+                    if found and keep is not None:
+                        if x.shape[0] != keep[0].numel():
+                            raise ValueError(f"{name} has {x.shape[0]} experts and the cut is for {keep[0].numel()}")
+                        x = x[keep[int(found[1])].flatten()]
+                    if found and found[2] and bits:
+                        parts = [compress.quantize(e.to(device), bits) for e in x]  # one expert at a time: this needs little memory
+                        new.update({f"{name}.{p}": torch.stack([q[p] for q in parts]).cpu() for p in parts[0]})
+                    else:
+                        new[name] = x.contiguous()
+            save_file(new, dst / (shard + ".part"), {"format": "pt", **note})
+            (dst / (shard + ".part")).replace(dst / shard)
+        with safe_open(dst / shard, "pt") as f:
+            where.update(dict.fromkeys(f.keys(), shard))
+        total += (dst / shard).stat().st_size
+    (dst / "config.json").write_text((src / "config.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (dst / INDEX).write_text(json.dumps({"metadata": {"total_size": total}, "weight_map": where}, indent=1), encoding="utf-8")  # last: now it is a model
+    return sum((src / s).stat().st_size for s in shards), total

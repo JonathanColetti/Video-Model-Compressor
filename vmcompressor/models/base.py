@@ -37,6 +37,6 @@ class Model:
         raise NotImplementedError("this model cannot be searched yet")
 
     @classmethod
-    def export(cls, options: dict, keep: torch.Tensor, out: Path, note: dict[str, str]) -> tuple[int, int]:
-        """Write a checkpoint without the removed experts. Returns the size before and after, in bytes. See export.py."""
+    def export(cls, options: dict, keep: torch.Tensor, out: Path, note: dict[str, str], bits: int = 0) -> tuple[int, int]:
+        """Write a checkpoint without the removed experts, and with the others in ``bits`` bits (0: as they are). Returns the size before and after, in bytes. See export.py."""
         raise NotImplementedError("this model cannot be exported yet")
