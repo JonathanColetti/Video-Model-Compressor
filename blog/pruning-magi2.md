@@ -191,7 +191,7 @@ It is easy to choose prompts that make you look good. So the main test uses 56 p
 
 - **The small file is real, but young.** The whole model without a quarter of its experts is 87.0 GB. It runs in ComfyUI: 5 seconds at 640×352 with 8 steps took 6.5 minutes on the 8 GB card, from start to finished file.
 - **It will not make a 4 GB card work.** Each token still uses 8 experts, so card memory stays about the same. The gain should be in the download, the SSD and the RAM.
-- **Speech is a small test.** We used 10 Harvard sentences, one try each, and let Whisper write down what it hears. 18 of 81 words were wrong before our cut and 18 of 81 after it. Some sentences got better and some got worse. Other sound: on 24 unseen prompts, CLAP gives 0.98 similarity between before and after our cut. 1.00 is the same sound, and unrelated prompts get 0.58.
+- **Speech gets worse.** Our first test had 10 Harvard sentences and showed no change: 18 of 81 words wrong before our cut and 18 of 81 after it. That test was too small. With 24 other sentences, 14 of 190 words were wrong before and 42 of 190 after. Whisper wrote down what it heard, one try each. The search never scored speech, so it could not see this. Other sound: on 24 unseen prompts, CLAP gives 0.98 similarity between before and after our cut. 1.00 is the same sound, and unrelated prompts get 0.58.
 
 We have not timed the 964 GB original, so all speeds are against the QTIP-compressed version.
 

@@ -61,7 +61,7 @@ We tested on 24 random prompts it had never seen. **23 of 24 still look good to 
 | Picture closer to the 113 GB version, out of 24 | 8 | **16** |
 | Same sound (CLAP, 1.00 is the same) | 0.96 | **0.98** |
 
-Speech: in a small test with 10 sentences, 18 of 81 words were wrong before our cut and 18 of 81 after it. That is too few to be sure: a newer cut that we have not released did worse in a test with 24 sentences. If speech matters to you, listen before you rely on it.
+**Speech gets worse.** In 24 standard sentences, 14 of 190 words were wrong before our cut and 42 of 190 after it. Of the 24 clips, 13 were still word-perfect, against 19 before. For videos where people talk, the larger 113 GB version is better.
 
 Both cuts remove 25% of the experts. The simple cut takes the same share from every layer. The new one comes from an automatic search with 60 tries.
 
@@ -186,10 +186,11 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 - [ ] Find the cause of the rainbow and tile patterns. [First lead](blog/pruning-magi2.md#the-rainbow): the tiles need strong compression and the turbo LoRA together. Next: more seeds
 - [x] Search with a free curve over the layers, more prompts and three algorithms (TPE, CMA-ES, random)
 - [ ] Run it on MAGI-2 with hundreds of tries, and compare the algorithms
+- [ ] Fix speech: score every try on spoken sentences too
 - [ ] Measure every layer by itself, then share out the cut
 
 **Tests**
-- [ ] Speech on 40 random sentences instead of 10
+- [x] Speech on 24 random sentences instead of 10
 - [ ] Full VBench scores
 - [x] Sound and speech checks inside the tool: `vmcompressor score --sound`
 - [ ] Speech checks for languages without spaces between words, such as Chinese
@@ -205,7 +206,7 @@ To run the tests you do not need a graphics card: `pip install -e ".[test]"`, th
 
 - It does not make a 4 GB card work. Card memory stays about the same.
 - Glass buildings with many small windows can turn into tiles or coloured shapes. The QTIP-compressed version has the tiles too, with all its experts. [In our test](blog/pruning-magi2.md#the-rainbow) they only appeared with the turbo LoRA.
-- Sound: on 24 unseen prompts it stays close to the version before our cut (0.98 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). Speech can lose or change words, see [Results](#results).
+- Sound: on 24 unseen prompts it stays close to the version before our cut (0.98 similarity with CLAP, where 1.00 is the same and unrelated prompts get 0.58). **Speech gets worse**: more words are wrong or missing, see [Results](#results).
 
 ## Cite
 
