@@ -109,6 +109,8 @@ git clone https://github.com/JonathanColetti/Video-Model-Compressor
 python Video-Model-Compressor/setup_magi2_lite.py
 ```
 
+**Installed it before 31 December 2026?** Get the version with better speech: run `git pull` in the `Video-Model-Compressor` folder, then the setup command again. It downloads the 87 GB model again and replaces the old one. If you made the small model from your own 113 GB copy, delete the folder `models/diffusion_models/magi2_lite25` first.
+
 On Windows you can double-click `setup_magi2_lite.bat` instead of the second line. We tested the install on Linux, but not on Windows yet: if something goes wrong, please open an [issue](https://github.com/JonathanColetti/Video-Model-Compressor/issues).
 
 Then restart ComfyUI, open `Workflow > Browse Templates > Video-Model-Compressor > magi2_lite25_t2v_8step` and press **Run**.
