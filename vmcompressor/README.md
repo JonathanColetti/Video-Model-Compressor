@@ -66,7 +66,16 @@ On the first 4 layers of the real model, the smaller file gives exactly the same
 project.search("best25", drop=0.25)
 ```
 
-It tries how the cut is spread over the layers and how much sound and text count, and keeps what changes the model's output least. The full model and every candidate get the same input, so a candidate costs a few steps and not a whole video. For MAGI-2, 60 trials changed the output 27% less than the plain cut on 24 unseen prompts. The plain cut is always trial 0 and every trial is saved. The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic); no code is taken from it.
+It tries how the cut is spread over the layers (a free curve through 6 points) and how much sound and text count, and keeps what changes the model's output least. The full model and every candidate get the same input, so a candidate costs a few steps and not a whole video. For MAGI-2, 60 trials of an earlier, simpler version of this search changed the output 27% less than the plain cut on 24 unseen prompts. The plain cut is always trial 0 and every trial is saved. The automatic search is inspired by [Heretic](https://github.com/p-e-w/heretic); no code is taken from it.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `trials` | 100 | How many cuts to try. If it stops, run the same command again and it goes on. A higher number adds trials |
+| `prompts` | 8 | Prompts that every trial is measured on, from every type of video in turn |
+| `final_prompts` | 8 | Other prompts. The 7 best trials and the plain cut are measured again on these, and that decides. With many trials, some win by luck |
+| `algorithm` | `tpe` | `tpe` learns from every trial, `cmaes` moves a whole group of trials (for hundreds of trials), `random` is the baseline to beat |
+
+Twice the prompts take twice the time, unless you have more cards.
 
 ## Several graphics cards
 
@@ -96,7 +105,7 @@ Project.create("work", model="magi2", prompts="my_prompts.json", ...)
 | --- | --- |
 | `vbench` (default) | 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench) (Apache 2.0), 7 from each of 8 categories. `prompts/make_vbench.py` repeats the draw |
 | `stress` | 56 hard cases that we wrote: speech, singing, hands, crowds, signs. Report them apart from VBench |
-| `speech` | The first 10 [Harvard sentences](https://www.cs.columbia.edu/~hgs/audio/harvard.html), the standard list for speech tests, said by 10 different people. For `score --sound` |
+| `speech` | 48 random sentences, 40 of them to test, from the 720 [Harvard sentences](https://www.cs.columbia.edu/~hgs/audio/harvard.html), the standard list for speech tests. Said by 10 different people. For `score --sound` |
 
 This is a sample of VBench prompts, **not a VBench score**.
 

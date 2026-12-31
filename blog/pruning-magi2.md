@@ -152,6 +152,8 @@ The search only saw 4 prompts, so its own score could be too good. The fair test
 
 ![On all 24 unseen prompts the new cut changes the output less](images/fair_test.svg)
 
+**Why not 1,000 tries?** This search had only two settings for the layers, and it saw 4 prompts. With many more tries it would mostly learn those 4 prompts by heart. So the tool now has a freer curve over the layers, prompts from every kind of video, and a last round on prompts the search did not see. We have not run that version on MAGI-2 yet.
+
 ## Mistake 3: use is not the same as damage
 
 Our risk map counts how much work the removed experts did. By that number the new cut is *worse*: 9.3% of the picture work on new prompts, against 7.8%. But the output changes less.

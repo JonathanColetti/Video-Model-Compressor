@@ -1,65 +1,293 @@
 {
- "about": "The first 10 Harvard sentences (list 1, in order), the standard sentences for speech tests: IEEE Recommended Practice for Speech Quality Measurements, 1969. The speakers and scenes are ours.",
+ "about": "A fixed random draw from the 720 Harvard sentences, 8 to choose with and 40 to test: IEEE Recommended Practice for Speech Quality Measurements, 1969. The number in the name is the place in the list. The speakers and scenes are ours.",
  "prompts": [
   {
-   "name": "speech_01",
+   "name": "speech_442",
    "type": "speech",
    "use": "choose",
-   "text": "A teacher at a chalkboard looks into the camera and says: \"The birch canoe slid on the smooth planks.\" Medium shot, daylight. Clear voice, no music."
+   "text": "A teacher at a chalkboard looks into the camera and says: \"The bloom of the rose lasts a few days.\" Medium shot, daylight. Clear voice, no music."
   },
   {
-   "name": "speech_02",
+   "name": "speech_658",
    "type": "speech",
    "use": "choose",
-   "text": "An old fisherman on a pier looks into the camera and says: \"Glue the sheet to the dark blue background.\" Medium shot, daylight. Clear voice, no music."
+   "text": "An old fisherman on a pier looks into the camera and says: \"Cod is the main business of the north shore.\" Medium shot, daylight. Clear voice, no music."
   },
   {
-   "name": "speech_03",
-   "type": "speech",
-   "use": "test",
-   "text": "A young woman in a yellow raincoat looks into the camera and says: \"It's easy to tell the depth of a well.\" Medium shot, daylight. Clear voice, no music."
-  },
-  {
-   "name": "speech_04",
-   "type": "speech",
-   "use": "test",
-   "text": "A baker behind a counter looks into the camera and says: \"These days a chicken leg is a rare dish.\" Medium shot, daylight. Clear voice, no music."
-  },
-  {
-   "name": "speech_05",
-   "type": "speech",
-   "use": "test",
-   "text": "A news presenter in a studio looks into the camera and says: \"Rice is often served in round bowls.\" Medium shot, daylight. Clear voice, no music."
-  },
-  {
-   "name": "speech_06",
+   "name": "speech_647",
    "type": "speech",
    "use": "choose",
-   "text": "A man in a parked car looks into the camera and says: \"The juice of lemons makes fine punch.\" Medium shot, daylight. Clear voice, no music."
+   "text": "A young woman in a yellow raincoat looks into the camera and says: \"The hitch between the horse and cart broke.\" Medium shot, daylight. Clear voice, no music."
   },
   {
-   "name": "speech_07",
+   "name": "speech_634",
    "type": "speech",
    "use": "choose",
-   "text": "A girl with a backpack on a school path looks into the camera and says: \"The box was thrown beside the parked truck.\" Medium shot, daylight. Clear voice, no music."
+   "text": "A baker behind a counter looks into the camera and says: \"It was done before the boy could see it.\" Medium shot, daylight. Clear voice, no music."
   },
   {
-   "name": "speech_08",
+   "name": "speech_302",
    "type": "speech",
-   "use": "test",
-   "text": "A doctor in a white coat looks into the camera and says: \"The hogs were fed chopped corn and garbage.\" Medium shot, daylight. Clear voice, no music."
+   "use": "choose",
+   "text": "A news presenter in a studio looks into the camera and says: \"The plant grew large and green in the window.\" Medium shot, daylight. Clear voice, no music."
   },
   {
-   "name": "speech_09",
+   "name": "speech_420",
    "type": "speech",
-   "use": "test",
-   "text": "A farmer in front of a barn looks into the camera and says: \"Four hours of steady work faced us.\" Medium shot, daylight. Clear voice, no music."
+   "use": "choose",
+   "text": "A man in a parked car looks into the camera and says: \"There is a lag between thought and act.\" Medium shot, daylight. Clear voice, no music."
   },
   {
-   "name": "speech_10",
+   "name": "speech_642",
+   "type": "speech",
+   "use": "choose",
+   "text": "A girl with a backpack on a school path looks into the camera and says: \"Dimes showered down from all sides.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_362",
+   "type": "speech",
+   "use": "choose",
+   "text": "A doctor in a white coat looks into the camera and says: \"The thaw came early and freed the stream.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_534",
    "type": "speech",
    "use": "test",
-   "text": "A woman at a kitchen table looks into the camera and says: \"A large size in stockings is hard to sell.\" Medium shot, daylight. Clear voice, no music."
+   "text": "A farmer in front of a barn looks into the camera and says: \"Peep under the tent and see the clowns.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_063",
+   "type": "speech",
+   "use": "test",
+   "text": "A woman at a kitchen table looks into the camera and says: \"He ran half way to the hardware store.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_013",
+   "type": "speech",
+   "use": "test",
+   "text": "A teacher at a chalkboard looks into the camera and says: \"The source of the huge river is the clear spring.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_552",
+   "type": "speech",
+   "use": "test",
+   "text": "An old fisherman on a pier looks into the camera and says: \"Clams are small, round, soft, and tasty.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_531",
+   "type": "speech",
+   "use": "test",
+   "text": "A young woman in a yellow raincoat looks into the camera and says: \"Hurdle the pit with the aid of a long pole.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_461",
+   "type": "speech",
+   "use": "test",
+   "text": "A baker behind a counter looks into the camera and says: \"The music played on while they talked.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_301",
+   "type": "speech",
+   "use": "test",
+   "text": "A news presenter in a studio looks into the camera and says: \"Slide the box into that empty space.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_198",
+   "type": "speech",
+   "use": "test",
+   "text": "A man in a parked car looks into the camera and says: \"Bring your best compass to the third class.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_215",
+   "type": "speech",
+   "use": "test",
+   "text": "A girl with a backpack on a school path looks into the camera and says: \"Live wires should be kept covered.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_232",
+   "type": "speech",
+   "use": "test",
+   "text": "A doctor in a white coat looks into the camera and says: \"They are pushed back each time they attack.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_639",
+   "type": "speech",
+   "use": "test",
+   "text": "A farmer in front of a barn looks into the camera and says: \"Poached eggs and tea must suffice.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_635",
+   "type": "speech",
+   "use": "test",
+   "text": "A woman at a kitchen table looks into the camera and says: \"Crouch before you jump or miss the mark.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_680",
+   "type": "speech",
+   "use": "test",
+   "text": "A teacher at a chalkboard looks into the camera and says: \"Dig deep in the earth for pirate's gold.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_568",
+   "type": "speech",
+   "use": "test",
+   "text": "An old fisherman on a pier looks into the camera and says: \"She was waiting at my front lawn.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_478",
+   "type": "speech",
+   "use": "test",
+   "text": "A young woman in a yellow raincoat looks into the camera and says: \"The youth drove with zest, but little skill.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_406",
+   "type": "speech",
+   "use": "test",
+   "text": "A baker behind a counter looks into the camera and says: \"The sheep were led home by a dog.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_657",
+   "type": "speech",
+   "use": "test",
+   "text": "A news presenter in a studio looks into the camera and says: \"There is a fine hard tang in salty air.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_464",
+   "type": "speech",
+   "use": "test",
+   "text": "A man in a parked car looks into the camera and says: \"He sent the figs, but kept the ripe cherries.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_705",
+   "type": "speech",
+   "use": "test",
+   "text": "A girl with a backpack on a school path looks into the camera and says: \"The big red apple fell to the ground.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_096",
+   "type": "speech",
+   "use": "test",
+   "text": "A doctor in a white coat looks into the camera and says: \"Bail the boat to stop it from sinking.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_670",
+   "type": "speech",
+   "use": "test",
+   "text": "A farmer in front of a barn looks into the camera and says: \"You cannot brew tea in a cold pot.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_116",
+   "type": "speech",
+   "use": "test",
+   "text": "A woman at a kitchen table looks into the camera and says: \"He ordered peach pie with ice cream.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_174",
+   "type": "speech",
+   "use": "test",
+   "text": "A teacher at a chalkboard looks into the camera and says: \"The sky that morning was clear and bright blue.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_511",
+   "type": "speech",
+   "use": "test",
+   "text": "An old fisherman on a pier looks into the camera and says: \"The little tales they tell are false.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_025",
+   "type": "speech",
+   "use": "test",
+   "text": "A young woman in a yellow raincoat looks into the camera and says: \"The beauty of the view stunned the young boy.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_298",
+   "type": "speech",
+   "use": "test",
+   "text": "A baker behind a counter looks into the camera and says: \"His shirt was clean but one button was gone.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_312",
+   "type": "speech",
+   "use": "test",
+   "text": "A news presenter in a studio looks into the camera and says: \"The peace league met to discuss their plans.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_390",
+   "type": "speech",
+   "use": "test",
+   "text": "A man in a parked car looks into the camera and says: \"The sun came up to light the eastern sky.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_536",
+   "type": "speech",
+   "use": "test",
+   "text": "A girl with a backpack on a school path looks into the camera and says: \"Cheap clothes are flashy but don't last.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_258",
+   "type": "speech",
+   "use": "test",
+   "text": "A doctor in a white coat looks into the camera and says: \"Fruit flavors are used in fizz drinks.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_507",
+   "type": "speech",
+   "use": "test",
+   "text": "A farmer in front of a barn looks into the camera and says: \"A bowl of rice is free with chicken stew.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_031",
+   "type": "speech",
+   "use": "test",
+   "text": "A woman at a kitchen table looks into the camera and says: \"Hoist the load to your left shoulder.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_119",
+   "type": "speech",
+   "use": "test",
+   "text": "A teacher at a chalkboard looks into the camera and says: \"A lame back kept his score low.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_072",
+   "type": "speech",
+   "use": "test",
+   "text": "An old fisherman on a pier looks into the camera and says: \"The two met while playing on the sand.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_134",
+   "type": "speech",
+   "use": "test",
+   "text": "A young woman in a yellow raincoat looks into the camera and says: \"Two plus seven is less than ten.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_104",
+   "type": "speech",
+   "use": "test",
+   "text": "A baker behind a counter looks into the camera and says: \"Open the crate but don't break the glass.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_439",
+   "type": "speech",
+   "use": "test",
+   "text": "A news presenter in a studio looks into the camera and says: \"New pants lack cuffs and pockets.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_346",
+   "type": "speech",
+   "use": "test",
+   "text": "A man in a parked car looks into the camera and says: \"Let it burn, it gives us warmth and comfort.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_458",
+   "type": "speech",
+   "use": "test",
+   "text": "A girl with a backpack on a school path looks into the camera and says: \"The bills were mailed promptly on the tenth of the month.\" Medium shot, daylight. Clear voice, no music."
+  },
+  {
+   "name": "speech_295",
+   "type": "speech",
+   "use": "test",
+   "text": "A doctor in a white coat looks into the camera and says: \"The node on the stalk of wheat grew daily.\" Medium shot, daylight. Clear voice, no music."
   }
  ]
 }

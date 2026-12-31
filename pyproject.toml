@@ -13,10 +13,10 @@ requires-python = ">=3.10"
 dependencies = ["torch", "numpy"]
 
 [project.optional-dependencies]
-search = ["optuna"]
+search = ["optuna", "cmaes"]
 clip = ["transformers", "pillow"]
 sound = ["transformers"]
-test = ["pytest", "optuna"]
+test = ["pytest", "optuna", "cmaes"]
 
 [project.scripts]
 vmcompressor = "vmcompressor.cli:main"

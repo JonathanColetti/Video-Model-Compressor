@@ -88,9 +88,10 @@ class Project:
         self._save(name, keep, used, {})
         return keep
 
-    def search(self, name: str, drop: float, trials: int = 48, batch: int = 12, prompts: int = 4, gpus: int = 1) -> torch.Tensor:
-        """Search for the cut of this size that changes the model's output least. Only `choose` prompts are used.
-        The plain cut is trial 0, so a search cannot hide that it did not help. Every trial is saved."""
+    def search(self, name: str, drop: float, trials: int = 100, batch: int = 12, prompts: int = 8, final_prompts: int = 8, algorithm: str = "tpe", gpus: int = 1) -> torch.Tensor:
+        """Search for the cut of this size that changes the model's output least. Only `choose` prompts are used, from every
+        type of video in turn. The best trials are measured again on ``final_prompts`` others, and that decides.
+        The plain cut is trial 0, so a search cannot hide that it did not help. If it stops, the same call goes on."""
         from vmcompressor.search import search
 
         self._new(name)
@@ -100,15 +101,17 @@ class Project:
             if p["name"] in used:
                 by_type.setdefault(p["type"], []).append(p)
         turns = [group[i] for i in range(max(map(len, by_type.values()), default=0)) for group in by_type.values() if i < len(group)]
-        if not turns or prompts < 1:
+        if not turns or prompts < 1 or final_prompts < 0:
             raise ValueError("The search needs recorded `choose` prompts")
+        path = self._cut_path(name, "_search.json")
         cards = self._cards(gpus, len(turns[:prompts]))
         try:
-            keep, rows = search(self.model_class, cards, list(used.values()), drop, turns[:prompts], self.run["seed"], self.run["steps"], trials,
-                                batch, lambda rows: _write(self.folder / "cuts" / f"{name}_search.json", rows))
+            keep, result = search(self.model_class, cards, list(used.values()), drop, turns[:prompts], turns[prompts:prompts + final_prompts], self.run["seed"],
+                                  self.run["steps"], trials, batch, algorithm, _read(path) if path.is_file() else None, lambda data: _write(path, data))
         finally:
             cards.close()
-        self._save(name, keep, used, {"search": min(rows, key=lambda r: r["score"]), "plain_cut_score": rows[0]["score"]})
+        plain, best = result["trials"][0], next(r for r in result["trials"] if r["trial"] == result["best"])
+        self._save(name, keep, used, {"search": best, "plain_cut_score": plain["score"], "plain_cut_final_score": plain.get("final_score")})
         return keep
 
     def map(self, name: str) -> str:

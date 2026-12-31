@@ -179,8 +179,12 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 - [x] A longer automatic search: 60 tries, [27% less change than the simple cut](#results)
 - [x] Cuts for one kind of video, for example only people: [we measured it, and it barely helps](blog/pruning-magi2.md#cuts-for-one-kind-of-video)
 - [ ] Find the cause of the rainbow and tile patterns. [First lead](blog/pruning-magi2.md#the-rainbow): the tiles need strong compression and the turbo LoRA together. Next: more seeds
+- [x] Search with a free curve over the layers, more prompts and three algorithms (TPE, CMA-ES, random)
+- [ ] Run it on MAGI-2 with hundreds of tries, and compare the algorithms
+- [ ] Measure every layer by itself, then share out the cut
 
 **Tests**
+- [ ] Speech on 40 random sentences instead of 10
 - [ ] Full VBench scores
 - [x] Sound and speech checks inside the tool: `vmcompressor score --sound`
 - [ ] Speech checks for languages without spaces between words, such as Chinese

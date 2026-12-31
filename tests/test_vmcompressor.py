@@ -59,6 +59,42 @@ def test_search_is_never_worse_than_the_plain_cut(project):
     assert len(trials) == 12 and min(t["score"] for t in trials) <= trials[0]["score"]
 
 
+@pytest.mark.parametrize("algorithm", ["tpe", "cmaes", "random"])
+def test_search_goes_on_after_a_stop(project, algorithm, monkeypatch):
+    pytest.importorskip("optuna")
+    if algorithm == "cmaes":
+        pytest.importorskip("cmaes")
+    real, calls = type(project.model).drift, []
+
+    def drift(self, *args):
+        calls.append(1)
+        if len(calls) > 2:
+            raise KeyboardInterrupt
+        return real(self, *args)
+
+    options = {"drop": 0.25, "batch": 4, "prompts": 1, "final_prompts": 1, "algorithm": algorithm}
+    monkeypatch.setattr(type(project.model), "drift", drift)
+    with pytest.raises(KeyboardInterrupt):
+        project.search(algorithm, trials=12, **options)
+    monkeypatch.setattr(type(project.model), "drift", real)
+    with pytest.raises(ValueError, match="other settings"):
+        project.search(algorithm, trials=12, **{**options, "drop": 0.3})
+    keep = project.search(algorithm, trials=12, **options)
+    import json
+    result = json.loads((project.folder / "cuts" / f"{algorithm}_search.json").read_text())
+    assert [r["trial"] for r in result["trials"]] == list(range(12)) and abs(float(keep.double().mean()) - 0.75) < 0.03
+    final = {r["trial"]: r["final_score"] for r in result["trials"] if "final_score" in r}
+    assert len(final) == 8 and 0 in final and final[result["best"]] == min(final.values())
+    assert not set(result["prompts"]) & set(result["final_prompts"])
+
+
+def test_the_cut_keeps_its_size_when_a_layer_is_full():
+    from vmcompressor.search import curve, spread
+    drops = spread(curve([2, 2, -2, -2, -2, -2], 36), 0.25, 0.6)
+    assert abs(sum(drops) / 36 - 0.25) < 1e-6 and max(drops) <= 0.6
+    assert spread(curve([0] * 6, 5), 0.25, 0.9) == pytest.approx([0.25] * 5)
+
+
 def test_existing_work_is_kept(project):
     with pytest.raises(FileExistsError):
         project.cut("lite", drop=0.1)

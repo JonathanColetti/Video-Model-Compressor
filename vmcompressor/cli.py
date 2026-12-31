@@ -38,9 +38,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--drop", type=float, required=True, help="0.25 removes a quarter")
     p = command("search", "search for the cut with the least damage (needs optuna)")
     p.add_argument("--drop", type=float, required=True, help="0.25 removes a quarter")
-    p.add_argument("--trials", type=int, default=48)
+    p.add_argument("--trials", type=int, default=100, help="run it again with a higher number to go on after a stop")
     p.add_argument("--batch", type=int, default=12, help="trials per run of the model")
-    p.add_argument("--prompts", type=int, default=4, help="prompts that every trial is measured on")
+    p.add_argument("--prompts", type=int, default=8, help="prompts that every trial is measured on, from every type in turn")
+    p.add_argument("--final-prompts", type=int, default=8, help="other prompts that decide between the best trials")
+    p.add_argument("--algorithm", default="tpe", choices=("tpe", "cmaes", "random"))
     command("map", "show the risk for each type of video")
     p = command("preview", "make the test videos without the removed experts")
     p.add_argument("--only", nargs="+", help="names of prompts")
@@ -70,7 +72,7 @@ def run(a: argparse.Namespace) -> int:
     if a.command in ("map", "score"):
         print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip, a.sound))
         return 0
-    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.gpus)
+    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.final_prompts, a.algorithm, a.gpus)
     print(f"{a.name}: {1 - float(keep.double().mean()):.1%} of the experts removed")
     return 0
 
