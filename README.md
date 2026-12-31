@@ -215,7 +215,7 @@ To run the tests you do not need a graphics card: `pip install -e ".[test]"`, th
 | Question | Answer |
 | --- | --- |
 | I have more than 8 GB. Do I change something? | No. The loader sees your card and uses the extra memory. You can also choose a larger size in **Empty Latent** |
-| Can it make longer or smoother videos? | Yes. In **Empty Latent**, set the seconds (up to 30) or 25 fps. Both take longer. We made 10 second clips at 25 fps on 48 GB cards, and have not tested that on 8 GB yet |
+| Can it make longer or smoother videos? | Yes. In **Empty Latent**, set the seconds (up to 30) or 25 fps. Both take longer. On an RTX 3070 with 8 GB and 32 GB of RAM, 10 seconds took 16 minutes, and 34 minutes at 25 fps |
 | Does it wear out the SSD? | Making a video mostly reads from the SSD, and reading hardly wears it. The download is written once |
 | An animal or person looks wrong | Try another seed. Fast turns are the hardest |
 | AMD card? | Not tested. The nodes are made for NVIDIA |
