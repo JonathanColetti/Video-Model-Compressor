@@ -54,17 +54,7 @@ impl Studio {
             }
         });
         self.computer_card(ui);
-        card(ui, "Where is the model?", |ui| {
-            for (key, label, about, needs) in self.plan.model.folders() {
-                self.folder_field(ui, key, label, about, needs);
-            }
-            match self.plan.model {
-                ModelId::Magi2 => {
-                    ui.hyperlink_to("Get the nodes and the 113 GB model from Alissonerdx", "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI");
-                }
-                ModelId::Lingbot => self.lingbot_download(ui),
-            }
-        });
+        self.files_card(ui);
         self.next(ui, Page::Protect);
     }
 
@@ -139,10 +129,47 @@ impl Studio {
         });
     }
 
-    fn folder_field(&mut self, ui: &mut Ui, key: &'static str, label: &str, about: &str, needs: &str) {
+    /// One folder to choose. The app finds what is in it and gets the rest.
+    fn files_card(&mut self, ui: &mut Ui) {
+        let model = self.plan.model;
+        card(ui, &format!("Get {}", model.title()), |ui| {
+            let (key, label, about) = model.home();
+            self.folder_field(ui, key, label, about);
+            if self.settings.home(model).is_some() || model.keys().iter().all(|k| self.settings.folder(model, k).is_some()) {
+                for part in model.parts() {
+                    if self.settings.has(model, part) { status(ui, Mark::Good, part.name) } else { status(ui, Mark::Warn, format!("{}: not there yet", part.name)) }
+                }
+                if !self.settings.has_all(model) {
+                    self.download_button(ui);
+                }
+            }
+            ui.collapsing("My files are in other folders", |ui| {
+                soft(ui, "Leave these empty to use the folder above.");
+                for key in model.keys() {
+                    let label = match key {
+                        "nodes_dir" => "MAGI-2-ComfyUI folder",
+                        "models_dir" => "Folder with the models",
+                        "code_dir" => "LingBot-Video code",
+                        _ => "LingBot-Video model",
+                    };
+                    self.folder_field(ui, key, label, "");
+                }
+            });
+            if model == ModelId::Magi2 {
+                ui.horizontal_wrapped(|ui| {
+                    soft(ui, "Thanks to");
+                    ui.hyperlink_to("Alissonerdx", "https://github.com/alisson-anjos/MAGI-2-ComfyUI");
+                    soft(ui, "for the 113 GB version and the program that runs it.");
+                });
+            }
+        });
+    }
+
+    fn folder_field(&mut self, ui: &mut Ui, key: &'static str, label: &str, about: &str) {
         let name = ui.label(strong(label, 15.5));
-        soft(ui, about);
-        let fits = self.folder_fits(key, needs);
+        if !about.is_empty() {
+            soft(ui, about);
+        }
         let value = self.settings.folders.entry(key.to_owned()).or_default();
         let mut browse = false;
         ui.horizontal(|ui| {
@@ -152,33 +179,32 @@ impl Studio {
             button.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, format!("Browse for the {label}")));
             browse = button.clicked();
         });
-        if !value.trim().is_empty() {
-            if fits { status(ui, Mark::Good, "Found") } else { status(ui, Mark::Bad, format!("There is no \"{needs}\" in this folder.")) }
-        }
         ui.add_space(4.0);
         if browse {
             self.pick(ui.ctx(), Pick::Setting(key));
         }
     }
 
-    fn lingbot_download(&mut self, ui: &mut Ui) {
-        let folder = |key: &str| self.settings.folders.get(key).map(|f| f.trim().to_owned()).filter(|f| !f.is_empty());
-        let (model, code) = (folder("model_dir"), folder("code_dir"));
-        if self.folder_fits("model_dir", "transformer") && self.folder_fits("code_dir", "lingbot_video") {
-            return;
-        }
-        let free = model.as_deref().and_then(|m| free_space(Path::new(m)));
-        let room = free.is_none_or(|f| f > python::LINGBOT_GB * 1_000_000_000);
-        let ready = model.is_some() && code.is_some() && room && !self.busy() && self.found().is_some_and(|f| f.installed(ModelId::Lingbot));
-        soft(ui, "Don't have it yet? Choose two empty folders above, and the app downloads it for you (70 GB). If it stops, it goes on where it was.");
-        if let Some(free) = free.filter(|_| !room) {
-            status(ui, Mark::Bad, format!("Only {} free there.", gigabytes(free)));
-        }
-        if ui.add_enabled(ready, egui::Button::new("Download LingBot-Video")).on_disabled_hover_text("Install the tool and choose both folders first").clicked()
-            && let (Some(model), Some(code)) = (model, code)
-        {
-            let steps = python::download_lingbot(&self.python(), Path::new(&model), Path::new(&code));
+    fn download_button(&mut self, ui: &mut Ui) {
+        let model = self.plan.model;
+        let all = model.download_gb();
+        let free = model.keys().last().and_then(|k| self.settings.folder(model, k)).and_then(|f| free_space(&f));
+        let installed = self.found().is_some_and(|f| f.tool && f.torch.is_some());
+        if primary(ui, installed && !self.busy(), "Download what is missing").clicked() {
+            let steps = python::download(&self.python(), model, &self.settings);
             self.start(ui.ctx(), Kind::Download, steps);
+        }
+        if !installed {
+            soft(ui, "First install the tool, under \"Your computer\".");
+        }
+        soft(ui, format!("Up to {all} GB. You can stop at any time, and it goes on where it was."));
+        if let Some(free) = free {
+            // files that are there already count as used, so this is a warning and not a stop
+            if free < all * 1_000_000_000 {
+                status(ui, Mark::Warn, format!("Only {} free there.", gigabytes(free)));
+            } else {
+                soft(ui, format!("{} free there.", gigabytes(free)));
+            }
         }
     }
 

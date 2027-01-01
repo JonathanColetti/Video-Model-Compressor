@@ -9,7 +9,7 @@ use crate::compare::Stills;
 use crate::job::{Job, Kind, Outcome, Step};
 use crate::prompts;
 use crate::python::{self, Found};
-use crate::store::{Look, Plan, Project, Settings, read_json, write_json};
+use crate::store::{Look, ModelId, Plan, Project, Settings, find_comfy, read_json, write_json};
 use crate::theme::{self, Mark, PAGE_WIDTH, palette, primary, soft, status, strong};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -162,7 +162,12 @@ impl Studio {
             Check::Waiting(_) => out.push("Your computer is still being checked.".into()),
             _ => out.push("The tool is not ready on this computer. See the page Model.".into()),
         }
-        out.extend(self.plan.model.folders().iter().filter(|f| !self.folder_fits(f.0, f.3)).map(|f| format!("Choose the {}.", f.1)));
+        if !self.settings.has_all(self.plan.model) {
+            out.push(match self.settings.home(self.plan.model) {
+                None => format!("Choose the {}. See the page Model.", self.plan.model.home().1),
+                Some(_) => format!("{} is not complete yet. See the page Model.", self.plan.model.title()),
+            });
+        }
         if !self.project.started {
             let prompts = prompts::build(&self.plan);
             if !prompts.iter().any(|p| p.usage == "choose") {
@@ -174,8 +179,14 @@ impl Studio {
         out
     }
 
-    pub fn folder_fits(&self, key: &str, needs: &str) -> bool {
-        self.settings.folders.get(key).is_some_and(|f| !f.trim().is_empty() && Path::new(f.trim()).join(needs).exists())
+    /// Fills in the ComfyUI folder, if the user has not chosen one and it is in a usual place.
+    pub fn look_for_comfy(&mut self) {
+        let key = ModelId::Magi2.home().0;
+        if self.settings.home(ModelId::Magi2).is_none()
+            && let Some(found) = find_comfy([dirs::home_dir(), dirs::document_dir(), dirs::desktop_dir(), dirs::download_dir()].into_iter().flatten())
+        {
+            self.settings.folders.insert(key.into(), found.to_string_lossy().into_owned());
+        }
     }
 
     pub fn pick(&mut self, ctx: &egui::Context, what: Pick) {
@@ -245,9 +256,14 @@ impl Studio {
         }
     }
 
+    /// Is this step finished? Only if the steps before it are, so that the ticks follow the order of the work.
     fn done(&self, page: Page) -> bool {
+        Page::ALL.into_iter().take_while(|p| *p != page).chain([page]).all(|p| self.has_result(p))
+    }
+
+    fn has_result(&self, page: Page) -> bool {
         match page {
-            Page::Model => self.found().is_some_and(|f| f.ready(self.plan.model)) && self.plan.model.folders().iter().all(|f| self.folder_fits(f.0, f.3)),
+            Page::Model => self.found().is_some_and(|f| f.ready(self.plan.model)) && self.settings.has_all(self.plan.model),
             Page::Protect => self.project.started,
             Page::Shrink => !self.project.cuts.is_empty(),
             Page::Compare => self.project.cuts.iter().any(|c| !c.pairs.is_empty()),

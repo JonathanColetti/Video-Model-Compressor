@@ -48,7 +48,7 @@ fn a_new_user_is_told_what_is_missing() {
     assert!(!h.state().plan.protect.contains("animal"));
     h.get_by_label("Next: Make it smaller").click();
     h.run_ok();
-    assert!(h.query_by_label_contains("Choose the MAGI-2-ComfyUI folder").is_some());
+    assert!(h.query_by_label_contains("Choose the ComfyUI folder").is_some());
     h.get_by_label("Start").click(); // switched off: nothing may happen
     h.run_ok();
     assert!(h.state().job.is_none());
@@ -79,6 +79,15 @@ fn a_finished_project_shows_its_result() {
     let dir = tempfile::tempdir().unwrap();
     finished(dir.path());
     let mut h = window(dir.path(), (1120.0, 1200.0), Theme::Dark);
+    for step in ["Step 1: Model", "Step 2: What to protect", "Step 3: Make it smaller", "Step 4: Compare"] {
+        assert!(h.query_by_label(step).is_some(), "{step} has no tick while the model is not there");
+    }
+    for needed in ["custom_nodes/MAGI-2-ComfyUI/requirements.txt", "models/diffusion_models/qtip_15_mix_sharded/model.safetensors.index.json", "models/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors"] {
+        write(dir.path().join(needed), "");
+    }
+    h.state_mut().settings.folders.insert("comfy_dir".into(), dir.path().to_string_lossy().into_owned());
+    h.run_ok();
+    assert!(h.query_by_label("Step 5: Save").is_some());
     h.get_by_label("Step 4: Compare, finished").click();
     h.run_ok();
     assert!(h.query_by_label_contains("28% less than the quick way").is_some());
@@ -114,15 +123,13 @@ sys.exit(cli.main(sys.argv[3:]))
     write(shim.clone(), &format!("#!/bin/sh\nexport PYTHONPATH='{0}:{0}/tests:{1}' PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=\nexec '{python}' '{2}/run.py' \"$@\"\n",
         repo.display(), std::env::var("VMC_TEST_PATH").unwrap_or_default(), dir.path().display()));
     fs::set_permissions(&shim, fs::Permissions::from_mode(0o755)).unwrap();
-    for needed in ["nodes/requirements.txt", "models/diffusion_models/x"] {
+    for needed in ["custom_nodes/MAGI-2-ComfyUI/requirements.txt", "models/diffusion_models/qtip_15_mix_sharded/model.safetensors.index.json", "models/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors"] {
         write(dir.path().join(needed), "");
     }
     let mut h = window(dir.path(), (1120.0, 1600.0), Theme::Dark);
     let s = h.state_mut();
     s.settings.python = shim.to_string_lossy().into_owned();
-    for (key, folder) in [("nodes_dir", "nodes"), ("models_dir", "models")] {
-        s.settings.folders.insert(key.into(), dir.path().join(folder).to_string_lossy().into_owned());
-    }
+    s.settings.folders.insert("comfy_dir".into(), dir.path().to_string_lossy().into_owned());
     s.plan.protect = ["cars".to_owned(), "speech".to_owned()].into();
     s.plan.own_prompts = "A chef cooks\nA cook bakes\nA \"quoted\" chef's cake".into();
     (s.plan.careful, s.plan.trials) = (true, 12);
@@ -196,8 +203,12 @@ fn pictures() {
     let new = tempfile::tempdir().unwrap();
     for (theme, look) in [(Theme::Dark, "dark"), (Theme::Light, "light")] {
         for (i, page) in Page::ALL.into_iter().enumerate() {
-            let mut h = window(if i < 3 { new.path() } else { dir.path() }, (1120.0, if page == Page::Compare { 1150.0 } else { 800.0 }), theme);
+            let mut h = window(if i < 3 { new.path() } else { dir.path() }, (1120.0, match page { Page::Model => 1330.0, Page::Compare => 1150.0, _ => 800.0 }), theme);
             h.state_mut().page = page;
+            if page == Page::Model {
+                write(new.path().join("custom_nodes/MAGI-2-ComfyUI/requirements.txt"), "");
+                h.state_mut().settings.folders.insert("comfy_dir".into(), new.path().to_string_lossy().into_owned());
+            }
             if page == Page::Save {
                 h.state_mut().saved = Some((113.1, 87.3));
                 h.state_mut().plan.out = "/home/me/ComfyUI/models/diffusion_models/magi2_search25".into();

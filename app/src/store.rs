@@ -42,19 +42,51 @@ impl ModelId {
         self == Self::Magi2
     }
 
-    /// The folders that the user has to point to: key, label, explanation, file that has to be in it.
-    pub fn folders(self) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+    /// The one folder that the user chooses: key, label, explanation.
+    pub fn home(self) -> (&'static str, &'static str, &'static str) {
+        match self {
+            Self::Magi2 => ("comfy_dir", "ComfyUI folder", "The folder with custom_nodes and models in it. No ComfyUI? Choose any folder with enough space."),
+            Self::Lingbot => ("lingbot_dir", "LingBot-Video folder", "The folder where you have it, or any folder with enough space for it."),
+        }
+    }
+
+    /// What the tool needs in it.
+    pub fn parts(self) -> &'static [Part] {
         match self {
             Self::Magi2 => &[
-                ("nodes_dir", "MAGI-2-ComfyUI folder", "Alissonerdx's nodes, usually ComfyUI/custom_nodes/MAGI-2-ComfyUI", "requirements.txt"),
-                ("models_dir", "ComfyUI models folder", "Usually ComfyUI/models, with the 113 GB model in diffusion_models", "diffusion_models"),
+                Part { key: "nodes_dir", inside: "custom_nodes/MAGI-2-ComfyUI", file: "requirements.txt", name: "The program that runs MAGI-2" },
+                Part { key: "models_dir", inside: "models", file: "diffusion_models/qtip_15_mix_sharded/model.safetensors.index.json", name: "MAGI-2, 113 GB" },
+                Part { key: "models_dir", inside: "models", file: "loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors", name: "Text encoder, decoders and speed-up, 22 GB" },
             ],
             Self::Lingbot => &[
-                ("model_dir", "LingBot-Video model folder", "The download from Hugging Face, with the folder transformer in it", "transformer"),
-                ("code_dir", "LingBot-Video code folder", "The code from GitHub, with the folder lingbot_video in it", "lingbot_video"),
+                Part { key: "code_dir", inside: "code", file: "lingbot_video", name: "The program that runs LingBot-Video" },
+                Part { key: "model_dir", inside: "", file: "transformer", name: "LingBot-Video, 70 GB" },
             ],
         }
     }
+
+    /// The settings of the tool that hold a folder, each once.
+    pub fn keys(self) -> Vec<&'static str> {
+        let mut keys: Vec<_> = self.parts().iter().map(|p| p.key).collect();
+        keys.dedup();
+        keys
+    }
+
+    pub fn download_gb(self) -> u64 {
+        match self {
+            Self::Magi2 => 135,
+            Self::Lingbot => 70,
+        }
+    }
+}
+
+/// Something the tool needs: the setting for its folder, where that is inside the user's folder, and a file that shows that it is there.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Part {
+    pub key: &'static str,
+    pub inside: &'static str,
+    pub file: &'static str,
+    pub name: &'static str,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,7 +104,40 @@ pub struct Settings {
     pub python: String,
     pub look: Look,
     pub last_project: Option<PathBuf>,
-    pub folders: BTreeMap<String, String>,
+    pub folders: BTreeMap<String, String>, // the folder of each model, and folders that are somewhere else
+}
+
+impl Settings {
+    fn written(&self, key: &str) -> Option<&str> {
+        self.folders.get(key).map(|f| f.trim()).filter(|f| !f.is_empty())
+    }
+
+    /// The folder that the user chose for this model
+    pub fn home(&self, model: ModelId) -> Option<PathBuf> {
+        self.written(model.home().0).map(PathBuf::from)
+    }
+
+    /// The folder for a setting of the tool: inside the user's folder, if it was not set by itself.
+    pub fn folder(&self, model: ModelId, key: &str) -> Option<PathBuf> {
+        if let Some(own) = self.written(key) {
+            return Some(own.into());
+        }
+        let part = model.parts().iter().find(|p| p.key == key)?;
+        self.home(model).map(|home| part.inside.split('/').filter(|s| !s.is_empty()).fold(home, |path, s| path.join(s)))
+    }
+
+    pub fn has(&self, model: ModelId, part: &Part) -> bool {
+        self.folder(model, part.key).is_some_and(|f| f.join(part.file).exists())
+    }
+
+    pub fn has_all(&self, model: ModelId) -> bool {
+        model.parts().iter().all(|p| self.has(model, p))
+    }
+}
+
+/// ComfyUI in the usual places of this computer
+pub fn find_comfy(places: impl IntoIterator<Item = PathBuf>) -> Option<PathBuf> {
+    places.into_iter().flat_map(|p| [p.join("ComfyUI"), p.join("ComfyUI_windows_portable").join("ComfyUI")]).find(|p| p.join("custom_nodes").is_dir())
 }
 
 /// What the user chose for one project.
@@ -280,6 +345,22 @@ mod tests {
         let cut = p.cut("search25").unwrap();
         assert!((cut.better_than_quick.unwrap() - 0.25).abs() < 1e-9);
         assert_eq!(cut.pairs.len(), 1);
+    }
+
+    #[test]
+    fn one_folder_is_enough() {
+        let dir = tempfile::tempdir().unwrap();
+        let comfy = dir.path().join("ComfyUI");
+        fs::create_dir_all(comfy.join("custom_nodes/MAGI-2-ComfyUI")).unwrap();
+        fs::write(comfy.join("custom_nodes/MAGI-2-ComfyUI/requirements.txt"), "").unwrap();
+        assert_eq!(find_comfy([dir.path().join("no"), dir.path().to_owned()]), Some(comfy.clone()));
+        let mut s = Settings::default();
+        assert_eq!(s.folder(ModelId::Magi2, "models_dir"), None);
+        s.folders.insert("comfy_dir".into(), comfy.to_string_lossy().into_owned());
+        let have: Vec<_> = ModelId::Magi2.parts().iter().map(|p| s.has(ModelId::Magi2, p)).collect();
+        assert_eq!((have, s.folder(ModelId::Magi2, "models_dir")), (vec![true, false, false], Some(comfy.join("models"))));
+        s.folders.insert("models_dir".into(), "/fast disk".into()); // one that is somewhere else
+        assert_eq!(s.folder(ModelId::Magi2, "models_dir"), Some("/fast disk".into()));
     }
 
     #[test]

@@ -17,6 +17,8 @@ cargo run --release
 
 You also need an NVIDIA card, [Python 3.10 or newer](https://www.python.org/downloads/) and FFmpeg. The app tells you if something is missing. "Install the tool" puts its own Python environment in your user folder and changes nothing else.
 
+For the model you choose one folder, for example your ComfyUI folder. The app shows what is there and downloads the rest: up to 135 GB for MAGI-2, 70 GB for LingBot-Video.
+
 ## Good to know
 
 - Everything is in the project folder that you choose, in the same form as the command line uses. You can switch between the two.

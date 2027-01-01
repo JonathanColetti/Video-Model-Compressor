@@ -9,7 +9,7 @@ use crate::store::{ModelId, Plan, Project, Settings};
 const TOOL: &str = "https://github.com/JonathanColetti/Video-Model-Compressor/archive/refs/heads/main.zip";
 const TORCH_WINDOWS: &str = "https://download.pytorch.org/whl/cu128"; // on Windows the usual source has no graphics card support
 const LINGBOT_NEEDS: [&str; 6] = ["accelerate>=1.8", "diffusers>=0.39", "transformers>=5.0,<6", "huggingface_hub", "scipy", "torchvision"];
-pub const LINGBOT_GB: u64 = 70;
+const GET_SUPPORT: &str = include_str!("../../scripts/download_turbo.py"); // text encoder, decoders and turbo LoRA
 
 const CHECK: &str = r#"
 import importlib.util as u, json, platform
@@ -38,6 +38,27 @@ if not (code / "lingbot_video" / "__init__.py").is_file():
         if not name.endswith("/") and (inside.startswith("lingbot_video/") or inside == "LICENSE"):
             (code / inside).parent.mkdir(parents=True, exist_ok=True)
             (code / inside).write_bytes(files.read(name))
+print("READY", flush=True)
+"#;
+
+// The same version as in setup_magi2_lite.py: a test compares them.
+const GET_MAGI2_NODES: &str = r#"
+import io, sys, urllib.request, zipfile
+from pathlib import Path
+VERSION = "69c2208a916ececb80ab085f5530f645c10044ae"
+nodes = Path(sys.argv[1])
+if not (nodes / "requirements.txt").is_file():
+    nodes.parent.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(f"https://github.com/alisson-anjos/MAGI-2-ComfyUI/archive/{VERSION}.zip", timeout=120) as r:
+        zipfile.ZipFile(io.BytesIO(r.read())).extractall(nodes.parent)
+    (nodes.parent / f"MAGI-2-ComfyUI-{VERSION}").rename(nodes)
+print("READY", flush=True)
+"#;
+
+const GET_MAGI2: &str = r#"
+import sys
+from huggingface_hub import snapshot_download
+snapshot_download("Alissonerdx/MAGI-2-ComfyUI", revision="8a499cda63c003a782c48287292cad1f065aaeda", allow_patterns=["qtip_15_mix_sharded/*"], local_dir=sys.argv[1] + "/diffusion_models")
 print("READY", flush=True)
 "#;
 
@@ -98,9 +119,13 @@ pub fn check(python: &Path) -> Result<Found, String> {
     Ok(found)
 }
 
+fn pip(python: &Path, title: &str, args: &[&str]) -> Step {
+    Step::new(title, python, ["-m", "pip", "install", "--progress-bar", "off"].iter().chain(args).copied())
+}
+
 pub fn install(plan: &Plan, settings: &Settings) -> Vec<Step> {
     let (venv, python) = (home(), inside(&home()));
-    let pip = |title: &str, args: &[&str]| Step::new(title, &python, ["-m", "pip", "install", "--progress-bar", "off"].iter().chain(args).copied());
+    let pip = |title: &str, args: &[&str]| pip(&python, title, args);
     let mut steps = vec![];
     if !python.is_file() {
         steps.push(Step::new("Making a place for the tool", system(), ["-m", "venv", &venv.to_string_lossy()]));
@@ -110,7 +135,7 @@ pub fn install(plan: &Plan, settings: &Settings) -> Vec<Step> {
     match plan.model {
         ModelId::Lingbot => steps.push(pip("Installing what LingBot-Video needs", &LINGBOT_NEEDS)),
         ModelId::Magi2 => {
-            let list = Path::new(settings.folders.get("nodes_dir").map_or("", String::as_str)).join("requirements.txt");
+            let list = settings.folder(ModelId::Magi2, "nodes_dir").unwrap_or_default().join("requirements.txt");
             if list.is_file() {
                 steps.push(pip("Installing what MAGI-2 needs", &["-r", &list.to_string_lossy()]));
             }
@@ -119,8 +144,20 @@ pub fn install(plan: &Plan, settings: &Settings) -> Vec<Step> {
     steps
 }
 
-pub fn download_lingbot(python: &Path, model: &Path, code: &Path) -> Vec<Step> {
-    vec![Step::new("Downloading LingBot-Video (70 GB)", python, ["-c", GET_LINGBOT, &model.to_string_lossy(), &code.to_string_lossy()])]
+/// Gets everything that is missing. What is there already is skipped, so this also goes on after a stop.
+pub fn download(python: &Path, model: ModelId, settings: &Settings) -> Vec<Step> {
+    let folder = |key: &str| text(&settings.folder(model, key).unwrap_or_default());
+    match model {
+        ModelId::Lingbot => vec![Step::new("Downloading LingBot-Video (70 GB)", python, ["-c", GET_LINGBOT, &folder("model_dir"), &folder("code_dir")])],
+        ModelId::Magi2 => {
+            let (nodes, models) = (folder("nodes_dir"), folder("models_dir"));
+            let list = text(&Path::new(&nodes).join("requirements.txt"));
+            vec![Step::new("Getting the program that runs MAGI-2", python, ["-c", GET_MAGI2_NODES, &nodes]),
+                 pip(python, "Installing what MAGI-2 needs", &["huggingface_hub", "-r", &list]),
+                 Step::new("Downloading the text encoder and decoders (22 GB)", python, ["-c", GET_SUPPORT, &models, "--no-model"]),
+                 Step::new("Downloading MAGI-2 (113 GB)", python, ["-c", GET_MAGI2, &models])]
+        }
+    }
 }
 
 fn tool(title: &str, python: &Path, args: impl IntoIterator<Item = String>) -> Step {
@@ -137,8 +174,8 @@ pub fn shrink(python: &Path, plan: &Plan, settings: &Settings, project: &Project
     let gpus = || ["--gpus".to_owned(), plan.gpus.max(1).to_string()];
     if !project.started || project.recorded < project.videos {
         let mut args = vec!["record".to_owned(), work.clone(), "--model".into(), plan.model.id().into(), "--prompts".into(), text(&project.folder.join("prompts.json"))];
-        for (key, ..) in plan.model.folders() {
-            args.extend(["--set".into(), format!("{key}={}", settings.folders.get(*key).map_or("", String::as_str))]);
+        for key in plan.model.keys() {
+            args.extend(["--set".into(), format!("{key}={}", text(&settings.folder(plan.model, key).unwrap_or_default()))]);
         }
         args.extend(["--set".into(), format!("card_gb={}", plan.card_gb)]);
         args.extend(gpus());
@@ -213,6 +250,17 @@ mod tests {
         assert_eq!(bits(&plan), "0");
         plan.model = ModelId::Lingbot;
         assert_eq!(bits(&plan), "2");
+    }
+
+    #[test]
+    fn downloads_the_tested_version_into_the_right_folders() {
+        let setup = include_str!("../../setup_magi2_lite.py");
+        let version = setup.lines().find_map(|l| l.strip_prefix("NODES_VERSION = \"")).unwrap().split('"').next().unwrap();
+        assert!(version.len() == 40 && GET_MAGI2_NODES.contains(version));
+        let settings = Settings { folders: BTreeMap::from([("comfy_dir".to_owned(), "/Comfy UI".to_owned())]), ..Settings::default() };
+        let steps = download(Path::new("py"), ModelId::Magi2, &settings);
+        assert_eq!(Path::new(&steps[0].args[2]), Path::new("/Comfy UI/custom_nodes/MAGI-2-ComfyUI"));
+        assert!(steps[2..].iter().all(|s| Path::new(&s.args[2]) == Path::new("/Comfy UI/models")));
     }
 
     #[test]
