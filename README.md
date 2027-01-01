@@ -2,40 +2,48 @@
 
 **Run huge video models on a normal graphics card.** This tool finds the parts of a model that do the least work and removes them.
 
-[![MAGI-2: 964 GB to 87 GB. A fisherman at sunrise](assets/fisherman.webp)](assets/fisherman.mp4)
+[![A dog drinks from a stream: 113 GB on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](assets/magi_dog_stream.mp4)
 
-*Left: MAGI-2 from a paid online service, which does not say if it runs the full 964 GB. Right: our 87 GB version on an 8 GB card. [How we made it](docs/results.md#compared-with-qtip-compression-alone)*
+*MAGI-2, same prompt and seed. Left: 113 GB. Right: our 87 GB version, which runs on an 8 GB card. The original is 964 GB.*
 
-| Ready to use | Size | Makes | You need |
-| --- | --- | --- | --- |
-| [**MAGI-2**](#magi-2) | 964 GB → **87 GB** | video with sound | 8 GB card, 32 GB RAM, 115 GB on an SSD |
-| [**LingBot-Video**](#lingbot-video) | 60 GB → **8 GB** | video without sound | 8 GB card, 32 GB RAM, 18 GB of disk |
+| Ready to use | Size | Makes | You need | |
+| --- | --- | --- | --- | --- |
+| **MAGI-2** | 964 GB → **87 GB** | video with sound | 8 GB card, 32 GB RAM, 115 GB on an SSD | [Run it](#run-magi-2) · [Demos](#magi-2-demos) |
+| **LingBot-Video** | 60 GB → **8 GB** | video without sound | 8 GB card, 32 GB RAM, 18 GB of disk | [Run it](#run-lingbot-video) · [Demos](#lingbot-video-demos) |
 
 **[Try MAGI-2 in your browser](https://huggingface.co/spaces/JonathanColetti/MAGI-2-8GB)** (free Hugging Face login) · [Compress a model yourself](#compress-a-model-yourself)
 
-## Install
+## Run it in ComfyUI
 
-Both run in [ComfyUI](https://github.com/comfyanonymous/ComfyUI) and need an NVIDIA card. In your `ComfyUI/custom_nodes` folder:
+You need [ComfyUI](https://github.com/comfyanonymous/ComfyUI) and an NVIDIA card. Open a terminal in your `ComfyUI/custom_nodes` folder and get this repo:
 
 ```bash
 git clone https://github.com/JonathanColetti/Video-Model-Compressor
 ```
 
-### MAGI-2
+### Run MAGI-2
 
-```bash
-python Video-Model-Compressor/setup_magi2_lite.py
-```
+1. Download the model (109 GB) and the nodes:
+   ```bash
+   python Video-Model-Compressor/setup_magi2_lite.py
+   ```
+2. Restart ComfyUI.
+3. Open `Workflow > Browse Templates > Video-Model-Compressor > magi2_lite25_t2v_8step`.
+4. Write your prompt, with the sounds you want to hear, and press **Run**.
 
-Restart ComfyUI, open `Workflow > Browse Templates > Video-Model-Compressor > magi2_lite25_t2v_8step` and press **Run**. The download is 109 GB. A 5 second video at 640×352 takes about 5 to 9 minutes. For non-commercial use only.
+A 5 second video at 640×352 takes about 5 to 9 minutes. For non-commercial use only.
 
-### LingBot-Video
+### Run LingBot-Video
 
-```bash
-python Video-Model-Compressor/setup_lingbot.py
-```
+1. Download the model (18 GB):
+   ```bash
+   python Video-Model-Compressor/setup_lingbot.py
+   ```
+2. Restart ComfyUI.
+3. Open `Workflow > Browse Templates > Video-Model-Compressor > lingbot_small_t2v`.
+4. Write one sentence and press **Run**. The node turns it into the long description that the model needs.
 
-Restart ComfyUI, open `lingbot_small_t2v` in the same place and press **Run**. The download is 18 GB. A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial use is allowed. [Smaller cards, speed and known mistakes](docs/lingbot.md)
+A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial use is allowed. [Smaller cards and known mistakes](docs/lingbot.md)
 
 <details>
 <summary><b>Something does not work, or you are updating</b></summary>
@@ -52,11 +60,48 @@ Restart ComfyUI, open `lingbot_small_t2v` in the same place and press **Run**. T
 
 </details>
 
+## Demos
+
+Click a picture for the full video. We picked the ones that came out best. [Every test video, good and bad](docs/results.md)
+
+### MAGI-2 demos
+
+**Against the full model**
+
+[![Pizza: a paid online MAGI-2, the 113 GB version and ours](assets/magi_pizza_3way.webp)](assets/magi_pizza_3way.mp4)
+
+*Same prompt. Left: a paid online MAGI-2 at 1080p, which does not say if it runs the full 964 GB. Middle: 113 GB. Right: our 87 GB, both at 640×352 (made with an earlier cut of the same size). The left one starts from other random numbers, so it is another pizza.*
+
+**Against the compressed version** (113 GB on the left, our 87 GB on the right, same prompt and seed, 10 seconds)
+
+| | |
+| --- | --- |
+| [![A kitten chases a butterfly and climbs a tree](assets/magi_kitten.webp)](assets/magi_kitten.mp4) | [![A coral reef with a turtle](assets/magi_reef.webp)](assets/magi_reef.mp4) |
+| [![A corgi plays the drums](assets/magi_corgi.webp)](assets/magi_corgi.mp4) | [![A dog catches a frisbee on the beach](assets/action.webp)](assets/action.mp4) |
+
+### LingBot-Video demos
+
+**Against the full model**
+
+[![A frozen river: 60 GB on the left, ours with 8 GB on the right](assets/river.webp)](assets/river.mp4)
+
+*Same prompt and seed. Left: the 60 GB original. Right: our 8 GB version.*
+
+**Step by step**
+
+[![A glass building: the original, without 25% of the experts, and ours](assets/lingbot_building_3way.webp)](assets/lingbot_building_3way.mp4)
+
+*Left: the 60 GB original. Middle: 25% of the experts removed. Right: ours, which also stores the rest in 2 bits.*
+
+**From one short sentence**
+
+<a href="assets/lingbot_car.mp4"><img src="assets/lingbot_car.webp" width="560" alt="A red vintage car on a coast road"></a>
+
+*"A red vintage car drives along a coast road." Made in ComfyUI on an RTX 5060 Ti that we limited to 7.5 GB.*
+
 ## Is it still good?
 
-[![A dog catches a frisbee: 113 GB on the left, 87 GB on the right](assets/action.webp)](assets/action.mp4)
-
-*MAGI-2, same prompt and seed. Left: 113 GB, before our cut. Right: 87 GB, after it. We picked this one because it came out well.*
+MAGI-2, compared with the version before our cut:
 
 - **Most videos hold up.** On 24 random prompts, 23 still look good to us.
 - **Fast action is the weak spot.** In about 7 of 84 longer clips, our cut made a mistake that the 113 GB version did not, such as a second motorbike. Another seed often helps.

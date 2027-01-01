@@ -96,8 +96,12 @@ This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP vers
 | Time, 896×512 (one run each) | 627 s | 600 s | **−4%** |
 | Peak card memory, 640×352 | 6.8 GB | 7.2 GB | +7% |
 
+### The fisherman
+
+[![A fisherman at sunrise](../assets/fisherman.webp)](../assets/fisherman.mp4)
+
 <details>
-<summary>How we made the fisherman at the top</summary>
+<summary>How we made it</summary>
 
 - **Left:** WaveSpeed, a paid service, 1080p, made smaller here. We do not know which weights it runs.
 - **Right:** our 87 GB model, with our first cut, on an RTX 5060 with 8 GB, 896×512, 8 steps, 17.5 minutes.
