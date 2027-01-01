@@ -208,6 +208,39 @@ def as_prompt(text: str) -> str:
     return json.dumps({"comprehensive_description": {"scene_content_description": text, "camera_movement_description": ""}}, ensure_ascii=False, separators=(",", ":"))
 
 
+WRITER = """You prepare prompts for a video model. Turn the user's idea into the description of one continuous shot of {seconds:g} seconds.
+Answer with one JSON object and nothing else, in English, with exactly these fields:
+{{"comprehensive_description": {{"scene_content_description": "about 100 words: who or what is there, how it looks, what it does, the place and the light",
+"camera_movement_description": "one or two sentences: where the camera is and how it moves"}},
+"camera_info": {{"color": "", "frame_size": "", "shot_type_angle": "", "lens_size": "", "composition": "", "lighting": "", "lighting_type": ""}},
+"prominent_elements": [{{"name": "", "description": "", "actions": [{{"timestamp": "[0.0s - 2.0s]", "action": ""}}], "location": "", "relative_size": "", "shape_and_color": "", "texture": "", "appearance_details": "", "pose": ""}}]}}
+One to three prominent elements. Describe the body of an animal or a person correctly and in detail: shape, colors, legs, head. Keep everything the user says, and do not add other people, text or events."""
+
+
+class HalfSize(torch.nn.Module):
+    """A linear layer with its weights in 8 bits. Good enough to write a description."""
+
+    def __init__(self, linear: torch.nn.Linear, device: str) -> None:
+        super().__init__()
+        w = linear.weight.to(device).float()
+        scale = w.abs().amax(1, keepdim=True).clamp_min(1e-12) / 127
+        self.register_buffer("w", (w / scale).round().to(torch.int8))
+        self.register_buffer("scale", scale.to(linear.weight.dtype))
+        self.bias = None if linear.bias is None else torch.nn.Parameter(linear.bias.to(device), requires_grad=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.nn.functional.linear(x, self.w.to(x.dtype) * self.scale, self.bias)
+
+
+def read_json(text: str) -> dict | None:
+    """The first JSON object in an answer, if it is a usable description."""
+    try:
+        found = json.JSONDecoder().raw_decode(text[text.index("{"):])[0]
+        return found if found["comprehensive_description"]["scene_content_description"].strip() else None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
 class LingBot(Model):
     kinds = ("video", "text")
     active = 8
@@ -233,19 +266,46 @@ class LingBot(Model):
     def _checkpoint(options: dict) -> Path:
         return Path(options["checkpoint"] or Path(options["model_dir"]) / "transformer").expanduser().resolve()
 
+    @torch.no_grad()
+    def describe(self, idea: str) -> str:
+        """Writes the long description that the model needs, with the language model that also reads the prompts.
+        Returns the idea itself if the answer is unusable."""
+        from transformers import Qwen3VLForConditionalGeneration
+
+        writer = Qwen3VLForConditionalGeneration.from_pretrained(self.folder / "text_encoder", dtype=torch.bfloat16, use_kernels=False)
+        writer.model.visual = None  # it reads pictures, and there are none
+        for layer in writer.model.language_model.layers:
+            for name, part in list(layer.named_modules()):
+                if isinstance(part, torch.nn.Linear):
+                    layer.set_submodule(name, HalfSize(part, self.device))
+        writer.to(self.device)
+        words = self.pipe.processor.tokenizer
+        chat = [{"role": "system", "content": WRITER.format(seconds=self.opt["seconds"])}, {"role": "user", "content": idea}]
+        inputs = words(words.apply_chat_template(chat, tokenize=False, add_generation_prompt=True), return_tensors="pt").to(self.device)
+        answer = writer.generate(**inputs, max_new_tokens=1200, do_sample=False)
+        text = words.decode(answer[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+        del writer
+        gc.collect()
+        if self.device == "cuda":
+            torch.cuda.empty_cache()
+        found = read_json(text)
+        return idea if found is None else json.dumps(found, ensure_ascii=False, separators=(",", ":"))
+
     def _text(self, prompt: str) -> tuple[torch.Tensor, torch.Tensor]:
         if prompt not in self.texts:
+            from accelerate import cpu_offload
             from transformers import Qwen3VLForConditionalGeneration
 
-            on = "cuda" if self.device == "cuda" and torch.cuda.mem_get_info()[0] > 11e9 else "cpu"
-            encoder = Qwen3VLForConditionalGeneration.from_pretrained(self.folder / "text_encoder", dtype=torch.bfloat16).to(on)
+            encoder = Qwen3VLForConditionalGeneration.from_pretrained(self.folder / "text_encoder", dtype=torch.bfloat16, use_kernels=False)
             encoder.lm_head = torch.nn.Identity()
+            if self.device == "cuda":
+                cpu_offload(encoder, "cuda")  # it is 9 GB: its layers visit the card one after the other
             self.pipe.text_encoder = encoder
-            self.texts[prompt] = tuple(x.cpu() for x in self.pipe.encode_prompt(as_prompt(prompt), device=on))
+            self.texts[prompt] = tuple(x.cpu() for x in self.pipe.encode_prompt(as_prompt(prompt), device=self.device))
             self.pipe.text_encoder = None
             del encoder
             gc.collect()
-            if on == "cuda":
+            if self.device == "cuda":
                 torch.cuda.empty_cache()
         return self.texts[prompt]
 
@@ -253,6 +313,20 @@ class LingBot(Model):
         o, (embeds, mask) = self.opt, self._text(prompt)
         return self.pipe(None, prompt_embeds=embeds, prompt_mask=mask, height=o["height"], width=o["width"], num_frames=int(o["seconds"] * FPS) // 4 * 4 + 1,
                          num_inference_steps=steps, guidance_scale=1.0, shift=3.0, generator=torch.Generator("cpu").manual_seed(seed), output_type="latent").frames
+
+    def _frames(self, latents: torch.Tensor):
+        """[frames, height, width, 3], from 0 to 1"""
+        cuda = self.device == "cuda"
+        if cuda and torch.cuda.mem_get_info()[0] < 14e9:
+            self.runner.on_card.clear()  # room for the last part, which turns the result into pictures
+        if cuda:
+            torch.cuda.empty_cache()
+        self.vae.to(self.device)
+        frames = self.pipe._decode_latents(latents)[0]
+        self.vae.to("cpu")
+        if cuda:
+            torch.cuda.empty_cache()
+        return frames
 
     @torch.no_grad()
     def generate(self, prompt, seed, steps, path, keep):
@@ -267,18 +341,8 @@ class LingBot(Model):
             usage, denoised = r.usage, time.time()
         finally:
             r.keep = r.usage = None
+        frames = self._frames(latents)
         peak = torch.cuda.max_memory_allocated() / 1e9 if self.device == "cuda" else 0.0
-        if self.device == "cuda" and torch.cuda.mem_get_info()[0] < 14e9:
-            r.on_card.clear()  # room for the last part, which turns the result into pictures
-        if self.device == "cuda":
-            torch.cuda.empty_cache()
-            torch.cuda.reset_peak_memory_stats()
-        self.vae.to(self.device)
-        frames = self.pipe._decode_latents(latents)[0]
-        self.vae.to("cpu")
-        if self.device == "cuda":
-            peak = max(peak, torch.cuda.max_memory_allocated() / 1e9)
-            torch.cuda.empty_cache()
         h, w = frames.shape[1:3]
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
                         "-crf", "14", "-pix_fmt", "yuv420p", str(path)], input=(frames * 255).round().astype("uint8").tobytes(), check=True)

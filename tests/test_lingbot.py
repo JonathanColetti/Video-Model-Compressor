@@ -93,3 +93,11 @@ def test_drift_side_by_side(original):
         runner.keep = cut
         want.append(far(runner.model(**INPUT)[0], full))
     assert got[0] < 1e-6 and got == pytest.approx(want, abs=1e-5)
+
+
+def test_reads_the_written_description():
+    good = {"comprehensive_description": {"scene_content_description": "A fox {walks}.", "camera_movement_description": ""}}
+    assert lingbot.read_json("Here it is:\n```json\n" + json.dumps(good) + "\n```") == good
+    for bad in ("A fox.", "{broken", "{}", '{"comprehensive_description": "a fox"}', '{"comprehensive_description": {"scene_content_description": " "}}'):
+        assert lingbot.read_json(bad) is None
+    assert lingbot.as_prompt(json.dumps(good)) == json.dumps(good)

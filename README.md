@@ -157,6 +157,32 @@ You need an NVIDIA card with 8 GB, 32 GB of RAM and 115 GB free on a fast SSD. T
 | The disk is too small | Add `--models /path/on/another/disk` |
 | Nodes are red | Restart ComfyUI. Still red: run the command again and read its last lines |
 
+## LingBot-Video: 60 GB made 8 GB
+
+[![A frozen river: 60 GB on the left, 8 GB on the right](assets/river.webp)](assets/river.mp4)
+
+*Same prompt and seed. Left: the full [LingBot-Video MoE DMD](https://huggingface.co/robbyant/lingbot-video-moe-dmd-30b-a3b), 60 GB. Right: ours, with 25% of the experts removed and the rest in 2 bits. Both made on a large card. The video changes, because every version draws its own take.*
+
+It makes videos **without sound**, 5 seconds at 832×480, and the licence (Apache 2.0) allows commercial use. In your `ComfyUI/custom_nodes` folder:
+
+```bash
+git clone https://github.com/JonathanColetti/Video-Model-Compressor
+python Video-Model-Compressor/setup_lingbot.py
+```
+
+Restart ComfyUI and open `Workflow > Browse Templates > Video-Model-Compressor > lingbot_small_t2v`. The download is 18 GB. You need an NVIDIA card with 8 GB and 32 GB of RAM.
+
+| Test | Result |
+| --- | --- |
+| 5 seconds, 832×480, 8 steps | 7.5 minutes |
+| Peak card memory | 5.5 GB |
+
+We measured this on an RTX 5060 Ti with 16 GB, limited to 7.5 GB, and not yet on a real 8 GB card.
+
+**Short prompts work too.** The model was trained on long descriptions and draws strange animals from a short sentence. So the node first writes the description, with the language model that is there anyway. Switch off `write_details` if you wrote a long one yourself.
+
+**What goes wrong:** we looked at 8 videos next to the full model's. Cars were about as good. In one meeting room the screen showed up again on the ceiling, and in one café there were extra legs in the background. Nonsense subtitles sometimes appear, in the full model too.
+
 ## Compared with QTIP compression alone
 
 This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). Speed and memory were measured with the simple cut, which is almost the same size (87.6 GB).
@@ -210,7 +236,7 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 | --- | --- |
 | MAGI-2, QTIP 1.5-bit mix | works |
 | MAGI-2, QTIP 2-bit | should work, not tested |
-| [LingBot-Video MoE DMD](https://huggingface.co/robbyant/lingbot-video-moe-dmd-30b-a3b), 30B | in testing: it makes videos with 25% of the experts removed. No finished small version yet |
+| [LingBot-Video MoE DMD](https://huggingface.co/robbyant/lingbot-video-moe-dmd-30b-a3b), 30B | works, [8 GB version for ComfyUI](#lingbot-video-60-gb-made-8-gb) |
 | Other mixture-of-experts video models | one plug-in class each, see the guide |
 
 ## Roadmap
@@ -239,7 +265,8 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 - [ ] The Windows installer on a real PC
 
 **Models**
-- [ ] LingBot-Video as the second MoE model (in testing)
+- [x] LingBot-Video as the second MoE model: [60 GB made 8 GB](#lingbot-video-60-gb-made-8-gb)
+- [ ] LingBot-Video from a first picture
 - [ ] More models. [One class is enough to start](vmcompressor/README.md#add-a-model)
 
 To run the tests you do not need a graphics card: `pip install -e ".[test]"`, then `pytest tests`.
