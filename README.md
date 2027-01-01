@@ -2,9 +2,9 @@
 
 **Run huge video models on a normal graphics card.** This tool finds the parts of a model that do the least work and removes them.
 
-[![A dog drinks from a stream: 113 GB on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](assets/magi_dog_stream.mp4)
+[![A dog drinks from a stream: a paid online MAGI-2 on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](assets/magi_dog_stream.mp4)
 
-*MAGI-2, same prompt and seed. Left: 113 GB. Right: our 87 GB version, which runs on an 8 GB card. The original is 964 GB.*
+*Left: MAGI-2 from a paid online service, at 1080p. Right: our 87 GB version, at 640×352. The original model is 964 GB, and ours runs on an 8 GB card.*
 
 | Ready to use | Size | Makes | You need | |
 | --- | --- | --- | --- | --- |
@@ -66,18 +66,22 @@ Click a picture for the full video. We picked the ones that came out best. [Ever
 
 ### MAGI-2 demos
 
-**Against the full model**
+**Against MAGI-2 online, in fast motion** (online on the left, our 87 GB on the right, 10 seconds)
 
-[![Pizza: a paid online MAGI-2, the 113 GB version and ours](assets/magi_pizza_3way.webp)](assets/magi_pizza_3way.mp4)
+[![A zebra gallops to its herd](assets/magi_zebra.webp)](assets/magi_zebra.mp4)
 
-*Same prompt. Left: a paid online MAGI-2 at 1080p, which does not say if it runs the full 964 GB. Middle: 113 GB. Right: our 87 GB, both at 640×352 (made with an earlier cut of the same size). The left one starts from other random numbers, so it is another pizza.*
+[![A cat jumps for a leaf and climbs a tree](assets/magi_kitten.webp)](assets/magi_kitten.mp4)
 
-**Against the compressed version** (113 GB on the left, our 87 GB on the right, same prompt and seed, 10 seconds)
+*Same prompt. The online MAGI-2 got the first frame of our video, so that both start the same. From there, each makes its own video. Online is sharper, because it makes 1080p and ours here is 640×352. The service (WaveSpeed) does not say if it runs the full 964 GB, and we have not run that ourselves.*
+
+**Against the compressed version** (113 GB on the left, our 87 GB on the right, same prompt and seed)
 
 | | |
 | --- | --- |
-| [![A kitten chases a butterfly and climbs a tree](assets/magi_kitten.webp)](assets/magi_kitten.mp4) | [![A coral reef with a turtle](assets/magi_reef.webp)](assets/magi_reef.mp4) |
-| [![A corgi plays the drums](assets/magi_corgi.webp)](assets/magi_corgi.mp4) | [![A dog catches a frisbee on the beach](assets/action.webp)](assets/action.mp4) |
+| [![A coral reef with a turtle](assets/magi_reef.webp)](assets/magi_reef.mp4) | [![A corgi plays the drums](assets/magi_corgi.webp)](assets/magi_corgi.mp4) |
+| [![A dog catches a frisbee on the beach](assets/action.webp)](assets/action.mp4) | [![A hand lifts a slice of pizza](assets/pizza.webp)](assets/pizza.mp4) |
+
+[Pizza in all three versions](assets/magi_pizza_3way.mp4)
 
 ### LingBot-Video demos
 
