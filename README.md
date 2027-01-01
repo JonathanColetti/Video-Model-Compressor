@@ -12,7 +12,7 @@ MAGI-2 is an AI model that turns text into video with sound. The original is far
 
 It runs on a gaming PC with an **8 GB graphics card, 32 GB of RAM and 115 GB free on a fast SSD**. Most of the model stays on the SSD and is read while it works, so a fast SSD matters. Type what you want to see, and you get a 5 second video at 640×352 in about 5 to 9 minutes.
 
-[Try it in ComfyUI](#run-it-in-comfyui) · [See the results](#results) · [Watch the video](assets/fisherman.mp4)
+**[Try it in your browser](https://huggingface.co/spaces/JonathanColetti/MAGI-2-8GB)** · [Run it in ComfyUI](#run-it-in-comfyui) · [See the results](#results) · [Watch the video](assets/fisherman.mp4)
 
 ## Choose what it protects
 
