@@ -130,6 +130,7 @@ We made 84 more clips of 10 seconds with each version, 48 of them with movement,
 - The prompts are a fixed random draw from VBench: `--prompts benchmark`. None of them picked the experts.
 - Five more VBench measures had 4 clips each, too few to say anything. The other five need extra software, and we did not run them.
 - We also made 12 of the action prompts with H3, a paid online service. H3 has the sharper picture (73.5% against 65.4%) and smoother motion (99.2% against 98.6%). Ours scores higher on looks (67.4% against 62.3%) and more of its clips really move (9 of 12 against 5). H3 made larger videos with more frames per second, and 12 prompts are few, so this is not a ranking.
+- We found no published VBench score for the original MAGI-2. The [KwaiMuse report](https://arxiv.org/abs/2612.19171) (table 5) used six VBench measures on the older MAGI-2 Preview: picture quality 73.7%, looks 55.0%, smooth motion 98.2%, subject stays the same 84.7%. Those were product videos made from reference pictures, so **the numbers cannot be compared with ours**.
 
 </details>
 
