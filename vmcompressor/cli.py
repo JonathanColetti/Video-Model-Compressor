@@ -39,7 +39,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=42)
     p = command("cut", "remove the least used experts")
     p.add_argument("--drop", type=float, required=True, help="0.25 removes a quarter")
-    p = command("search", "search for the cut with the least damage (needs optuna)")
+    p = command("search", "search for the cut with the least damage (needs optuna, and cmaes for --algorithm cmaes)")
     p.add_argument("--drop", type=float, required=True, help="0.25 removes a quarter")
     p.add_argument("--trials", type=int, default=100, help="run it again with a higher number to go on after a stop")
     p.add_argument("--batch", type=int, default=12, help="trials per run of the model")
@@ -56,10 +56,20 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--vbench", action="store_true", help="VBench's own scores (needs VBench and prompts from `--prompts benchmark` or `vbench_full`)")
     p = command("export", "write the smaller model")
     p.add_argument("--out", required=True, help="new folder for the model")
-    p.add_argument("--bits", type=int, default=0, choices=(0, 2, 3, 4), help="also store the experts in this many bits (0: as they are)")
+    p.add_argument("--bits", type=int, default=0, choices=(0, 2, 3, 4), help="also store the experts in this many bits (0: as they are). Only for lingbot: MAGI-2 is compressed already")
     for name in ("record", "preview", "search"):
         sub.choices[name].add_argument("--gpus", type=int, default=1, help="graphics cards that work at the same time, each with its own copy of the model")
     return ap
+
+
+def settings(file: str) -> dict:
+    """The best settings of an earlier search, from its CUT.json or CUT_search.json."""
+    data = json.loads(Path(file).read_text(encoding="utf-8"))
+    if "best" in data:  # every trial of a search
+        return next(t["settings"] for t in data["trials"] if t["trial"] == data["best"])
+    if "search" not in data:
+        raise ValueError(f"{file} is not from a finished search")
+    return data["search"]["settings"]
 
 
 def run(a: argparse.Namespace) -> int:
@@ -78,8 +88,10 @@ def run(a: argparse.Namespace) -> int:
     if a.command in ("map", "score"):
         print(project.map(a.name) if a.command == "map" else project.score(a.name, a.clip, a.sound, a.vbench))
         return 0
-    keep = project.cut(a.name, a.drop) if a.command == "cut" else project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.final_prompts, a.algorithm, a.gpus,
-                                                                                        [json.loads(Path(f).read_text(encoding="utf-8"))["search"]["settings"] for f in a.start])
+    if a.command == "cut":
+        keep = project.cut(a.name, a.drop)
+    else:
+        keep = project.search(a.name, a.drop, a.trials, a.batch, a.prompts, a.final_prompts, a.algorithm, a.gpus, [settings(f) for f in a.start])
     print(f"{a.name}: {1 - float(keep.double().mean()):.1%} of the experts removed")
     return 0
 

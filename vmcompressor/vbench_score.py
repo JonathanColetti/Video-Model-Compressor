@@ -19,13 +19,15 @@ NAMES = {"subject_consistency": "Subject stays the same", "background_consistenc
 
 
 def lay_out(prompts: list[dict], videos: Path, out: Path) -> Path:
-    """Copy the videos under the names that VBench expects, and list the prompts that there are. Returns the list."""
+    """Copy the videos under the names that VBench expects, and list the prompts that there are. Returns the list.
+    Two pairs of VBench's prompts have the same short text: their videos become number 0 and 1 of it, and both count for both."""
     folder = out / "videos"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     info = []
     for p in prompts:
-        shutil.copyfile(videos / f"{p['name']}.mp4", folder / f"{p['short']}-0.mp4")
+        number = sum(i["prompt_en"] == p["short"] for i in info)
+        shutil.copyfile(videos / f"{p['name']}.mp4", folder / f"{p['short']}-{number}.mp4")
         info.append({"prompt_en": p["short"], "dimension": p["dimensions"], **({"auxiliary_info": p["auxiliary_info"]} if "auxiliary_info" in p else {})})
     path = out / "prompts.json"
     path.write_text(json.dumps(info, indent=1), encoding="utf-8")

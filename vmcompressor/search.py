@@ -37,13 +37,14 @@ def curve(points: list[float], layers: int) -> list[float]:
     return out
 
 
-def sampler(algorithm: str, seed: int, batch: int):
+def sampler(algorithm: str, seed: int, batch: int, best: dict | None = None):
+    """``best``: the best settings of a search that goes on. CMA-ES starts again around them, TPE learns from all old trials."""
     import optuna
 
     if algorithm == "tpe":
         return optuna.samplers.TPESampler(seed=seed, multivariate=True, constant_liar=True)
     if algorithm == "cmaes":
-        return optuna.samplers.CmaEsSampler(seed=seed, popsize=max(batch, 5))
+        return optuna.samplers.CmaEsSampler(x0=best, seed=seed, popsize=max(batch, 5))
     if algorithm == "random":
         return optuna.samplers.RandomSampler(seed=seed)
     raise ValueError(f"Unknown algorithm {algorithm}. There are: {', '.join(ALGORITHMS)}")
@@ -92,7 +93,7 @@ def search(model, cards, weights: list[torch.Tensor], spoken: list[bool], drop: 
         rows = old["trials"]
         print(f"Going on after {len(rows)} trials", flush=True)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
-    study = optuna.create_study(sampler=sampler(algorithm, len(rows), batch))
+    study = optuna.create_study(sampler=sampler(algorithm, len(rows), batch, min(rows, key=lambda r: r["score"])["settings"] if rows else None))
     for r in rows:
         study.add_trial(optuna.trial.create_trial(params=r["settings"], distributions=space, value=r["score"]))
     if not rows:

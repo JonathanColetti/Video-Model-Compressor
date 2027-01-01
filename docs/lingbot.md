@@ -2,14 +2,14 @@
 
 [Back to the front page](../README.md)
 
-[![A frozen river: 60 GB on the left, 8 GB on the right](../assets/river.webp)](../assets/river.mp4)
+[![A frozen river: 60 GB on the left, 8 GB on the right](../assets/river.webp)](https://huggingface.co/JonathanColetti/LingBot-Video-MoE-DMD-Small/blob/main/samples/river.mp4)
 
 *Same prompt and seed. Left: the full [LingBot-Video MoE DMD](https://huggingface.co/robbyant/lingbot-video-moe-dmd-30b-a3b), 60 GB. Right: ours, with 25% of the experts removed and the rest in 2 bits. Both made on a large card. The video changes, because every version draws its own take.*
 
 It makes videos **without sound**, 5 seconds at 832×480, and the licence (Apache 2.0) allows commercial use. In your `ComfyUI/custom_nodes` folder:
 
 ```bash
-git clone https://github.com/JonathanColetti/Video-Model-Compressor
+git clone --depth 1 https://github.com/JonathanColetti/Video-Model-Compressor
 python Video-Model-Compressor/setup_lingbot.py
 ```
 

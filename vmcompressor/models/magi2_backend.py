@@ -1,5 +1,8 @@
-#!/usr/bin/env python3
-"""Two questions about MAGI-2 on small graphics cards, answered with the stock MAGI-2-ComfyUI backend.
+"""The stock MAGI-2-ComfyUI backend without ComfyUI, for models/magi2.py. Also a test of its own, see docs/low-vram-test.md:
+
+    python -m vmcompressor.models.magi2_backend check --nodes-dir MAGI-2-ComfyUI --models-dir models
+
+Two questions about MAGI-2 on small graphics cards.
 
   check   Is this PC ready? Card, RAM, disk space, SSD speed, missing files.
   run     Does it fit on an N GB card, and how long does it take? Also records which experts the model uses.
@@ -29,6 +32,8 @@ import wave
 from pathlib import Path
 
 import torch
+
+from vmcompressor import experts as shared
 
 MODALITIES = ("video", "audio", "text")
 NOT_FOR_US_GB = 0.6  # part of a card that the driver, the CUDA context and a light desktop take
@@ -95,7 +100,7 @@ def limit_card(gb: float) -> None:
 
 def available_ram_gb() -> float:
     try:
-        for line in Path("/proc/meminfo").read_text().splitlines():
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
             if line.startswith("MemAvailable"):
                 return int(line.split()[1]) / 2**20
     except OSError:
@@ -106,7 +111,7 @@ def available_ram_gb() -> float:
 def bytes_from_disk() -> int:
     """Bytes this process really read from the disk (Linux only)."""
     try:
-        return int(Path("/proc/self/io").read_text().split("read_bytes:")[1].split()[0])
+        return int(Path("/proc/self/io").read_text(encoding="utf-8").split("read_bytes:")[1].split()[0])
     except (OSError, IndexError, ValueError):
         return 0
 
@@ -220,20 +225,15 @@ class Experts:
 def choose(weights: list[torch.Tensor], drop: float) -> torch.Tensor:
     """[layer, head, expert] True = keep. Every head loses the same number. An expert counts as much as its largest share
     in video, audio or text, so that the few experts that matter for sound or text are not lost among the video tokens."""
-    total = sum(w / w.sum(dim=(-1), keepdim=True).clamp_min(1e-12) for w in weights) / len(weights)
-    score = total.max(dim=1).values
-    n = score.shape[-1]
-    keep_n = n - int(round(n * drop))
-    if not 8 <= keep_n <= n:
-        raise SystemExit("--drop: at least 8 experts per head have to stay")
-    keep = torch.zeros_like(score, dtype=torch.bool)
-    return keep.scatter_(-1, score.topk(keep_n, dim=-1).indices, True)
+    try:
+        return shared.choose(weights, drop, active=8)
+    except ValueError as e:
+        raise SystemExit(f"--drop: {e}")
 
 
 def lost(weight: torch.Tensor, keep: torch.Tensor) -> dict[str, float]:
     """Part of the router weight of a video that fell on experts outside ``keep``, in percent."""
-    gone = (weight * (~keep)[:, None]).sum(dim=(0, 2, 3)) / weight.sum(dim=(0, 2, 3)).clamp_min(1e-12)
-    return {m: round(100 * float(g), 2) for m, g in zip(MODALITIES, gone)}
+    return dict(zip(MODALITIES, shared.lost(weight, keep)))
 
 
 def expert_report(usage: dict[str, dict], sizes: tuple[float, float]) -> tuple[list[str], list[dict]]:
@@ -319,7 +319,7 @@ def missing(found: dict[str, Path]) -> list[str]:
         if not index.is_file():
             out.append(f"model index: {index}")
         else:
-            shards = set(json.loads(index.read_text())["weight_map"].values())
+            shards = set(json.loads(index.read_text(encoding="utf-8"))["weight_map"].values())
             gone = [s for s in shards if not (found["model"] / s).is_file()]
             if gone:
                 out.append(f"model: {len(gone)} of {len(shards)} files")
@@ -330,7 +330,10 @@ def load_backend(nodes: Path):
     """The backend without ComfyUI: importing the node package itself would need ComfyUI."""
     if not (nodes / "backend" / "pipeline.py").is_file():
         raise SystemExit(f"--nodes-dir: {nodes} is not a MAGI-2-ComfyUI folder")
-    pkg = types.ModuleType("magi2_low_vram_backend")
+    loaded = sys.modules.get("magi2_low_vram_backend")
+    if loaded is not None and loaded.__path__ != [str(nodes / "backend")]:
+        raise SystemExit(f"Already running with {loaded.__path__[0]}: start Python again to use {nodes}")
+    pkg = loaded or types.ModuleType("magi2_low_vram_backend")
     pkg.__path__ = [str(nodes / "backend")]
     sys.modules[pkg.__name__] = pkg
     pipe = importlib.import_module(f"{pkg.__name__}.pipeline")
@@ -376,7 +379,7 @@ def one_video(args, pipe, found: dict[str, Path], prompt: str, steps: int, path:
         stage = "video"
 
         def progress(cur, total, *_, **__):
-            if cur % (total // steps) == 0:
+            if cur % max(1, total // steps) == 0:
                 ticks.append(time.time())
 
         bundle = {"model_path": found["model"], "code_dir": native,
@@ -460,7 +463,9 @@ def prepare(args):
         limit_card(args.card_gb)
     pipe, tr = load_backend(args.nodes_dir)
     label = f"{name}, limited to {args.card_gb:g} GB" if limited else f"{name}, {real_gb:.0f} GB"
-    return found, pipe, Experts(tr), label
+    if not hasattr(tr, "experts_log"):  # a second model in the same program shares it, instead of counting twice
+        tr.experts_log = Experts(tr)
+    return found, pipe, tr.experts_log, label
 
 
 def write_report(out: Path, report: dict, lines: list[str]) -> None:
@@ -516,7 +521,7 @@ def cmd_prune(args) -> int:
     if not (out / "experts.pt").is_file():
         raise SystemExit(f"No experts.pt in {out}: use `run` first")
     saved = torch.load(out / "experts.pt", weights_only=True)
-    before = json.loads((out / "report.json").read_text())
+    before = json.loads((out / "report.json").read_text(encoding="utf-8"))
     for k, v in before["settings"].items():  # the same video, apart from the experts
         setattr(args, k, v)
     args.model = Path(before["model"])

@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 NODES = "https://github.com/alisson-anjos/MAGI-2-ComfyUI"
+NODES_VERSION = "69c2208a916ececb80ab085f5530f645c10044ae"  # the version that we tested: it changes many times a day, and our node changes parts of it
 NAME, ORIGINAL = "magi2_lite25", "qtip_15_mix_sharded"
 RECIPE = HERE / "vmcompressor" / "recipes" / f"{NAME}.pt"
 WORKFLOW = "magi2_lite25_t2v_8step"
@@ -59,7 +62,7 @@ def find_python(comfy: Path) -> str:
 
 
 def find_pack(comfy: Path, name: str) -> Path | None:
-    return next((p for p in (comfy / "custom_nodes").iterdir() if p.name.lower() == name.lower()), None)
+    return next((p for p in (comfy / "custom_nodes").iterdir() if p.is_dir() and p.name.lower() == name.lower()), None)
 
 
 def install_nodes(comfy: Path) -> None:
@@ -67,20 +70,31 @@ def install_nodes(comfy: Path) -> None:
     if pack is None:
         print("Installing MAGI-2-ComfyUI by Alissonerdx ...", flush=True)
         pack = comfy / "custom_nodes" / "MAGI-2-ComfyUI"
-        if shutil.which("git"):
-            subprocess.run(["git", "clone", "--quiet", "--depth", "1", NODES, str(pack)], check=True)
-        else:
-            with urllib.request.urlopen(f"{NODES}/archive/refs/heads/main.zip", timeout=120) as r:
-                zipfile.ZipFile(io.BytesIO(r.read())).extractall(comfy / "custom_nodes")
-            (comfy / "custom_nodes" / "MAGI-2-ComfyUI-main").rename(pack)
+        with urllib.request.urlopen(f"{NODES}/archive/{NODES_VERSION}.zip", timeout=120) as r:
+            zipfile.ZipFile(io.BytesIO(r.read())).extractall(comfy / "custom_nodes")
+        (comfy / "custom_nodes" / f"MAGI-2-ComfyUI-{NODES_VERSION}").rename(pack)
     print("Installing what the nodes need ...", flush=True)
     if subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "-r", str(pack / "requirements.txt")]).returncode:
         stop(f"pip failed, see above. Install {pack / 'requirements.txt'} with ComfyUI's Python, then run this again.")
-    if HERE.parent != comfy / "custom_nodes":  # this repo is somewhere else: copy what ComfyUI needs
-        ours = comfy / "custom_nodes" / "Video-Model-Compressor"
-        for part in ("vmcompressor", "example_workflows"):
-            shutil.copytree(HERE / part, ours / part, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copy2(HERE / "__init__.py", ours)
+    install_our_node(comfy)
+
+
+def install_our_node(comfy: Path) -> None:
+    """If this repo is not in custom_nodes, copy what ComfyUI needs to it."""
+    if HERE.parent == comfy / "custom_nodes":
+        return
+    ours = comfy / "custom_nodes" / "Video-Model-Compressor"
+    for part in ("vmcompressor", "example_workflows", "licenses"):
+        shutil.copytree(HERE / part, ours / part, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+    for file in ("__init__.py", "LICENSE", "NOTICE"):
+        shutil.copy2(HERE / file, ours)
+
+
+def free_gb(folder: Path) -> float:
+    """Free space where ``folder`` is, or will be."""
+    while not folder.exists():
+        folder = folder.parent
+    return shutil.disk_usage(folder).free / 1e9
 
 
 def build_model(original: Path, out: Path) -> None:
@@ -92,6 +106,18 @@ def build_model(original: Path, out: Path) -> None:
     keep = torch.load(RECIPE, weights_only=True)
     note = {"modified_with": "Video Model Compressor", "modification": f"{1 - float(keep.double().mean()):.1%} of the experts removed, other weights unchanged"}
     Magi2.export({"checkpoint": str(original), "models_dir": ""}, keep, out, note)
+
+
+def is_older(out: Path) -> bool:
+    """Was the smaller model made from an earlier list of experts than the one in this repo?"""
+    import torch
+
+    record = out / "vmcompressor.json"
+    if not record.is_file():
+        return False
+    made = json.loads(record.read_text(encoding="utf-8")).get("expert_numbers", {})
+    now = [k.flatten().nonzero().flatten().tolist() for k in torch.load(RECIPE, weights_only=True)]
+    return bool(made) and list(made.values()) != now
 
 
 def main() -> None:
@@ -109,23 +135,25 @@ def main() -> None:
 
     models = (a.models.expanduser() if a.models else comfy / "models").resolve()
     out = models / "diffusion_models" / NAME
-    models.mkdir(parents=True, exist_ok=True)
+    original = models / "diffusion_models" / ORIGINAL
+    build = (original / "model.safetensors.index.json").is_file()
     have = sum(f.stat().st_size for f in out.glob("*.safetensors")) / 1e9 if out.is_dir() else 0
     has_text = (models / "text_encoders" / "qwen3.5_27b_w4a8_int.safetensors").is_file()
-    need = max(0, MODEL_GB - round(have)) + SUPPORT_GB * (not has_text)
-    free = shutil.disk_usage(models).free / 1e9
+    model, support = max(0, MODEL_GB - round(have)), SUPPORT_GB * (not has_text)
+    need, download = model + support, support if build else model + support
+    free = free_gb(models)
     print(f"ComfyUI: {comfy}\nPython:  {python}\nModels:  {models}\nDisk:    about {need:.0f} GB needed, {free:.0f} GB free")
     if free < need:
         stop(f"Not enough space. Free {need - free:.0f} GB, or use another disk:\n  python setup_magi2_lite.py --models /path/on/another/disk")
-    if need and not a.yes and input(f"Download up to {need:.0f} GB. Start? [Y/n] ").strip().lower() not in ("", "y", "yes"):
+    question = f"Download up to {download:.0f} GB." if download else "Make the smaller model from the original that you have."
+    if need and not a.yes and input(f"{question} Start? [Y/n] ").strip().lower() not in ("", "y", "yes"):
         stop("Nothing was changed.")
 
     print("\n[1/3] Nodes", flush=True)
     install_nodes(comfy)
     print("\n[2/3] Model, text encoder, decoders and turbo LoRA", flush=True)
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
-    original = models / "diffusion_models" / ORIGINAL
-    build = (original / "model.safetensors.index.json").is_file()
+    models.mkdir(parents=True, exist_ok=True)
     command = [sys.executable, str(HERE / "scripts" / "download_turbo.py"), str(models), *(["--no-model"] if build else [])]
     if subprocess.run(command).returncode:
         stop("The download broke off, see above. Run the same command again: it goes on where it was.")
@@ -136,17 +164,19 @@ def main() -> None:
         print("Making the smaller model from the original that you already have. The original is not changed.", flush=True)
         sys.path.insert(0, str(HERE))
         build_model(original, out)
+    elif build and is_older(out):
+        print(f"\nYour smaller model was made with an older list of experts. For the new one, delete this folder and run this again:\n  {out}")
     where = "Workflow > Browse Templates > " + (HERE.name if HERE.parent == comfy / "custom_nodes" else "Video-Model-Compressor")
     print(f"\nREADY. Two steps left:\n  1. Restart ComfyUI.\n  2. Open {WORKFLOW} in {where}, and press Run.")
 
 
 def tell_comfy(comfy: Path, models: Path) -> None:
     config = comfy / "extra_model_paths.yaml"
-    config.touch()
-    old = config.read_text("utf-8")
-    if models.as_posix() not in old:
+    old = config.read_text("utf-8") if config.is_file() else ""
+    if not re.search(rf"""^\s*base_path:\s*["']?{re.escape(models.as_posix())}/?["']?\s*$""", old, re.M):
+        entry = f"magi2_lite_{n}" if (n := len(re.findall(r"^magi2_lite(?:_\d+)?:", old, re.M))) else "magi2_lite"  # a name can be there only once
         folders = "".join(f"    {n}: {n}\n" for n in ("diffusion_models", "text_encoders", "vae", "vae_approx", "loras"))
-        config.write_text(old + ("\n" if old and not old.endswith("\n") else "") + f'magi2_lite:\n    base_path: "{models.as_posix()}"\n{folders}', encoding="utf-8")
+        config.write_text(old + ("\n" if old and not old.endswith("\n") else "") + f'{entry}:\n    base_path: "{models.as_posix()}"\n{folders}', encoding="utf-8")
 
 
 if __name__ == "__main__":

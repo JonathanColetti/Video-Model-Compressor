@@ -25,4 +25,5 @@ class Clip:
         with self.torch.inference_mode():
             out = self.model(**inputs)
         i, t = (self.torch.nn.functional.normalize(x.float(), dim=-1) for x in (out.image_embeds, out.text_embeds))
-        return 100 * float((i @ t.T).mean()), 100 * float((i[1:] * i[:-1]).sum(-1).mean())
+        steady = (i[1:] * i[:-1]).sum(-1).mean() if len(i) > 1 else 1.0  # one picture cannot change
+        return 100 * float((i @ t.T).mean()), 100 * float(steady)

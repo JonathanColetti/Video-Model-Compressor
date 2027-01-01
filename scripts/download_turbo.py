@@ -9,7 +9,14 @@ from pathlib import Path
 
 OURS = "JonathanColetti/MAGI-2-ComfyUI-Turbo"
 ALISSONERDX = "Alissonerdx/MAGI-2-ComfyUI"
-TESTED = {ALISSONERDX: "8a499cda63c003a782c48287292cad1f065aaeda"}  # so that a renamed file there does not break the install
+TESTED = {  # so that a renamed file there does not break the install. Ours is not here: an update of our model should arrive
+    ALISSONERDX: "8a499cda63c003a782c48287292cad1f065aaeda",
+    "Qwen/Qwen3.5-27B": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+    "sand-ai/MAGI-2-TurboVAED": "e71461270f40d2d3f0105961213ba959e06d668b",
+    "Wan-AI/Wan2.2-TI2V-5B": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
+    "earlab/EAR_VAE": "5950873f1bca6d105fb873af8b68f43b05380093",
+    "lightx2v/Autoencoders": "043793f3b3a2ea8db7d0ed8b5a0e8134436d529b",
+}
 PARTS = [  # what it is, repo on Hugging Face, files, folder inside models
     ("Text encoder, 18 GB", ALISSONERDX, ["qwen3.5_27b_w4a8_int.safetensors"], "text_encoders"),
     ("Tokenizer", "Qwen/Qwen3.5-27B", ["*.json", "*.txt", "*.jinja"], "text_encoders/Qwen3.5-27B"),

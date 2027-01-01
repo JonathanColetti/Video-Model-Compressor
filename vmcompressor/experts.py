@@ -5,7 +5,7 @@ from __future__ import annotations
 import torch
 
 
-def choose(weights: list[torch.Tensor], drop: float | list[float], active: int, kinds: list[float] | None = None, worst: float = 0.0,
+def choose(weights: list[torch.Tensor], drop: float | list[float] | tuple[float, ...], active: int, kinds: list[float] | None = None, worst: float = 0.0,
            counts: list[float] | None = None) -> torch.Tensor:
     """Every head of a layer loses the same number of experts. An expert counts as much as its largest share in any kind of
     token, so that experts for sound or text are not lost among the many video tokens. ``active``: experts used per token.
@@ -22,7 +22,10 @@ def choose(weights: list[torch.Tensor], drop: float | list[float], active: int, 
     score = share.amax(1)
     layers, _, n = score.shape
     keep = torch.zeros_like(score, dtype=torch.bool)
-    for i, d in enumerate(drop if isinstance(drop, list) else [drop] * layers):
+    drops = list(drop) if isinstance(drop, (list, tuple)) else [drop] * layers
+    if len(drops) != layers:
+        raise ValueError(f"`drop` has {len(drops)} numbers and the model {layers} layers with experts")
+    for i, d in enumerate(drops):
         keep_n = n - round(n * d)
         if not 0 <= d < 1 or keep_n < active:
             raise ValueError(f"At least {active} of the {n} experts per head have to stay")

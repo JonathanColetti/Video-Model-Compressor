@@ -112,8 +112,8 @@ def test_export_in_pieces_gives_the_same_files(source, tmp_path, monkeypatch):
     size = sum(f.stat().st_size for f in src.glob("*.safetensors"))
     (pieces / export.INDEX).write_text(json.dumps({**index, "metadata": {"total_size": size}}))
     monkeypatch.setattr(magi2, "FULL", 32)
-    monkeypatch.setattr(magi2, "range", lambda *a: [2, 3], raising=False)
-    
+    monkeypatch.setattr(magi2, "LAYERS", [2, 3])
+
     def fetch(name):
         shutil.copy2(remote / name, pieces / name)
         return pieces / name

@@ -1,8 +1,12 @@
 Video Model Compressor
 Copyright 2026 Jonathan Coletti
 
-Under the Apache License 2.0, see LICENSE. It includes prompts from VBench, also Apache License 2.0:
-  vmcompressor/prompts/vbench.json     https://github.com/Vchitect/VBench
+Under the Apache License 2.0, see LICENSE. It includes prompts from VBench, also Apache License 2.0
+(https://github.com/Vchitect/VBench):
+  vmcompressor/prompts/vbench.json, benchmark.json and vbench_full.json
+
+The sentences in vmcompressor/prompts/speech.json are from the Harvard sentences, in
+"IEEE Recommended Practice for Speech Quality Measurements", 1969.
 
 These files are not under the Apache License:
 

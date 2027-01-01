@@ -12,7 +12,7 @@
 - [ ] Support other formats, such as W4A8 (4-bit)
 
 **Better cuts**
-- [x] A longer automatic search: 60 tries, [less change than the simple cut](results.md)
+- [x] A longer automatic search: 192 tries, [less change than the simple cut](results.md)
 - [ ] Find the cause of the rainbow and tile patterns. [First lead](../blog/pruning-magi2.md#the-rainbow): the tiles need strong compression and the turbo LoRA together. Next: more seeds
 - [x] Search with a free curve over the layers, more prompts and three algorithms (TPE, CMA-ES, random)
 - [ ] Run it on MAGI-2 with hundreds of tries, and compare the algorithms

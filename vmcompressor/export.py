@@ -60,7 +60,7 @@ def write_shard(src: Path, dst: Path, rows_of: Callable[[str], list[int] | None]
         elif rows is None:
             parts, size = [(start + a, b - a)], b - a
         else:
-            if (b - a) % shape[0] or rows[-1] >= shape[0]:
+            if not rows or (b - a) % shape[0] or rows[-1] >= shape[0]:
                 raise ValueError(f"{name}: {shape} does not have one row per expert")
             row = (b - a) // shape[0]
             parts, size, shape = [(start + a + x * row, (y - x) * row) for x, y in _runs(rows)], len(rows) * row, [len(rows), *shape[1:]]
@@ -100,6 +100,8 @@ def write_checkpoint(src: Path, dst: Path, rows_of: Callable[[str], list[int] | 
         raise ValueError(f"{dst} is not empty")
     else:
         record.write_text(json.dumps(about), encoding="utf-8")
+    if fetch and not index.get("metadata", {}).get("total_size"):
+        raise ValueError(f"{src / INDEX} does not say how large the model is")
     before = index["metadata"]["total_size"] if fetch else sum((src / s).stat().st_size for s in shards)
     done = sum((dst / s).stat().st_size for s in shards if (dst / s).is_file())
     need = int(before * about["kept"]) + 2**30 - done  # a little more than the result
@@ -110,9 +112,11 @@ def write_checkpoint(src: Path, dst: Path, rows_of: Callable[[str], list[int] | 
         if not (dst / shard).is_file():
             print(f"[{i}/{len(shards)}] {shard}", flush=True)
             piece = fetch(shard) if fetch else src / shard
-            write_shard(piece, dst / shard, rows_of, replace(piece), note)
-            if fetch:
-                piece.unlink()
+            try:
+                write_shard(piece, dst / shard, rows_of, replace(piece), note)
+            finally:
+                if fetch:
+                    piece.unlink()
         total += sum(t["data_offsets"][1] - t["data_offsets"][0] for t in read_header(dst / shard)[0].values())
     index["metadata"] = {**index.get("metadata", {}), "total_size": total}
     (dst / INDEX).write_text(json.dumps(index, indent=1), encoding="utf-8")  # last: without it the folder is not a model yet

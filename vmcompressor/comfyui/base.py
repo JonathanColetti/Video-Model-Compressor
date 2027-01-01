@@ -34,6 +34,10 @@ class LoadSmaller:
 
     @classmethod
     def VALIDATE_INPUTS(cls, model):
+        try:
+            cls.loader()
+        except RuntimeError as e:
+            return str(e)
         if model in cls.INPUT_TYPES()["required"]["model"][0]:
             return True
         return f"{model} is not installed. Run {cls.setup}, then restart ComfyUI."

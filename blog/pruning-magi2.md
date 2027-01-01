@@ -1,11 +1,11 @@
 # MAGI-2, 91% smaller: 964 GB → 87 GB, on an 8 GB card
 
-*Draft, December 30, 2026. Parts marked **open** are not settled.*
+*Written on December 30, 2026, last changed on January 1, 2027.*
 
 | | Before | Now | Change |
 |---|---:|---:|---:|
-| Size, against Sand.ai's original | 964 GB | 87.0 GB | **−91%** |
-| Size, against the QTIP-compressed version we started from | 113.1 GB | 87.0 GB | **−23%** |
+| Size, against Sand.ai's original | 964 GB | 87.3 GB | **−91%** |
+| Size, against the QTIP-compressed version we started from | 113.1 GB | 87.3 GB | **−23%** |
 | Read from the SSD per video | 633 GB | 482 GB | **−24%** |
 | Time, 640×352 | 336 s | 290 s | **−14%** |
 | Time, 896×512 | 627 s | 600 s | **−4%** |
@@ -13,7 +13,7 @@
 
 ![Size: 964 GB, then 113 GB with QTIP, then 87 GB with our cut](images/size.svg)
 
-*Everything below the first row is against the QTIP-compressed version. RTX 3070 with 8 GB, 5 seconds of video, 6 steps. 640×352 is the average of two runs, 896×512 is one run. Speed and memory were measured with the simple cut, which is almost the same size (87.6 GB).*
+*Everything below the first row is against the QTIP-compressed version. RTX 3070 with 8 GB, 5 seconds of video, 6 steps. 640×352 is the average of two runs, 896×512 is one run, so take the times as a guide. The changes were calculated before rounding. Speed and memory were measured with the simple cut, which is almost the same size (87.6 GB).*
 
 **Built on:** [MAGI-2](https://huggingface.co/sand-ai/MAGI-2) by Sand.ai, and the QTIP-compressed version, turbo LoRA and low-memory code by [Alissonerdx](https://github.com/alisson-anjos/MAGI-2-ComfyUI). Most of the 91% is that compression. Our part is removing 25% of the experts.
 
@@ -31,7 +31,7 @@ Before cutting anything, we ran the QTIP-compressed version, with all its expert
 | 896×512 | 10.4 min | 7.3 GB | good |
 | 1280×720 | 32 min | 7.1 GB | a ghost of the face |
 
-One prompt, one seed, a Linux server with nothing else on the card.
+One prompt, one seed, a Linux server with nothing else on the card. This was our first measurement. In the later comparison at the top, the same model took 336 seconds (5.6 minutes) at 640×352.
 
 Every video read 633 GB from the SSD, because the model does not fit in memory and is loaded again at every step. That is the number we want to bring down.
 
@@ -203,7 +203,7 @@ These are router numbers, not finished videos, and they all use the simple cut. 
 
 It is easy to choose prompts that make you look good. So the main test uses 56 prompts drawn at random from [VBench](https://github.com/Vchitect/VBench), a common benchmark for video models. The script that draws them is in the repo. It is a sample and not an official VBench score.
 
-32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became blocks of colour. The searched cuts did not fix that one. [All 24 are here](../assets/vbench_all_24.mp4).
+32 of them picked the experts and the other 24 were the test. By eye, 23 of the 24 hold up with 25% of the experts off. In the other one, the charts on a meeting room screen became blocks of colour. The searched cuts did not fix that one. [All 24 are here](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/vbench_all_24.mp4).
 
 ## Ten seconds, with movement
 

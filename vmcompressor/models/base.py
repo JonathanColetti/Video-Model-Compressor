@@ -14,11 +14,12 @@ class Model:
 
     @classmethod
     def check(cls, given: dict) -> dict:
-        """Fill in the defaults. Text from the command line becomes a number where the default is one."""
+        """Fill in the defaults. Text from the command line becomes a number where the default is one.
+        There are no yes/no settings yet: text like "false" would count as yes."""
         unknown = set(given) - set(cls.options)
         if unknown:
             raise ValueError(f"Unknown setting {', '.join(sorted(unknown))}. This model has: {', '.join(cls.options)}")
-        out = {k: type(d)(given.get(k, d)) if isinstance(d, (int, float)) else given.get(k, d) for k, d in cls.options.items()}
+        out = {k: type(d)(given.get(k, d)) if isinstance(d, (int, float)) and not isinstance(d, bool) else given.get(k, d) for k, d in cls.options.items()}
         gone = [k for k, v in out.items() if v is None]
         if gone:
             raise ValueError(f"Required setting: {', '.join(gone)}")

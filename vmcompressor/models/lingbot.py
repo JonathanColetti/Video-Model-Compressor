@@ -19,6 +19,7 @@ from queue import Queue
 import torch
 
 from vmcompressor import compress
+from vmcompressor.export import read_header
 from vmcompressor.models.base import Model
 
 INDEX = "diffusion_pytorch_model.safetensors.index.json"
@@ -130,16 +131,17 @@ class Runner:
             if i == 0:
                 self.states = [x] * len(self.cuts)
             keep, usage, self.usage = self.keep, self.usage, None
-            for n, cut in enumerate(self.cuts):
-                self.keep = cut
-                self.states[n] = run(block, self.states[n], time6, rotary, attention_mask)
-            self.keep, self.usage = keep, usage
-            x = run(block, x, time6, rotary, attention_mask)
-            for name in tensors:
-                if not name.startswith("ffn.experts."):
-                    put(block, name, None)
-            self.expert_weights = {}
-            return x
+            try:
+                for n, cut in enumerate(self.cuts):
+                    self.keep = cut
+                    self.states[n] = run(block, self.states[n], time6, rotary, attention_mask)
+                self.keep, self.usage = keep, usage
+                return run(block, x, time6, rotary, attention_mask)
+            finally:  # also when the card is full, so that nothing stays on it
+                self.keep, self.usage, self.expert_weights = keep, usage, {}
+                for name in tensors:
+                    if not name.startswith("ffn.experts."):
+                        put(block, name, None)
 
         return forward
 
@@ -193,7 +195,7 @@ class Runner:
 
 def build(code_dir: Path, folder: Path, device: str, card_gb: float, amount: float = 1.0) -> Runner:
     if str(code_dir) not in sys.path:
-        sys.path.insert(0, str(code_dir))
+        sys.path.append(str(code_dir))
     from accelerate import init_empty_weights
     from lingbot_video.transformer_lingbot_video import LingBotVideoTransformer3DModel
 
@@ -339,6 +341,7 @@ class LingBot(Model):
     def _frames(self, latents: torch.Tensor):
         """[frames, height, width, 3], from 0 to 1"""
         cuda = self.device == "cuda"
+        self.runner.next = None  # the first layer, which was read again for a next step that does not come
         if cuda and torch.cuda.mem_get_info()[0] < 14e9:
             self.runner.on_card.clear()  # room for the last part, which turns the result into pictures
         if cuda:
@@ -356,8 +359,10 @@ class LingBot(Model):
     @torch.no_grad()
     def generate(self, prompt, seed, steps, path, keep):
         r = self.runner
-        r.keep, n = keep, self._shape()
-        r.usage = torch.zeros(n[0], len(self.kinds), *n[1:], dtype=torch.float64)
+        r.keep = keep
+        if keep is None:  # only the full model is counted
+            n = self._shape()
+            r.usage = torch.zeros(n[0], len(self.kinds), *n[1:], dtype=torch.float64)
         if self.device == "cuda":
             torch.cuda.reset_peak_memory_stats()
         start = time.time()
@@ -396,7 +401,7 @@ class LingBot(Model):
             if r.cuts:
                 full = r.finish(r.compare)
                 for i, state in enumerate(r.states):
-                    errors[i] += float((r.finish(state) - full).norm() / full.norm()) / len(at)
+                    errors[i] += float((r.finish(state) - full).norm() / full.norm().clamp_min(1e-12)) / len(at)
             r.cuts, r.states, r.compare = [], [], None
             step[0] += 1
 
@@ -445,6 +450,8 @@ def write(src: Path, dst: Path, keep: torch.Tensor | None, bits: int, note: dict
     index = json.loads((src / INDEX).read_text(encoding="utf-8"))
     if dst.resolve() == src.resolve():
         raise ValueError("Choose another folder than the source")
+    if any(".ffn.experts." in name and name.endswith(tuple(f".{p}" for p in compress.PARTS)) for name in index["weight_map"]):
+        raise ValueError(f"{src} is compressed already: start from the original model")
     dst.mkdir(parents=True, exist_ok=True)
     about = {"bits": bits, "kept": 1.0 if keep is None else float(keep.double().mean()), "expert_numbers": {} if keep is None else {str(i): k.flatten().nonzero().flatten().tolist() for i, k in enumerate(keep)}, **note}
     record = dst / "vmcompressor.json"
@@ -473,7 +480,7 @@ def write(src: Path, dst: Path, keep: torch.Tensor | None, bits: int, note: dict
     for shard in shards:
         with safe_open(dst / shard, "pt") as f:
             where.update(dict.fromkeys(f.keys(), shard))
-        total += (dst / shard).stat().st_size
+        total += sum(b - a for a, b in (t["data_offsets"] for t in read_header(dst / shard)[0].values()))
     (dst / "config.json").write_text((src / "config.json").read_text(encoding="utf-8"), encoding="utf-8")
     (dst / INDEX).write_text(json.dumps({"metadata": {"total_size": total}, "weight_map": where}, indent=1), encoding="utf-8")  # last: now it is a model
-    return sum((src / s).stat().st_size for s in shards), total
+    return sum((src / s).stat().st_size for s in shards), sum((dst / s).stat().st_size for s in shards)

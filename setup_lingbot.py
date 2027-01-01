@@ -17,7 +17,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from setup_magi2_lite import HERE, find_comfy, find_python, stop
+from setup_magi2_lite import HERE, find_comfy, find_python, free_gb, install_our_node, stop
 
 CODE = "https://github.com/Robbyant/lingbot-video/archive/{}.zip"
 CODE_VERSION = "dd5c231e793406c6a8893e9e4307008a9c2adfe4"
@@ -43,15 +43,6 @@ def install_code(folder: Path) -> None:
     new.rename(folder)
 
 
-def install_node(comfy: Path) -> None:
-    if HERE.parent == comfy / "custom_nodes":
-        return
-    ours = comfy / "custom_nodes" / "Video-Model-Compressor"
-    for part in ("vmcompressor", "example_workflows"):
-        shutil.copytree(HERE / part, ours / part, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copy2(HERE / "__init__.py", ours)
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description="Install the smaller LingBot-Video for ComfyUI.")
     ap.add_argument("--comfy", type=Path, help="ComfyUI folder (default: found automatically)")
@@ -63,9 +54,8 @@ def main() -> None:
         raise SystemExit(subprocess.run([python, str(HERE / "setup_lingbot.py"), "--comfy", str(comfy), *(["--yes"] if a.yes else [])]).returncode)
 
     out = comfy / "models" / "lingbot_video"
-    out.mkdir(parents=True, exist_ok=True)
     have = sum(f.stat().st_size for f in out.rglob("*") if f.is_file()) / 1e9
-    need, free = max(0.0, SIZE_GB - have), shutil.disk_usage(out).free / 1e9
+    need, free = max(0.0, SIZE_GB - have), free_gb(out)
     print(f"ComfyUI: {comfy}\nPython:  {python}\nDisk:    about {need:.0f} GB needed, {free:.0f} GB free")
     if free < need:
         stop(f"Not enough space. Free {need - free:.0f} GB, then run this again.")
@@ -75,6 +65,7 @@ def main() -> None:
     print("\n[1/3] What the node needs", flush=True)
     if subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", *NEEDS]).returncode:
         stop("pip failed, see above.")
+    out.mkdir(parents=True, exist_ok=True)
     print("\n[2/3] Model, text encoder and decoder", flush=True)
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     from huggingface_hub import snapshot_download
@@ -86,7 +77,7 @@ def main() -> None:
     except OSError as e:
         stop(f"The download broke off: {e}\nRun the same command again: it goes on where it was.")
     print("\n[3/3] Node and workflow", flush=True)
-    install_node(comfy)
+    install_our_node(comfy)
     where = HERE.name if HERE.parent == comfy / "custom_nodes" else "Video-Model-Compressor"
     print(f"\nREADY. Two steps left:\n  1. Restart ComfyUI.\n  2. Open {WORKFLOW} in Workflow > Browse Templates > {where}, and press Run.")
 

@@ -13,12 +13,21 @@ import numpy as np
 
 
 def frames(path: Path, every: int = 4) -> np.ndarray:
-    size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
+    """Every 4th (``every``) picture, [frames, height, width, colour]. Only those are kept in memory."""
+    size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                                     "-of", "csv=p=0", str(path)], text=True).strip().split(",")
     w, h = int(size[0]), int(size[1])
-    # every frame, without options that only new or only old versions of ffmpeg know
-    raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(path), "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
-    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)[::every].astype(np.float32)
+    # ffmpeg gives every frame, without options that only new or only old versions of it know
+    command = ["ffmpeg", "-loglevel", "error", "-i", str(path), "-map", "0:v:0", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
+    kept, n = [], 0
+    with subprocess.Popen(command, stdout=subprocess.PIPE) as p:
+        while len(raw := p.stdout.read(h * w * 3)) == h * w * 3:
+            if n % every == 0:
+                kept.append(np.frombuffer(raw, np.uint8))
+            n += 1
+    if p.returncode or not kept:
+        raise ValueError(f"{path}: ffmpeg cannot read this video")
+    return np.stack(kept).reshape(-1, h, w, 3).astype(np.float32)
 
 
 def box(x: np.ndarray, k: int) -> np.ndarray:
@@ -38,6 +47,8 @@ def band(x: np.ndarray) -> float:
 
 def picture(path: Path) -> dict[str, float]:
     a = frames(path)
+    if min(a.shape[1:3]) < 24:
+        raise ValueError(f"{path}: the video has to be at least 24 pixels wide and high")
     y = a @ np.array([0.299, 0.587, 0.114], np.float32)
     detail = band(y)
     return {"brightness": float(y.mean()), "detail": detail, "motion": float(np.abs(np.diff(y, axis=0)).mean()),
@@ -47,8 +58,8 @@ def picture(path: Path) -> dict[str, float]:
 def measured(path: Path) -> dict:
     own, report = path.with_suffix(".json"), path.parent / "report.json"
     if own.is_file():
-        return json.loads(own.read_text())
-    rows = json.loads(report.read_text()).get("videos", []) if report.is_file() else []
+        return json.loads(own.read_text(encoding="utf-8"))
+    rows = json.loads(report.read_text(encoding="utf-8")).get("videos", []) if report.is_file() else []
     return next((r for r in rows if r.get("file") == path.name), {})
 
 

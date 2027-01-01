@@ -101,3 +101,21 @@ def test_reads_the_written_description():
     for bad in ("A fox.", "{broken", "{}", '{"comprehensive_description": "a fox"}', '{"comprehensive_description": {"scene_content_description": " "}}'):
         assert lingbot.read_json(bad) is None
     assert lingbot.as_prompt(json.dumps(good)) == json.dumps(good)
+
+
+def test_a_compressed_model_is_not_compressed_again(original, tmp_path):
+    _, folder = original
+    lingbot.write(folder, tmp_path / "small", None, 2, {}, ["cpu"])
+    with pytest.raises(ValueError, match="compressed already"):
+        lingbot.write(tmp_path / "small", tmp_path / "again", some_cut(), 2, {}, ["cpu"])
+    assert not (tmp_path / "again").exists()
+
+
+@torch.no_grad()
+def test_nothing_stays_on_the_card_after_an_error(original):
+    runner = lingbot.build(Path(CODE), original[1], "cpu", 0.0)
+    runner._choose = lambda *_: 1 / 0
+    with pytest.raises(ZeroDivisionError):
+        runner.model(**INPUT)
+    block = runner.model.blocks[0]
+    assert block.attn.to_q.weight is None and runner.expert_weights == {}

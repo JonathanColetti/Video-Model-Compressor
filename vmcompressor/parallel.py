@@ -10,10 +10,15 @@ from typing import Iterator
 _model = None  # in the process of a card
 
 
+def _allowed() -> list[str]:
+    """The cards that CUDA_VISIBLE_DEVICES names. Empty if it is not set: then all cards can be used."""
+    return [c for c in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if c]
+
+
 def _start(card: int, model_class, options: dict) -> None:
     global _model
-    allowed = [c for c in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if c]
-    os.environ["CUDA_VISIBLE_DEVICES"] = allowed[card] if card < len(allowed) else str(card)
+    allowed = _allowed()
+    os.environ["CUDA_VISIBLE_DEVICES"] = allowed[card] if allowed else str(card)
     _model = model_class(**options)
 
 
@@ -25,6 +30,8 @@ class Cards:
     """``run`` gives (number of the job, result) as soon as a job is ready. A free card takes the next job."""
 
     def __init__(self, model_class, options: dict, gpus: int) -> None:
+        if _allowed() and gpus > len(_allowed()):
+            raise ValueError(f"--gpus {gpus}, but CUDA_VISIBLE_DEVICES allows only {len(_allowed())}")
         self.workers = [ProcessPoolExecutor(1, multiprocessing.get_context("spawn"), _start, (i, model_class, options)) for i in range(gpus)]
 
     def run(self, method: str, jobs: list[tuple]) -> Iterator[tuple[int, object]]:

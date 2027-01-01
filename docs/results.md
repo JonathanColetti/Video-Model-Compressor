@@ -6,7 +6,7 @@ The **964 GB original is not in these tests.** It needs 8 cards with about 240 G
 
 ## 24 new prompts
 
-[![A hand lifts a slice of pizza: 113 GB on the left, 87 GB on the right](../assets/pizza.webp)](../assets/pizza.mp4)
+[![A hand lifts a slice of pizza: 113 GB on the left, 87 GB on the right](../assets/pizza.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/pizza.mp4)
 
 *Same prompt and seed. Left: MAGI-2 with QTIP compression, 113 GB. Right: the same with our cut on top, 87 GB.*
 
@@ -25,15 +25,15 @@ Both cuts remove 25% of the experts. The simple cut takes the same share from ev
 
 ![On all 24 unseen prompts our cut changes the output less than the simple cut](../blog/images/fair_test_2.svg)
 
-[![Before and after: peacock, neon building, pizza, violin lesson](../assets/before_after.webp)](../assets/before_after.mp4)
+[![Before and after: peacock, neon building, pizza, violin lesson](../assets/before_after.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/before_after.mp4)
 
 *Four of the 24, before and after our cut. Same prompt and seed.*
 
 **Here is every one, good and bad.** Left is before, right is with 25% of the experts off.
 
-[![All 24 tests](../assets/vbench_all_24.jpg)](../assets/vbench_all_24.mp4)
+[![All 24 tests](../assets/vbench_all_24.jpg)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/vbench_all_24.mp4)
 
-[Play all 24](../assets/vbench_all_24.mp4)
+[Play all 24](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/vbench_all_24.mp4)
 
 This is the one that went wrong. The charts on the screen turned into blocks of colour. The new cut did not fix it:
 
@@ -46,13 +46,13 @@ This is the one that went wrong. The charts on the screen turned into blocks of 
 - We judged by eye, from five frames of each video. Small details often change.
 - The search measured its tries on 24 of these prompts, 8 of them spoken, and on none of the 24 test prompts.
 - "Change in the output" is how far the model's prediction moves when the experts are gone, averaged over two steps.
-- The sound stays close too. CLAP, a model that compares sounds, gives 0.97 on average between before and after. Two different prompts get 0.58, and 1.00 is the same sound.
+- The sound stays close too. CLAP, a model that compares sounds, gives 0.97 on average between before and after. Two different prompts get 0.57, and 1.00 is the same sound.
 
 </details>
 
 ## 10-second scenes with movement
 
-[![A dog catches a frisbee: 113 GB on the left, 87 GB on the right](../assets/action.webp)](../assets/action.mp4)
+[![A dog catches a frisbee: 113 GB on the left, 87 GB on the right](../assets/action.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/action.mp4)
 
 *A dog runs along the beach and catches a frisbee. Same prompt and seed, 10 seconds. Left: 113 GB, made on a 48 GB card. Right: our 87 GB, made on an 8 GB RTX 3070 in 16 minutes. We picked this one because it came out well: one of the bad ones is below.*
 
@@ -79,14 +79,16 @@ We made 84 more clips of 10 seconds with each version, 48 of them with movement,
 - One video per prompt, seed 1, 640×352, 8 steps. VBench asks for five videos per prompt, so this is **not an official VBench score**. It only compares these two versions.
 - The prompts are a fixed random draw from VBench: `--prompts benchmark`. None of them picked the experts.
 - Five more VBench measures had 4 clips each, too few to say anything. The other five need extra software, and we did not run them.
-- We also made 12 of the action prompts with H3, a paid online service. H3 has the sharper picture (73.5% against 65.4%) and smoother motion (99.2% against 98.6%). Ours scores higher on looks (67.4% against 62.3%) and more of its clips really move (9 of 12 against 5). H3 made larger videos with more frames per second, and 12 prompts are few, so this is not a ranking.
+- We also made 12 of the action prompts with [H3](https://wavespeed.ai/models/wavespeed-ai/minimax-h3/text-to-video), a video model by MiniMax that we used through a paid service. H3 has the sharper picture (73.5% against 65.4%) and smoother motion (99.2% against 98.6%). Ours scores higher on looks (67.4% against 62.3%) and more of its clips really move (9 of 12 against 5). H3 made larger videos with more frames per second, and 12 prompts are few, so this is not a ranking.
 - We found no published VBench score for the original MAGI-2. The [KwaiMuse report](https://arxiv.org/abs/2612.19171) (table 5) used six VBench measures on the older MAGI-2 Preview: picture quality 73.7%, looks 55.0%, smooth motion 98.2%, subject stays the same 84.7%. Those were product videos made from reference pictures, so **the numbers cannot be compared with ours**.
 
 </details>
 
 ## Compared with QTIP compression alone
 
-This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). Speed and memory were measured with the simple cut, which is almost the same size (87.6 GB).
+These are one or two runs each, so take the times as a guide and not as exact numbers.
+
+This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI). Speed and memory were measured with the simple cut, which is almost the same size (87.6 GB). The changes were calculated before rounding.
 
 | RTX 3070, 8 GB, 5 seconds of video, 6 steps | QTIP compressed | QTIP + our cut | Change |
 | --- | ---: | ---: | ---: |
@@ -98,7 +100,7 @@ This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP vers
 
 ### The fisherman
 
-[![A fisherman at sunrise](../assets/fisherman.webp)](../assets/fisherman.mp4)
+[![A fisherman at sunrise](../assets/fisherman.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/fisherman.mp4)
 
 <details>
 <summary>How we made it</summary>

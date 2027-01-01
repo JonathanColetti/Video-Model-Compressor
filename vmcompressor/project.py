@@ -35,9 +35,12 @@ def load_prompts(source: str | Path) -> list[dict]:
         return load_prompts("vbench") + load_prompts("cars") + load_prompts("motion") + some
     path = PROMPT_SETS / f"{source}.json" if str(source) in BUILT_IN else Path(source)
     prompts = _read(path)["prompts"]
+    for p in prompts:
+        if gone := [k for k in ("name", "type", "use", "text") if k not in p]:
+            raise ValueError(f"{path}: {p.get('name', 'a prompt')} has no {', '.join(gone)}")
     names = [p["name"] for p in prompts]
-    if len(set(names)) != len(names) or any(p["use"] not in ("choose", "test") or "/" in p["name"] for p in prompts):
-        raise ValueError(f"{path}: every prompt needs its own name, and `use` has to be choose or test")
+    if len(set(names)) != len(names) or any(p["use"] not in ("choose", "test") or set("/\\") & set(p["name"]) for p in prompts):
+        raise ValueError(f"{path}: every prompt needs its own name without / or \\, and `use` has to be choose or test")
     return prompts
 
 

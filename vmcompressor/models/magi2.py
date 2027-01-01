@@ -7,13 +7,12 @@ import json
 import re
 from pathlib import Path
 
-import torch
-
 from vmcompressor import export
 from vmcompressor.comfyui.magi2 import FULL, HEADS, experts_per_layer, support
 from vmcompressor.models.base import Model
 
 EXPERT = re.compile(r"block\.layers\.(\d+)\.mlp\.moe_mlp\.(router\.weight|router\.expert_bias|W_(?:gate_up|down)\.(?:weight|weight_s_channel|weight_s_rel|comfy_quant))$")
+LAYERS = range(2, 38)  # the layers with experts in the full model
 
 
 class Magi2(Model):
@@ -25,18 +24,17 @@ class Magi2(Model):
 
     def __init__(self, **options) -> None:
         super().__init__(**options)
-        from low_vram import low_vram_test as backend
+        from vmcompressor.models import magi2_backend as backend
 
         paths = {k: Path(options[k]).expanduser().resolve() if options[k] else None for k in ("nodes_dir", "models_dir", "checkpoint", "lora")}
         self.backend, self.args = backend, argparse.Namespace(**{**options, **paths}, model=paths["checkpoint"])
         self.found, self.pipe, self.experts, self.card = backend.prepare(self.args)
         support(self.pipe)
-        if set(experts_per_layer(self.found["model"]).values()) != {FULL}:
-            self.experts.recording = False  # the usage tensor needs the same number of experts in every layer
+        self.full = set(experts_per_layer(self.found["model"]).values()) == {FULL}  # the usage tensor needs the same number in every layer
 
     def generate(self, prompt, seed, steps, path, keep):
         self.args.seed = seed
-        self.experts.keep = keep
+        self.experts.keep, self.experts.recording = keep, self.full and keep is None
         self.experts.start()
         row = self.backend.one_video(self.args, self.pipe, self.found, prompt, steps, path)
         return dict(row, card=self.card), self.experts.weight
@@ -55,7 +53,7 @@ class Magi2(Model):
                     experts.keep = keep
                     cut = original(seq, *args, **kw)
                     for j, (c, f) in enumerate(zip(cut, full, strict=True)):
-                        errors[i][j] += float((c.float() - f.float()).norm() / f.float().norm()) / len(at)
+                        errors[i][j] += float((c.float() - f.float()).norm() / f.float().norm().clamp_min(1e-12)) / len(at)
                 experts.keep = None
             step[0] += 1
             return full
@@ -77,7 +75,7 @@ class Magi2(Model):
         if bits:
             raise ValueError("The QTIP version of MAGI-2 is already compressed: leave out --bits")
         src = Path(options["checkpoint"] or Path(options["models_dir"]) / "diffusion_models" / "qtip_15_mix_sharded").expanduser().resolve()
-        sizes = dict.fromkeys(range(2, 38), FULL) if fetch else experts_per_layer(src)
+        sizes = dict.fromkeys(LAYERS, FULL) if fetch else experts_per_layer(src)
         if len(sizes) != keep.shape[0] or set(sizes.values()) != {keep.shape[-1]} or keep.shape[1] != HEADS:
             raise ValueError(f"The cut is for {keep.shape[0]} layers with {keep.shape[-1]} experts per head, and {src} is different")
         rows = {layer: keep[i].flatten().nonzero().flatten().tolist() for i, layer in enumerate(sizes)}

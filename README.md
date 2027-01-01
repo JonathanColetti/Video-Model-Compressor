@@ -2,7 +2,7 @@
 
 **Run huge video models on a normal graphics card.** This tool finds the parts of a model that do the least work and removes them.
 
-[![A dog drinks from a stream: MAGI-2 by Sand AI on WaveSpeed on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](assets/magi_dog_stream.mp4)
+[![A dog drinks from a stream: MAGI-2 by Sand AI on WaveSpeed on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_dog_stream.mp4)
 
 *Left: [MAGI-2 by Sand AI on WaveSpeed](https://wavespeed.ai/models/sand-ai/magi-2/image-to-video), a paid service, at 1080p. Right: our 87 GB version, at 640×352. The original model is 964 GB, and ours runs on an 8 GB card.*
 
@@ -18,7 +18,7 @@
 You need [ComfyUI](https://github.com/comfyanonymous/ComfyUI) and an NVIDIA card. Open a terminal in your `ComfyUI/custom_nodes` folder and get this repo:
 
 ```bash
-git clone https://github.com/JonathanColetti/Video-Model-Compressor
+git clone --depth 1 https://github.com/JonathanColetti/Video-Model-Compressor
 ```
 
 ### Run MAGI-2
@@ -59,49 +59,6 @@ A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial
 | You made the small MAGI-2 from your own 113 GB copy | Delete `models/diffusion_models/magi2_lite25` before you update |
 
 </details>
-
-## Demos
-
-Click a picture for the full video. We picked the ones that came out best. [Every test video, good and bad](docs/results.md)
-
-### MAGI-2 demos
-
-**Against MAGI-2 by Sand AI on WaveSpeed, in fast motion** (WaveSpeed on the left, our 87 GB on the right, 10 seconds)
-
-[![A zebra gallops to its herd](assets/magi_zebra.webp)](assets/magi_zebra.mp4)
-
-[![A cat jumps for a leaf and climbs a tree](assets/magi_kitten.webp)](assets/magi_kitten.mp4)
-
-*Same prompt. WaveSpeed got the first frame of our video, so that both start the same. From there, each makes its own video. WaveSpeed's is sharper, because it makes 1080p and ours here is 640×352. WaveSpeed does not say if it runs the full 964 GB, and we have not run that ourselves.*
-
-**Against the compressed version** (113 GB on the left, our 87 GB on the right, same prompt and seed)
-
-| | |
-| --- | --- |
-| [![A coral reef with a turtle](assets/magi_reef.webp)](assets/magi_reef.mp4) | [![A corgi plays the drums](assets/magi_corgi.webp)](assets/magi_corgi.mp4) |
-| [![A dog catches a frisbee on the beach](assets/action.webp)](assets/action.mp4) | [![A hand lifts a slice of pizza](assets/pizza.webp)](assets/pizza.mp4) |
-
-[Pizza in all three versions](assets/magi_pizza_3way.mp4)
-
-### LingBot-Video demos
-
-**Against the full model**
-
-[![A frozen river: 60 GB on the left, ours with 8 GB on the right](assets/river.webp)](assets/river.mp4)
-
-*Same prompt and seed. Left: the 60 GB original. Right: our 8 GB version.*
-
-**Step by step**
-
-[![A glass building: the original, without 25% of the experts, and ours](assets/lingbot_building_3way.webp)](assets/lingbot_building_3way.mp4)
-
-*Left: the 60 GB original. Middle: 25% of the experts removed. Right: ours, which also stores the rest in 2 bits.*
-
-**From one short sentence**
-
-<a href="assets/lingbot_car.mp4"><img src="assets/lingbot_car.webp" width="560" alt="A red vintage car on a coast road"></a>
-
-*"A red vintage car drives along a coast road." Made in ComfyUI on an RTX 5060 Ti that we limited to 7.5 GB.*
 
 ## Is it still good?
 
@@ -156,6 +113,49 @@ Every step is also a command, such as `vmcompressor record`. [Full guide: your o
 | AMD card? | Not tested |
 
 **Want to help?** Small fixes, issues and ideas are welcome. Larger contributions have to wait until v1 is finished. [Roadmap](docs/roadmap.md)
+
+## More demos
+
+Click a picture for the full video. We picked the ones that came out best. [Every test video, good and bad](docs/results.md)
+
+### MAGI-2 demos
+
+**Against MAGI-2 by Sand AI on WaveSpeed, in fast motion** (WaveSpeed on the left, our 87 GB on the right, 10 seconds)
+
+[![A zebra gallops to its herd](assets/magi_zebra.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_zebra.mp4)
+
+[![A cat jumps for a leaf and climbs a tree](assets/magi_kitten.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_kitten.mp4)
+
+*Same prompt. WaveSpeed got the first frame of our video, so that both start the same. From there, each makes its own video. WaveSpeed's is sharper, because it makes 1080p and ours here is 640×352. WaveSpeed does not say if it runs the full 964 GB, and we have not run that ourselves.*
+
+**Against the compressed version** (113 GB on the left, our 87 GB on the right, same prompt and seed)
+
+| | |
+| --- | --- |
+| [![A coral reef with a turtle](assets/magi_reef.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_reef.mp4) | [![A corgi plays the drums](assets/magi_corgi.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_corgi.mp4) |
+| [![A dog catches a frisbee on the beach](assets/action.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/action.mp4) | [![A hand lifts a slice of pizza](assets/pizza.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/pizza.mp4) |
+
+[Pizza in all three versions](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_pizza_3way.mp4)
+
+### LingBot-Video demos
+
+**Against the full model**
+
+[![A frozen river: 60 GB on the left, ours with 8 GB on the right](assets/river.webp)](https://huggingface.co/JonathanColetti/LingBot-Video-MoE-DMD-Small/blob/main/samples/river.mp4)
+
+*Same prompt and seed. Left: the 60 GB original. Right: our 8 GB version.*
+
+**Step by step**
+
+[![A glass building: the original, without 25% of the experts, and ours](assets/lingbot_building_3way.webp)](https://huggingface.co/JonathanColetti/LingBot-Video-MoE-DMD-Small/blob/main/samples/lingbot_building_3way.mp4)
+
+*Left: the 60 GB original. Middle: 25% of the experts removed. Right: ours, which also stores the rest in 2 bits.*
+
+**From one short sentence**
+
+<a href="https://huggingface.co/JonathanColetti/LingBot-Video-MoE-DMD-Small/blob/main/samples/lingbot_car.mp4"><img src="assets/lingbot_car.webp" width="560" alt="A red vintage car on a coast road"></a>
+
+*"A red vintage car drives along a coast road." Made in ComfyUI on an RTX 5060 Ti that we limited to 7.5 GB.*
 
 ## Thanks
 

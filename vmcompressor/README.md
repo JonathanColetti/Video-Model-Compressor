@@ -16,7 +16,7 @@ pip install -e ".[search]"      # from the root of this repo; ffmpeg has to be i
 from vmcompressor import Project
 
 project = Project.create("work", model="magi2", nodes_dir="MAGI-2-ComfyUI", models_dir="models")
-project.record()                      # make 63 videos, record which experts they use
+project.record()                      # make 86 videos, record which experts they use
 project.cut("lite25", drop=0.25)      # remove the least used quarter
 
 print(project.map("lite25"))          # the risk for each type of video
