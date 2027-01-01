@@ -17,7 +17,7 @@ SPOKEN = 4  # spoken sentences for every prompt of another type in a search: one
 def _read(path: Path):
     if not path.is_file():
         raise FileNotFoundError(f"Missing: {path}. Run the earlier steps first")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def _write(path: Path, data) -> None:
