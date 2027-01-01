@@ -67,6 +67,8 @@ class LingBotTextToVideo:
                 prompt = model.describe(prompt)
             with torch.no_grad():
                 images = torch.from_numpy(model._frames(model._latents(prompt, seed, STEPS)).copy())
+        except torch.OutOfMemoryError as e:
+            raise RuntimeError("This video is too large for your graphics card. Choose a smaller size or fewer seconds, and close other programs that use the card.") from e
         finally:
             del model, blocks
             gc.collect()

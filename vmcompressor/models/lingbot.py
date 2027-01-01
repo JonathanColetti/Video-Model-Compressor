@@ -63,7 +63,7 @@ def put(module: torch.nn.Module, name: str, x: torch.Tensor | None) -> None:
 class Runner:
     """Runs their transformer from a folder. ``keep`` [layer, group, expert] switches experts off, ``usage`` counts them."""
 
-    def __init__(self, transformer: torch.nn.Module, weights: Weights, device: str, card_gb: float) -> None:
+    def __init__(self, transformer: torch.nn.Module, weights: Weights, device: str, card_gb: float, amount: float = 1.0) -> None:
         self.model, self.weights, self.device = transformer, weights, device
         self.keep: torch.Tensor | None = None
         self.usage: torch.Tensor | None = None
@@ -74,7 +74,9 @@ class Runner:
         for name, x in weights.others().items():
             put(transformer, name, x.to(device))
         size = sum(x.nbytes for x in weights.layer(0).values()) / 1e9
-        self.stay = max(0, int((card_gb - 5.0) / size))  # so many layers stay on the card. The rest needs about 5 GB
+        # So many layers stay on the card. The others visit it one by one, next to the video itself, of which ``amount`` is the
+        # size: 1 is 5 seconds of 832x480. Measured with 2-bit experts: 1.6 GB for an amount of 0.33 and 3.7 GB for 1
+        self.stay = max(0, int((card_gb - 0.8 - 3.3 * amount - 2 * size) / size))
         for name in ("time_modulation", "norm_out_modulation"):
             module = getattr(transformer, name)
             module.forward = types.MethodType(self._once(module.forward), module)
@@ -189,7 +191,7 @@ class Runner:
         return self.model.proj_out(out.to(self.model.proj_out.weight.dtype))[:, :self.n_video].float()
 
 
-def build(code_dir: Path, folder: Path, device: str, card_gb: float) -> Runner:
+def build(code_dir: Path, folder: Path, device: str, card_gb: float, amount: float = 1.0) -> Runner:
     if str(code_dir) not in sys.path:
         sys.path.insert(0, str(code_dir))
     from accelerate import init_empty_weights
@@ -198,7 +200,7 @@ def build(code_dir: Path, folder: Path, device: str, card_gb: float) -> Runner:
     config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
     with init_empty_weights():
         model = LingBotVideoTransformer3DModel.from_config(config)
-    return Runner(model.eval(), Weights(folder), device, card_gb)
+    return Runner(model.eval(), Weights(folder), device, card_gb, amount)
 
 
 def as_prompt(text: str) -> str:
@@ -218,18 +220,34 @@ One to three prominent elements. Describe the body of an animal or a person corr
 
 
 class HalfSize(torch.nn.Module):
-    """A linear layer with its weights in 8 bits. Good enough to write a description."""
+    """A linear layer with its weights in 8 bits. Good enough to write a description. With ``stay`` off, the weights wait in
+    the computer's memory and visit the card when they are needed: slower, with the same result."""
 
-    def __init__(self, linear: torch.nn.Linear, device: str) -> None:
+    def __init__(self, linear: torch.nn.Linear, device: str, stay: bool) -> None:
         super().__init__()
-        w = linear.weight.to(device).float()
-        scale = w.abs().amax(1, keepdim=True).clamp_min(1e-12) / 127
-        self.register_buffer("w", (w / scale).round().to(torch.int8))
-        self.register_buffer("scale", scale.to(linear.weight.dtype))
+        self.w, self.scale = [], []  # in pieces, because the last layer has 150,000 rows. Not buffers: moving the model leaves them where they are
+        for rows in linear.weight.split(16384):
+            rows = rows.to(device).float()
+            scale = rows.abs().amax(1, keepdim=True).clamp_min(1e-12) / 127
+            small = (rows / scale).round().to(torch.int8)
+            self.w.append(small if stay or device == "cpu" else small.cpu().pin_memory())
+            self.scale.append(scale.to(linear.weight.dtype))
         self.bias = None if linear.bias is None else torch.nn.Parameter(linear.bias.to(device), requires_grad=False)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return torch.nn.functional.linear(x, self.w.to(x.dtype) * self.scale, self.bias)
+        out = torch.cat([torch.nn.functional.linear(x, w.to(x.device, non_blocking=True).to(x.dtype) * s) for w, s in zip(self.w, self.scale)], dim=-1)
+        return out if self.bias is None else out + self.bias
+
+
+class Words(torch.nn.Module):
+    """The word table is 0.8 GB, and a word needs one row of it: the table waits in the computer's memory."""
+
+    def __init__(self, table: torch.nn.Embedding) -> None:
+        super().__init__()
+        self.rows = [table.weight]  # in a list, so that it is not a part of the model that moves to the card
+
+    def forward(self, words: torch.Tensor) -> torch.Tensor:
+        return torch.nn.functional.embedding(words.cpu(), self.rows[0]).to(words.device)
 
 
 def read_json(text: str) -> dict | None:
@@ -250,7 +268,8 @@ class LingBot(Model):
         super().__init__(**options)
         self.code, self.folder = (Path(options[k]).expanduser().resolve() for k in ("code_dir", "model_dir"))
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.runner = build(self.code, self._checkpoint(options), self.device, options["card_gb"])
+        self.runner = build(self.code, self._checkpoint(options), self.device, options["card_gb"],
+                            options["width"] * options["height"] * options["seconds"] / (832 * 480 * 5))
         self.texts: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
         from diffusers import AutoencoderKLWan
         from lingbot_video.pipeline_lingbot_video import LingBotVideoPipeline
@@ -274,10 +293,13 @@ class LingBot(Model):
 
         writer = Qwen3VLForConditionalGeneration.from_pretrained(self.folder / "text_encoder", dtype=torch.bfloat16, use_kernels=False)
         writer.model.visual = None  # it reads pictures, and there are none
-        for layer in writer.model.language_model.layers:
-            for name, part in list(layer.named_modules()):
-                if isinstance(part, torch.nn.Linear):
-                    layer.set_submodule(name, HalfSize(part, self.device))
+        room = (torch.cuda.mem_get_info()[0] if self.device == "cuda" else 0) - 1.1e9  # for the words written so far
+        places = [(writer, "lm_head", writer.lm_head)]
+        places += [(layer, name, part) for layer in writer.model.language_model.layers for name, part in layer.named_modules() if isinstance(part, torch.nn.Linear)]
+        for owner, name, part in places:
+            room -= part.weight.numel()
+            owner.set_submodule(name, HalfSize(part, self.device, room > 0))
+        writer.model.language_model.embed_tokens = Words(writer.model.language_model.embed_tokens)
         writer.to(self.device)
         words = self.pipe.processor.tokenizer
         chat = [{"role": "system", "content": WRITER.format(seconds=self.opt["seconds"])}, {"role": "user", "content": idea}]
@@ -321,7 +343,10 @@ class LingBot(Model):
             self.runner.on_card.clear()  # room for the last part, which turns the result into pictures
         if cuda:
             torch.cuda.empty_cache()
-        self.vae.to(self.device)
+        small = cuda and torch.cuda.mem_get_info()[0] < 6e9
+        if small:
+            self.vae.enable_tiling(160, 160, 128, 128)  # with 16 bits 0.7 GB instead of more than 2 for a small video
+        self.vae.to(self.device, torch.bfloat16 if small else torch.float32)
         frames = self.pipe._decode_latents(latents)[0]
         self.vae.to("cpu")
         if cuda:

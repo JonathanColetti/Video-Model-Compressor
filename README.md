@@ -170,14 +170,15 @@ git clone https://github.com/JonathanColetti/Video-Model-Compressor
 python Video-Model-Compressor/setup_lingbot.py
 ```
 
-Restart ComfyUI and open `Workflow > Browse Templates > Video-Model-Compressor > lingbot_small_t2v`. The download is 18 GB. You need an NVIDIA card with 8 GB and 32 GB of RAM.
+Restart ComfyUI and open `Workflow > Browse Templates > Video-Model-Compressor > lingbot_small_t2v`. The download is 18 GB. You need an NVIDIA card and 32 GB of RAM. We recommend 8 GB of card memory; with 4 GB, choose 4 seconds or a smaller size.
 
-| Test | Result |
-| --- | --- |
-| 5 seconds, 832×480, 8 steps | 7.5 minutes |
-| Peak card memory | 5.5 GB |
+| Card memory | Video | Time | Peak card memory |
+| --- | --- | ---: | ---: |
+| 8 GB (7.5 usable) | 832×480, 5 seconds | 7.6 minutes | 6.8 GB |
+| 4 GB (3.7 usable) | 832×480, 4 seconds | 6.6 minutes | 3.2 GB |
+| 2 GB (1.75 usable) | 480×272, 5 seconds | 5.1 minutes | 1.7 GB |
 
-We measured this on an RTX 5060 Ti with 16 GB, limited to 7.5 GB, and not yet on a real 8 GB card.
+We measured this with one prompt each, on an RTX 5060 Ti that we limited to this much memory. Real small cards are slower, and we have not tried one yet. See 2 GB as an experiment: many of those cards are too old for today's PyTorch.
 
 **Short prompts work too.** The model was trained on long descriptions and draws strange animals from a short sentence. So the node first writes the description, with the language model that is there anyway. Switch off `write_details` if you wrote a long one yourself.
 
