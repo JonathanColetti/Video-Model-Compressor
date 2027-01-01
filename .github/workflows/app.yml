@@ -1,0 +1,38 @@
+name: App
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "vmcompressor/prompts/**", ".github/workflows/app.yml"]
+  pull_request:
+    paths: ["app/**", "vmcompressor/prompts/**", ".github/workflows/app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, name: linux, file: vmc-studio}
+          - {os: windows-latest, name: windows, file: vmc-studio.exe}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vmc-studio-${{ matrix.name }}
+          path: app/target/release/${{ matrix.file }}
+          if-no-files-found: error

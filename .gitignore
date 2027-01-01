@@ -14,3 +14,4 @@ outputs/
 *.wav
 *.tmp
 !assets/*.mp4
+/app/target/

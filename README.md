@@ -209,6 +209,10 @@ This is what removing 25% of the experts adds on top of [Alissonerdx's QTIP vers
 
 ## Compress a model yourself
 
+**Prefer a window to a terminal?** [The app](app/README.md) for Windows and Linux does the same with buttons. It is new: on Windows it is built but not tried yet.
+
+[![The app: a smaller model next to the full one](app/assets/compare.webp)](app/README.md)
+
 ```bash
 pip install -e ".[search]"
 ```
@@ -265,6 +269,8 @@ Every step is also a command: `vmcompressor record`, `cut`, `search`, `map`, `pr
 - [ ] The Windows installer on a real PC
 
 **Models**
+- [x] [An app](app/README.md) for Windows and Linux, written in Rust
+- [ ] A whole real model made with the app, and the app on a real Windows PC
 - [x] LingBot-Video as the second MoE model: [60 GB made 8 GB](#lingbot-video-60-gb-made-8-gb)
 - [ ] LingBot-Video from a first picture
 - [ ] More models. [One class is enough to start](vmcompressor/README.md#add-a-model)
