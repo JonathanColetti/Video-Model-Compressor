@@ -211,7 +211,7 @@ People on Reddit said that our demos barely move, and they were right. So we mad
 
 The scores hardly change. Picture quality goes from 65.1% to 64.9%, and a steady subject from 89.0% to 89.6%. Clips that really move go from 42 of 48 to 40.
 
-Our eyes were stricter. In about 7 of the 84, our cut makes a mistake that the 113 GB version does not, such as a second motorbike or an extra man in a handshake. A score that averages over a whole video does not notice that. [The table and one of the bad ones are here](../README.md#10-second-scenes-with-movement).
+Our eyes were stricter. In about 7 of the 84, our cut makes a mistake that the 113 GB version does not, such as a second motorbike or an extra man in a handshake. A score that averages over a whole video does not notice that. [The table and one of the bad ones are here](../docs/results.md#10-second-scenes-with-movement).
 
 ## What this does not show yet
 
