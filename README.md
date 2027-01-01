@@ -2,9 +2,9 @@
 
 **Run huge video models on a normal graphics card.** This tool finds the parts of a model that do the least work and removes them.
 
-[![A dog drinks from a stream: a paid online MAGI-2 on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](assets/magi_dog_stream.mp4)
+[![A dog drinks from a stream: MAGI-2 by Sand AI on WaveSpeed on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](assets/magi_dog_stream.mp4)
 
-*Left: MAGI-2 from a paid online service, at 1080p. Right: our 87 GB version, at 640×352. The original model is 964 GB, and ours runs on an 8 GB card.*
+*Left: [MAGI-2 by Sand AI on WaveSpeed](https://wavespeed.ai/models/sand-ai/magi-2/image-to-video), a paid service, at 1080p. Right: our 87 GB version, at 640×352. The original model is 964 GB, and ours runs on an 8 GB card.*
 
 | Ready to use | Size | Makes | You need | |
 | --- | --- | --- | --- | --- |
@@ -66,13 +66,13 @@ Click a picture for the full video. We picked the ones that came out best. [Ever
 
 ### MAGI-2 demos
 
-**Against MAGI-2 online, in fast motion** (online on the left, our 87 GB on the right, 10 seconds)
+**Against MAGI-2 by Sand AI on WaveSpeed, in fast motion** (WaveSpeed on the left, our 87 GB on the right, 10 seconds)
 
 [![A zebra gallops to its herd](assets/magi_zebra.webp)](assets/magi_zebra.mp4)
 
 [![A cat jumps for a leaf and climbs a tree](assets/magi_kitten.webp)](assets/magi_kitten.mp4)
 
-*Same prompt. The online MAGI-2 got the first frame of our video, so that both start the same. From there, each makes its own video. Online is sharper, because it makes 1080p and ours here is 640×352. The service (WaveSpeed) does not say if it runs the full 964 GB, and we have not run that ourselves.*
+*Same prompt. WaveSpeed got the first frame of our video, so that both start the same. From there, each makes its own video. WaveSpeed's is sharper, because it makes 1080p and ours here is 640×352. WaveSpeed does not say if it runs the full 964 GB, and we have not run that ourselves.*
 
 **Against the compressed version** (113 GB on the left, our 87 GB on the right, same prompt and seed)
 
