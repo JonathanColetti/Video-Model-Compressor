@@ -287,6 +287,7 @@ mod tests {
         assert_eq!(got, ["one", "two", "thr\u{fffd}ee", "end"]);
     }
 
+    #[cfg(unix)]
     fn wait(job: &mut Job) -> Outcome {
         let start = Instant::now();
         while job.running() {
