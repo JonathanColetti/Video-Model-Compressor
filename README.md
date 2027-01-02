@@ -82,6 +82,23 @@ We used VBench's own scoring code on 84 of its 946 prompts, with one video each 
 
 [How we tested, and every test video, good and bad](docs/results.md)
 
+## How does it compare with other models for 8 GB?
+
+[MiniMax H3](https://huggingface.co/Comfy-Org/MiniMax-H3) is one of the most popular video models that run at home. Same prompt, 10 seconds, 640×352:
+
+[![A dog drinks from a stream: MiniMax H3 on the left, our MAGI-2 on the right](assets/magi_vs_h3_dog.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_vs_h3_dog.mp4)
+
+*Left: H3, pruned INT8 version with the 8-step Turbo LoRA. Right: our 87 GB MAGI-2. Both make sound too.*
+
+| | MiniMax H3 | **Ours, MAGI-2** |
+| --- | ---: | ---: |
+| Download | **42 GB** | 109 GB |
+| 10 seconds of video on 8 GB | 6.5 minutes, RTX 5060 Ti limited to 8 GB | 16 minutes, RTX 3070 |
+
+The two times are from different cards, so they are not a race.
+
+**Which one?** Take H3 for the smaller download. Take ours if you want MAGI-2, or if you want to choose what a smaller model protects.
+
 ## How it works
 
 These models are a mixture of experts: thousands of small networks, of which only a few work at a time. MAGI-2 has 147,456.
