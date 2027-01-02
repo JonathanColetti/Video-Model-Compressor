@@ -13,10 +13,15 @@ These files are not under the Apache License:
 MAGI Model Community License, see licenses/MAGI-2-LICENSE and licenses/MAGI-2-NOTICE
   example_workflows/                   workflows for MAGI-2-ComfyUI by Alissonerdx
   vmcompressor/recipes/magi2_lite25.pt which experts of MAGI-2 stay
-  assets/ and blog/images/*.jpg        videos and pictures made with MAGI-2
+  assets/ and blog/images/*.jpg        videos and pictures made with MAGI-2, except the ones below
   Copyright (c) 2026 SANDAI PTE. LIMITED. All rights reserved.
 
 LingBot-Video
 vmcompressor/models/lingbot.py follows the model code of LingBot-Video by Robbyant
 (https://github.com/robbyant/lingbot-video, Apache License 2.0) and replaces parts of it
 at run time. Their code and weights are not included here.
+assets/lingbot_*.webp and assets/river.webp were made with LingBot-Video.
+
+MiniMax H3
+The left half of assets/magi_vs_h3_dog.webp was made with MiniMax H3, see
+https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE

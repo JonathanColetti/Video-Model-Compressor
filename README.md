@@ -2,9 +2,9 @@
 
 **Run huge video models on a normal graphics card.** This tool finds the parts of a model that do the least work and removes them.
 
-[![A dog drinks from a stream: MAGI-2 by Sand AI on WaveSpeed on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_dog_stream.mp4)
+[![A dog drinks from a stream: MAGI-2 by Sand.ai on WaveSpeed on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_dog_stream.mp4)
 
-*Left: [MAGI-2 by Sand AI on WaveSpeed](https://wavespeed.ai/models/sand-ai/magi-2/image-to-video), a paid service, at 1080p. Right: our 87 GB version, at 640×352. The original model is 964 GB, and ours runs on an 8 GB card.*
+*Left: [MAGI-2 by Sand.ai on WaveSpeed](https://wavespeed.ai/models/sand-ai/magi-2/image-to-video), a paid service, at 1080p. Right: our 87 GB version, at 640×352. The original model is 964 GB, and ours runs on an 8 GB card.*
 
 | Ready to use | Size | Makes | You need | |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ A 5 second video at 640×352 takes about 5 to 9 minutes. For non-commercial use 
 
 ### Run LingBot-Video
 
-1. Download the model (18 GB):
+1. Download the model (8 GB) and its text encoder and decoder (10 GB):
    ```bash
    python Video-Model-Compressor/setup_lingbot.py
    ```
@@ -62,9 +62,9 @@ A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial
 
 ## Is it still good?
 
-**On most measures, removing 25% of MAGI-2's experts changes the score by less than 1 point.** We made the same videos before and after our cut and scored them with [VBench](https://github.com/Vchitect/VBench), a standard test for video models:
+**On most measures, removing 25% of MAGI-2's experts changes the score by less than 1 point.** Two drop more: fewer videos really move (-4.2), and speech has more mistakes (-2.5). We made the same videos before and after our cut and scored them with [VBench](https://github.com/Vchitect/VBench), a standard test for video models:
 
-| Higher is better | Tested on | Before, 113 GB | **Ours, 87 GB** | Change |
+| Higher is better | Tested on | Before, 113 GB | **Ours, 87 GB** | Change, in points |
 | --- | ---: | ---: | ---: | ---: |
 | Picture quality | 84 videos | 65.1% | **64.9%** | -0.2 |
 | Looks good | 84 videos | 64.1% | **64.4%** | +0.3 |
@@ -72,7 +72,7 @@ A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial
 | Smooth motion | 48 videos | 98.2% | **98.5%** | +0.3 |
 | Shows the right action | 24 videos | 100% | **100%** | 0 |
 | Videos that really move | 48 videos | 87.5% | **83.3%** | -4.2 |
-| Words spoken correctly (our own test) | 321 words | 93.5% | **91.0%** | -2.5 |
+| Words spoken correctly (our own test) | 321 words, 40 videos | 93.5% | **91.0%** | -2.5 |
 
 **What the scores miss:** we also looked at all 84 pairs. In about 7, ours made a mistake that the 113 GB version did not, such as a second motorbike. Another seed often helps.
 
@@ -88,16 +88,18 @@ We used VBench's own scoring code on 84 of its 946 prompts, with one video each 
 
 [![A dog drinks from a stream: MiniMax H3 on the left, our MAGI-2 on the right](assets/magi_vs_h3_dog.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_vs_h3_dog.mp4)
 
-*Left: H3, pruned INT8 version with the 8-step Turbo LoRA. Right: our 87 GB MAGI-2. Both make sound too.*
+*Left: H3, pruned INT8 version with the 8-step Turbo LoRA. Right: our 87 GB MAGI-2. Both make sound too. Our clip was made on a 48 GB card. The time below is from an 8 GB card.*
 
 | | MiniMax H3 | **Ours, MAGI-2** |
 | --- | ---: | ---: |
-| Download | **42 GB** | 109 GB |
+| Model alone | **21 GB** | 87 GB |
+| Whole download, with text encoder and decoders | **42 GB** | 109 GB |
 | 10 seconds of video on 8 GB | 6.5 minutes, RTX 5060 Ti limited to 8 GB | 16 minutes, RTX 3070 |
+| Licence | [Its own](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE). It does not cover the USA, the EU, the UK or South Korea | [Its own](licenses/MAGI-2-LICENSE). Non-commercial use only |
 
 The two times are from different cards, so they are not a race.
 
-**What is different about ours: you choose what it protects.** Give the tool the kind of videos that you make, and it keeps the experts that they need. Speech is an example: our first cut got 59 of 321 words wrong. We added spoken sentences to the prompts, and the next cut got 29 wrong. [Make your own](#compress-a-model-yourself)
+**What is different about ours: you choose what it protects.** You are not stuck with the cut that someone else chose. Give the tool the kind of videos that you make, and it keeps the experts that they need. This works for MAGI-2 and LingBot-Video. Speech is an example: with all experts, 21 of 321 words were wrong. Our first cut got 59 wrong. We added spoken sentences to the prompts, and the next cut, at the same size, got 29 wrong. [Make your own](#compress-a-model-yourself)
 
 One dog does not show which model is better. H3 is the smaller download, so try both on your own prompts.
 
@@ -107,7 +109,7 @@ These models are a mixture of experts: thousands of small networks, of which onl
 
 ![Record how much each expert is used, rank them, remove 25%, check on new prompts, and export the smaller model](blog/images/architecture.svg)
 
-The quarter that we remove does only about 9% of the picture work, and the other experts take it over. There is no training. **You choose the prompts, and the tool protects the experts that they need.**
+The quarter that we remove does only about 9% of the picture work, and the other experts take it over. There is no training. LingBot-Video is then also stored in 2 bits instead of 16. **You choose the prompts, and the tool protects the experts that they need.**
 
 [More about the method](docs/how-it-works.md) · [The whole story, and what went wrong](blog/pruning-magi2.md)
 
@@ -150,7 +152,7 @@ Click a picture for the full video. We picked the ones that came out best. [Ever
 
 ### MAGI-2 demos
 
-**Against MAGI-2 by Sand AI on WaveSpeed, in fast motion** (WaveSpeed on the left, our 87 GB on the right, 10 seconds)
+**Against MAGI-2 by Sand.ai on WaveSpeed, in fast motion** (WaveSpeed on the left, our 87 GB on the right, 10 seconds)
 
 [![A zebra gallops to its herd](assets/magi_zebra.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_zebra.mp4)
 
