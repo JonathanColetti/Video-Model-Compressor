@@ -1,6 +1,8 @@
 # Video Model Compressor
 
-**Run huge video models on a normal graphics card, and choose what they stay good at.** You pick prompts like the videos you want to make. The tool finds the parts of the model, called experts, that those prompts need most, keeps them, and removes the ones that do the least.
+**Run huge video models on a normal graphics card, and choose what they stay good at.** 
+
+You pick prompts like the videos you want to make. The tool finds the parts of the model, called experts, that those prompts need most, keeps them, and removes the ones that do the least.
 
 [![A dog drinks from a stream: MAGI-2 by Sand.ai on WaveSpeed on the left, our 87 GB on the right](assets/magi_dog_stream.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_dog_stream.mp4)
 
