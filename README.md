@@ -62,14 +62,23 @@ A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial
 
 ## Is it still good?
 
-MAGI-2, compared with the version before our cut:
+**On most measures, removing 25% of MAGI-2's experts changes the score by less than 1 point.** We made the same videos before and after our cut and scored them with [VBench](https://github.com/Vchitect/VBench), a standard test for video models:
 
-- **Most videos hold up.** On 24 random prompts, 23 still look good to us.
-- **Fast action is the weak spot.** In about 7 of 84 longer clips, our cut made a mistake that the 113 GB version did not, such as a second motorbike. Another seed often helps.
-- **Speech is slightly worse.** 29 of 321 words were wrong, against 21 before.
-- **We have not tested the 964 GB original.** It needs 8 cards with about 240 GB each. We compare with [Alissonerdx's 113 GB version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI), and most of the saving comes from that compression.
+| Higher is better | Tested on | Before, 113 GB | **Ours, 87 GB** | Change |
+| --- | ---: | ---: | ---: | ---: |
+| Picture quality | 84 videos | 65.1% | **64.9%** | -0.2 |
+| Looks good | 84 videos | 64.1% | **64.4%** | +0.3 |
+| Subject stays the same | 48 videos | 89.0% | **89.6%** | +0.6 |
+| Smooth motion | 48 videos | 98.2% | **98.5%** | +0.3 |
+| Shows the right action | 24 videos | 100% | **100%** | 0 |
+| Videos that really move | 48 videos | 87.5% | **83.3%** | -4.2 |
+| Words spoken correctly (our own test) | 321 words | 93.5% | **91.0%** | -2.5 |
 
-[All results, with every test video, good and bad](docs/results.md)
+**What the scores miss:** we also looked at all 84 pairs. In about 7, ours made a mistake that the 113 GB version did not, such as a second motorbike. Another seed often helps.
+
+"Before" is [Alissonerdx's compressed version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI), not the 964 GB original, which needs 8 cards with about 240 GB each. We made one video per prompt, so these are not official VBench scores.
+
+[How we tested, and every test video, good and bad](docs/results.md)
 
 ## How it works
 
