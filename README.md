@@ -1,6 +1,6 @@
 # Video Model Compressor
 
-**Run huge video models on a normal graphics card, and choose what they stay good at.** 
+**Make huge video models small enough for a normal graphics card, and choose what they stay good at.**
 
 You pick prompts like the videos you want to make. The tool finds the parts of the model, called experts, that those prompts need most, keeps them, and removes the ones that do the least.
 
