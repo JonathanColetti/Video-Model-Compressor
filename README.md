@@ -76,7 +76,9 @@ A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial
 
 **What the scores miss:** we also looked at all 84 pairs. In about 7, ours made a mistake that the 113 GB version did not, such as a second motorbike. Another seed often helps.
 
-"Before" is [Alissonerdx's compressed version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI), not the 964 GB original, which needs 8 cards with about 240 GB each. We made one video per prompt, so these are not official VBench scores.
+"Before" is [Alissonerdx's compressed version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI), not the 964 GB original, which needs 8 cards with about 240 GB each.
+
+We used VBench's own scoring code on 84 of its 946 prompts, with one video each instead of five. That is fair for comparing before and after, but don't compare these numbers with VBench's leaderboard.
 
 [How we tested, and every test video, good and bad](docs/results.md)
 
