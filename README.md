@@ -64,7 +64,7 @@ A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial
 
 **On most measures, removing 25% of MAGI-2's experts changes the score by less than 1 point.** Two drop more: fewer videos really move (-4.2), and speech has more mistakes (-2.5). We made the same videos before and after our cut and scored them with [VBench](https://github.com/Vchitect/VBench), a standard test for video models:
 
-| Higher is better | Tested on | Before, 113 GB | **Ours, 87 GB** | Change, in points |
+| Higher is better | Tested on | QTIP only, 113 GB | **QTIP + our cut, 87 GB** | Change, in points |
 | --- | ---: | ---: | ---: | ---: |
 | Picture quality | 84 videos | 65.1% | **64.9%** | -0.2 |
 | Looks good | 84 videos | 64.1% | **64.4%** | +0.3 |
@@ -76,11 +76,11 @@ A 5 second video at 832×480 takes about 8 minutes on an RTX 5060 Ti. Commercial
 
 **What the scores miss:** we also looked at all 84 pairs. In about 7, ours made a mistake that the 113 GB version did not, such as a second motorbike. Another seed often helps.
 
-"Before" is [Alissonerdx's compressed version](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI), not the 964 GB original, which needs 8 cards with about 240 GB each.
+**What we compare with:** MAGI-2 with QTIP compression, which stores each number in about 2 bits instead of 16. That alone takes it from 964 GB to 113 GB, and removing experts takes it to 87 GB. We have not tested the 964 GB original, which needs 8 cards with about 240 GB each. <sub>QTIP version by [Alissonerdx](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI).</sub>
 
 We used VBench's own scoring code on 84 of its 946 prompts, with one video each instead of five. That is fair for comparing before and after, but don't compare these numbers with VBench's leaderboard.
 
-[How we tested, and every test video, good and bad](docs/results.md)
+[How we tested, with examples of what went wrong](docs/results.md)
 
 ## How does it compare with other models for 8 GB?
 
@@ -148,7 +148,7 @@ Every step is also a command, such as `vmcompressor record`. [Full guide: your o
 
 ## More demos
 
-Click a picture for the full video. We picked the ones that came out best. [Every test video, good and bad](docs/results.md)
+Click a picture for the full video. We picked the ones that came out best. [More results, with examples of what went wrong](docs/results.md)
 
 ### MAGI-2 demos
 
@@ -160,7 +160,7 @@ Click a picture for the full video. We picked the ones that came out best. [Ever
 
 *Same prompt. WaveSpeed got the first frame of our video, so that both start the same. From there, each makes its own video. WaveSpeed's is sharper, because it makes 1080p and ours here is 640×352. WaveSpeed does not say if it runs the full 964 GB, and we have not run that ourselves.*
 
-**Against the compressed version** (113 GB on the left, our 87 GB on the right, same prompt and seed)
+**Against QTIP compression alone** (113 GB on the left, our 87 GB on the right, same prompt and seed)
 
 | | |
 | --- | --- |
