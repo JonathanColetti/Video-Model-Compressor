@@ -164,8 +164,8 @@ Click a picture for the full video. We picked the ones that came out best. [Ever
 
 | | |
 | --- | --- |
-| [![A coral reef with a turtle](assets/magi_reef.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_reef.mp4) | [![A corgi plays the drums](assets/magi_corgi.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_corgi.mp4) |
-| [![A dog catches a frisbee on the beach](assets/action.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/action.mp4) | [![A hand lifts a slice of pizza](assets/pizza.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/pizza.mp4) |
+| [![A coral reef with a turtle](assets/magi_reef.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_reef.mp4) | [![A hand lifts a slice of pizza](assets/pizza.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/pizza.mp4) |
+| [![A dog catches a frisbee on the beach](assets/action.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/action.mp4) | |
 
 [Pizza in all three versions](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_pizza_3way.mp4)
 
