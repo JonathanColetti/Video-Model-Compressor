@@ -88,14 +88,14 @@ We used VBench's own scoring code on 84 of its 946 prompts, with one video each 
 
 [![A dog drinks from a stream: MiniMax H3 on the left, our MAGI-2 on the right](assets/magi_vs_h3_dog.webp)](https://huggingface.co/JonathanColetti/MAGI-2-ComfyUI-Turbo/blob/main/samples/8gb/magi_vs_h3_dog.mp4)
 
-*Left: H3, pruned INT8 version with the 8-step Turbo LoRA. Right: our 87 GB MAGI-2. Both make sound too. Our clip was made on a 48 GB card. The time below is from an 8 GB card.*
+*Left: H3, pruned INT8 version with the 8-step Turbo LoRA. Right: our 87 GB MAGI-2. Both videos are AI-generated, with sound. Our clip was made on a 48 GB card. The time below is from an 8 GB card.*
 
 | | MiniMax H3 | **Ours, MAGI-2** |
 | --- | ---: | ---: |
 | Model alone | **21 GB** | 87 GB |
 | Whole download, with text encoder and decoders | **42 GB** | 109 GB |
 | 10 seconds of video on 8 GB | 6.5 minutes, RTX 5060 Ti limited to 8 GB | 16 minutes, RTX 3070 |
-| Licence | [Its own](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE). It does not cover the USA, the EU, the UK or South Korea | [Its own](licenses/MAGI-2-LICENSE). Non-commercial use only |
+| Licence | [Its own](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE). To run it in the USA, the EU, the UK or South Korea you need [MiniMax's permission](https://platform.minimax.io/h3-license) | [Its own](licenses/MAGI-2-LICENSE). Non-commercial use only |
 
 The two times are from different cards, so they are not a race.
 
