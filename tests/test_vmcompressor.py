@@ -1,4 +1,6 @@
 """The whole tool with the pretend model. Needs ffmpeg, no graphics card."""
+import json
+
 import pytest
 import torch
 
@@ -107,6 +109,14 @@ def test_cli_messages(tmp_path, capsys):
     assert main(["map", str(tmp_path), "--name", "x"]) == 2
     assert main(["record", str(tmp_path / "a"), "--model", "magi2"]) == 2
     assert "nodes_dir" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_custom_prompts_utf8(tmp_path, encoding):
+    path = tmp_path / "prompts.json"
+    prompts = [{"name": "cat", "type": "animals", "use": "choose", "text": "一只猫跳上沙发。"}]
+    path.write_text(json.dumps({"prompts": prompts}, ensure_ascii=False), encoding=encoding)
+    assert load_prompts(path) == prompts
 
 
 @pytest.mark.parametrize("name", ["vbench", "stress"])
