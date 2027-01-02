@@ -97,7 +97,9 @@ We used VBench's own scoring code on 84 of its 946 prompts, with one video each 
 
 The two times are from different cards, so they are not a race.
 
-**Which one?** Take H3 for the smaller download. Take ours if you want MAGI-2, or if you want to choose what a smaller model protects.
+**What is different about ours: you choose what it protects.** Give the tool the kind of videos that you make, and it keeps the experts that they need. Speech is an example: our first cut got 59 of 321 words wrong. We added spoken sentences to the prompts, and the next cut got 29 wrong. [Make your own](#compress-a-model-yourself)
+
+One dog does not show which model is better. H3 is the smaller download, so try both on your own prompts.
 
 ## How it works
 
